@@ -1,0 +1,7 @@
+# Modellen horen niet in deze openbare repo. Alleen de twee modellen in src/ gaan mee.
+*.dreigingsmodel.json
+*.dreigingsmodel.pdf
+!src/startmodel.dreigingsmodel.json
+!src/voorbeeld.dreigingsmodel.json
+.DS_Store
+__pycache__/

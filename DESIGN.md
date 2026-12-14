@@ -1,0 +1,288 @@
+# Ontwerp: losse webapp voor het dreigingsmodel
+
+Eén HTML-bestand waarmee je een dreigingsmodel maakt, opent en opslaat. Er is
+geen server nodig.
+
+## Begrippen
+
+- **Model**: alle gegevens samen, zoals scenario's, stromen, bedreigingen,
+  maatregelen, pakketten en restrisico's.
+- **Modelbestand**: het model als JSON-bestand op de computer of een gedeelde
+  schijf. Dit is de enige echte versie.
+- **Herstelkopie**: een kopie in de browser van werk dat nog niet in het
+  bestand staat.
+- **File System Access API**: de manier waarop Chrome en Edge een pagina laten
+  schrijven in een bestand dat de gebruiker zelf aanwijst.
+
+## Doel en grenzen
+
+1. Werken zonder installatie, ook zonder internet.
+2. Een model delen door een bestand te delen.
+3. Nooit ongemerkt werk verliezen of dat van een ander overschrijven.
+
+Niet in deze versie: tegelijk bewerken, aanmelden, rechten en vastleggen wie iets
+besloot.
+
+## Onderdelen
+
+| Bestand | Inhoud |
+| --- | --- |
+| `src/` | Bron: opmaak, schermen, model, opslag, uitleg en voorbeeld |
+| `bouw.py` | Maakt van `src/` één bestand |
+| `dreigingsmodel.html` | De app. Bevat geen registerinhoud. |
+| `test/` | Tests |
+| `index.html` | Stuurt bezoekers van de website door naar de app |
+
+De app bevat een verzonnen voorbeeld met zeven bouwwijzen. Een
+leeg model bevat alleen de gesloten lijst met gevolgen (G01–G08).
+
+## Modelbestand
+
+De naam eindigt op `.dreigingsmodel.json`, of op `.dreigingsmodel.pdf` (zie hieronder).
+
+```json
+{"formaat": "dreigingsmodel", "versie": 1, "naam": "…", "model": {}}
+```
+
+- `model` heeft ID's zoals T03 en M01.
+- De tekst is ingesprongen en heeft een vaste volgorde van velden. Zo zijn twee
+  versies goed te vergelijken, bijvoorbeeld in Git.
+- Een bestand met een hogere `versie` opent niet. De app zegt waarom.
+
+### PDF als modelbestand
+
+Bij Opslaan als kiest de gebruiker PDF of JSON. Een PDF is voor iedereen te lezen
+en in de app weer te bewerken.
+
+- **Leesbaar deel.** Kaart per variant, tabel met transacties, bedreigingen,
+  pakketten met restrisico, en daarna elk ingevuld veld van elk onderdeel.
+- **Gegevens.** Dezelfde JSON-tekst als hierboven, als bijlage in de PDF
+  (`EmbeddedFile`, naam `model.dreigingsmodel.json`). De bijlage is leidend.
+  De app leest nooit iets terug uit de leesbare tekst.
+- **Maken.** Eigen code in `src/pdf.js`, zonder bibliotheek. De PDF bevat geen
+  script, geen links en geen formulieren. Lettertype is Helvetica. Tekens die daar
+  niet in zitten, worden in de leesbare tekst vervangen. In de bijlage blijven ze goed.
+- **Openen.** De app zoekt in het bestand naar een bijlage die met een dreigingsmodel
+  begint, met of zonder Flate-compressie. Daarna volgt dezelfde controle als bij
+  JSON. Staat een bijlage er door een latere wijziging twee keer in, dan telt de
+  laatste. Zitten er verschillende modellen in, dan opent de PDF niet.
+- **Gewijzigd buiten de app.** De app zet een controlegetal in het bestand. Klopt dat
+  niet, dan vraagt de app eerst of je het model wilt openen. Opslaan maakt dan een
+  nieuw bestand, zodat opmerkingen van anderen blijven staan. Dit getal ontdekt
+  toeval en gewone bewerkingen, geen opzet: iedereen kan het namaken.
+- **Controle voor het schrijven.** De app leest elke PDF eerst zelf terug. Is het model
+  niet precies gelijk, dan schrijft de app niets en stelt JSON voor.
+- **Andere programma's.** Opmerkingen in een PDF-lezer veranderen het model niet.
+  Een programma dat de PDF opnieuw maakt, zoals "afdrukken naar PDF", laat de
+  bijlage vaak weg. De app zegt dan dat er geen model in zit.
+- **Beperking.** De PDF heeft bladwijzers, taal en titel, maar geen labels voor
+  schermlezers.
+
+### Controle bij het openen
+
+De app vertrouwt een bestand niet. Hij bouwt een nieuw model op en neemt alleen
+over wat past:
+
+- **Bekend.** Alleen bekende soorten, velden en relaties. Ook `vb` (voorbeeld),
+  `gekozen` (pakket), `po` (volgorde van partijen op de kaart), `bs`
+  (beschikbaarheid) en `rest` (restrisico's) horen bij het bestand.
+- **ID's.** Elke ID past bij zijn soort, met alleen letters, cijfers en streepjes,
+  en bestaat één keer in het hele model. Dat geldt ook voor ID's in verwijzingen.
+- **Keuzes.** Elke keuze staat in de bekende lijst.
+- **Stromen.** Een stroom heeft precies één begin en één eind. Dat zijn twee
+  verschillende systemen die bestaan. Anders valt de stroom weg.
+- **Relaties.** Beide kanten bestaan en hebben de juiste soort. Een relatie komt
+  niet dubbel voor. Een systeem hoort bij hooguit één partij.
+- **Pakketten.** Een pakket hoort bij hooguit één variant. Per variant is er
+  hooguit één gekozen.
+- **Verwijzingen in een bedreiging** (plek, variant, scenario, grens) mogen naar
+  iets wijzen dat niet bestaat. Ze blijven staan en Controle toont ze.
+
+Past iets niet, dan toont de app vooraf een lijst met wat wegvalt. De gebruiker
+kiest: openen of annuleren. Het bestand zelf verandert pas bij Opslaan. De
+volgorde van items blijft gelijk, want die bepaalt de volgnummers op de kaart.
+Herstelkopieën gaan door dezelfde controle.
+
+Openen, nieuw, voorbeeld en herstellen beginnen met een lege lijst voor
+"Ongedaan maken". Anders kan de inhoud van het ene bestand in het andere komen.
+
+## Openen en opslaan
+
+| Actie | Chrome en Edge | Firefox en Safari |
+| --- | --- | --- |
+| Openen | Bestand kiezen | Bestand kiezen |
+| Opslaan (Ctrl/Cmd+S) | In hetzelfde bestand | Download van een nieuw bestand |
+| Opslaan als | Nieuw bestand kiezen | Download van een nieuw bestand |
+| Waarschuwing bij een wijziging door een ander | Ja | Nee |
+
+**Wijziging door een ander.** De app onthoudt de inhoud die hij het laatst las
+of schreef. Vlak voor het opslaan leest hij het bestand opnieuw. Is de inhoud
+anders, dan schrijft hij niet. De gebruiker kiest: opslaan als nieuw bestand,
+het andere bestand openen, of toch overschrijven. Tussen lezen en schrijven zit
+een kort moment waarin een ander nog kan opslaan. Dat is niet uit te sluiten.
+
+**Schrijven.** De browser schrijft eerst een tijdelijk bestand en vervangt daarna
+het echte. Er loopt maar één opslag tegelijk. Wat je tijdens het opslaan
+wijzigt, telt als niet opgeslagen. Mislukt het opslaan, dan blijft het model
+"Niet opgeslagen" en blijft de herstelkopie staan.
+
+**Opslaan als.** Kies je een bestand dat al bestaat, dan maakt Chrome het meteen
+leeg, nog voor de app iets kan controleren. De app waarschuwt daarom vooraf en
+stelt een nieuwe naam voor.
+
+**Open formulier.** Opslaan verwerkt eerst het veld waarin je typt. Staat er een
+formulier met wijzigingen open, dan slaat de app niet op en vraagt hij om het
+formulier te bewaren of te annuleren.
+
+**Downloaden.** De app ziet niet of een download gelukt is. De status is dan
+"Gedownload", en de herstelkopie blijft staan tot je die wist.
+
+**Status.** Bovenaan staat de naam met "Opgeslagen", "Gedownload" of "Niet
+opgeslagen". De app vergelijkt daarvoor het model met de laatst geschreven
+tekst, dus ook na "Ongedaan maken" klopt de status. Bij het sluiten met open
+werk of een open formulier waarschuwt de browser.
+
+Er is geen "Open laatste bestand". Daarvoor moet de toegang tot het bestand in
+de browser blijven staan, en bij `file://` kan elke andere lokale pagina daarbij.
+
+## Herstelkopie
+
+- Na elke wijziging schrijft de app het model naar local storage, met naam en
+  tijd. Na opslaan verdwijnt die kopie.
+- Elk geopend tabblad heeft een eigen kopie. Het startscherm laat een kopie die in
+  een ander tabblad open is niet herstellen of wissen.
+- Het startscherm toont gevonden kopieën met "Herstel" en "Wis".
+- Een herstelde kopie hoort niet meer bij een bestand. Opslaan vraagt waarheen.
+  De app noemt het bestand waar de kopie bij hoorde, zodat je kunt vergelijken.
+- De kopie bevat geen tekst uit een formulier dat nog open staat.
+- Lukt bewaren niet, bijvoorbeeld omdat de ruimte vol is, dan staat er
+  bovenaan: "Geen herstelkopie. Sla nu op." Er is ruimte voor ongeveer 5 miljoen
+  tekens, samen met alle andere lokale pagina's.
+- "Wis herstelkopieën" verwijdert alle kopieën die niet in gebruik zijn.
+
+## Schermen
+
+Verder in de app:
+
+- een startscherm: nieuw model, openen, voorbeeld, herstellen;
+- een menu Bestand, de naam en de status;
+- volgnummers bij elke stroom op de kaart en in de lijsten;
+- bij elk veld een korte hulptekst en een (i)-knop met uitleg en een voorbeeld;
+- het scherm Bedreigingen: per uitwisseling, en per partij of
+  persoon over alle uitwisselingen heen;
+- een **persoon** als soort naast systeem en stroom, met een poppetje op de kaart.
+  Een persoon hoort bij een partij en gebruikt een systeem. B ziet de persoon
+  niet zelf, alleen wat het systeem van de andere partij over de persoon zegt;
+- een scherm Uitleg met de werkwijze en de begrippen.
+
+Er komen geen scores of rangorde.
+
+
+### Invoer vanuit een partij of persoon
+
+- Een bedreiging krijgt het veld **Wie kan dit doen?** (`door`): nul of meer
+  partijen of personen. Het beschrijft wie zich misdraagt, niet hoe een aanvaller
+  binnenkwam. De tekst van de bedreiging blijft vanuit B.
+- In het scherm Per partij of persoon staat **Nieuwe bedreiging**. De gekozen
+  persoon is dan al ingevuld.
+- Het veld Plek toont alle transacties per uitwisseling, met een vinkje. Variant,
+  scenario en grens volgen vanzelf.
+- Een stroom krijgt een **transactiecode** (`code`), zoals ITI-67 of GF-LOC-4. De
+  code staat op de kaart en in de lijsten.
+
+### Kleur
+
+Kleur zegt niets over goed of fout. Of er een maatregel is, zie je aan de vorm
+(open of gevuld) en aan de tekst. Rood is er alleen voor een invoerfout.
+
+### Actualiseren met een ander model
+
+De gebruiker vergelijkt het open model met een ander bestand, of met het startmodel,
+en kiest per verschil wat er gebeurt. Het open model verandert pas bij **Neem over**.
+Dat is één stap, en die is ongedaan te maken. Het andere bestand verandert nooit.
+
+1. **Koppelen.** Welk onderdeel hoort bij welk?
+   - Zijn de modellen verwant, dan zijn gelijke nummers hetzelfde onderdeel. Verwant is:
+     minstens de helft van de gedeelde nummers heeft een titel die lijkt. Anders zijn gelijke
+     nummers toeval. De gebruiker kan deze keuze omzetten.
+   - Lijkt ook in verwante modellen de titel helemaal niet, dan blijven de twee apart. Dat
+     gebeurt als twee mensen allebei een T25 maakten.
+   - Daarna koppelt de app onderdelen met precies dezelfde titel, als die titel in beide
+     modellen maar één keer voorkomt. Bij een stroom moeten ook begin en eind kloppen.
+   - Per onderdeel kan de gebruiker de koppeling losmaken of zelf leggen.
+2. **Nummers.** Is het nummer van een nieuw onderdeel al bezet, dan krijgt het een vrij
+   nummer. Alle verwijzingen gaan mee.
+3. **Verschillen.**
+   - *Gewijzigd*: per veld kiezen tussen jouw waarde en de andere, of bij een lijst beide.
+     Jouw waarde is de standaardkeuze. Is jouw veld leeg, dan is dat de andere waarde.
+   - *Nieuw*: gaat standaard mee, behalve een nieuw gevolg (gesloten lijst).
+   - *Alleen in jouw model*: blijft standaard staan. De app weet niet of jij het toevoegde of
+     de ander het verwijderde. Alleen zichtbaar bij verwante modellen.
+4. **Koppelingen.** Een koppeling met een nieuw onderdeel gaat met dat onderdeel mee. Een
+   stroom gaat alleen mee als begin en eind er zijn. Er ontstaat geen verwijzing naar iets
+   dat niet meegaat.
+5. **Plek** van een bedreiging is één keuze: systemen, stromen, variant, scenario en grens samen.
+6. **Controle.** Het resultaat gaat door dezelfde controle als een bestand.
+
+Een andere volgorde van bestaande stromen neemt de app niet over, maar meldt die wel.
+
+### GitHub Pages
+
+De app staat ook op GitHub Pages. Het is hetzelfde bestand. GitHub ziet wie de pagina
+opvraagt, maar niet wat er in een model staat. De app schrijft niet naar GitHub: aanmelden
+met OAuth kan niet vanuit alleen een webpagina, want GitHub vraagt een geheim en laat een
+webpagina de code niet inwisselen.
+
+### Startmodel
+
+`src/startmodel.dreigingsmodel.json` beschrijft lokalisatie en de
+communicatiepatronen voor primair gebruik uit de conceptgids Generieke Functies
+(`authorization-adrs.md` en `localization.md`, versie van 10 december 2026). De
+bedreigingen zijn daaruit afgeleid en herschreven vanuit B. Het is een concept; de
+expertgroep moet het nog beoordelen. Er is geen koppeling met de gids: wijzigt die,
+dan wijzigt het startmodel niet mee.
+
+## Dreigingsmodel
+
+Het gaat om de gebruiker en om bronhouders die in het model staan. Grenzen:
+tussen een aangeleverd bestand en de app, tussen de app en andere pagina's in
+dezelfde browser, en tussen gebruikers die een bestand delen.
+
+| # | STRIDE | Dreiging | Maatregel |
+| --- | --- | --- | --- |
+| L1 | T, E | Een modelbestand bevat HTML of script. De app voert het uit en kan dan het open bestand wijzigen. | Controle bij het openen. Elke tekst gaat door `esc`. Een Content Security Policy (een regel die de browser afdwingt) staat alleen het eigen script toe, op basis van zijn hash. Opmaak in de pagina zelf blijft toegestaan, want de kaart gebruikt die. |
+| L2 | I | De app of een bestand stuurt inhoud naar buiten. | De policy verbiedt verbindingen, formulierdoelen en externe beelden en lettertypen. Naar een andere pagina gaan verbiedt hij niet; daarvoor is eerst een script nodig, zie L1. De app maakt geen links van tekst uit een bestand. |
+| L3 | I | Het bestand komt bij iemand terecht voor wie het niet bedoeld is. | De app kan dit niet tegenhouden en versleutelt niet. Bij "Opslaan als" staat dat het bestand leesbaar is voor iedereen die het heeft. Deel het via een plek met toegangsbeheer. |
+| L4 | I | Inhoud blijft achter in de browser op een gedeelde computer. | De kopie verdwijnt na opslaan in een bestand. Knop "Wis herstelkopieën". |
+| L5 | I | Een andere lokale pagina leest de herstelkopie. In Chrome delen alle pagina's die je als lokaal bestand opent dezelfde opslag. | De app bewaart geen toegang tot bestanden in de browser. Zie verder L4. Het scherm Uitleg noemt dit restrisico. |
+| L6 | T | Twee mensen bewerken hetzelfde bestand; het werk van één verdwijnt. | Vergelijking met de laatst bekende inhoud voor elke keer opslaan. Niet in Firefox en Safari; daar ontstaat steeds een nieuw bestand. |
+| L7 | T, D | Het opslaan mislukt halverwege of de browser stopt. | Vervangen pas als alles geschreven is. De herstelkopie verdwijnt pas daarna. Waarschuwing bij sluiten, en vooraf bij Opslaan als. |
+| L8 | T | Een bestand is deels ongeldig en verliest bij opslaan ongemerkt gegevens. | Lijst vooraf met wat wegvalt; opslaan is een eigen handeling. |
+| L9 | D | Een groot of vreemd bestand laat de browser vastlopen. | Grenzen op de grootte van het bestand, het aantal items, het aantal systemen en stromen per variant en de lengte van tekst. De grenzen staan in `GRENS` in `src/bestand.js`: 5 MB, 2000 items per soort, 200 stromen en 100 systemen per variant, 30 partijen en 20.000 tekens per veld. Op die grens tekent de kaart binnen een seconde. |
+| L10 | R | Niet te zien wie een pakket koos of een restrisico accepteerde. | Geen maatregel. Het scherm Uitleg zegt dit. Leg besluiten apart vast. |
+| L11 | T | Iemand deelt een aangepaste versie van de app. | De app hoort van een vertrouwde plek te komen. `bouw.py` geeft steeds hetzelfde bestand, zodat je de hash kunt vergelijken. |
+| L12 | I | Inhoud van een echt model zit in de app of de openbare repo. | Het voorbeeld is verzonnen en het startmodel komt uit een openbare gids. `.gitignore` sluit modelbestanden uit. Staat er lokaal een register, dan zoekt een test in de app naar teksten daaruit. |
+| L14 | I | Iemand deelt de PDF en weet niet dat het hele model erin zit, ook wat later uit beeld is gehaald. | De eerste bladzijde en het venster Opslaan als zeggen dit. De bijlage bevat alleen het huidige model, geen geschiedenis. |
+| L15 | T | De leesbare tekst en de bijlage verschillen, doordat iemand de PDF bewerkte. Een lezer besluit op iets anders dan in het model staat. | De eerste bladzijde zegt dat de bijlage leidend is. Beide ontstaan steeds samen bij opslaan. De app kan bewerken niet ontdekken; daarvoor is een handtekening nodig. Restrisico. |
+| L16 | D | Een bijlage is klein ingepakt en wordt enorm bij het uitpakken. | Uitpakken stopt bij 7,5 MB per bijlage; daarna geldt de grens van 5 MB voor een model. De app pakt alleen bijlagen uit, samen hooguit 10 MB en hooguit 20 stuks. PDF-bestanden tot 25 MB. |
+| L17 | T, E | Tekst uit het model breekt uit de PDF-structuur en voegt een script of link toe. | Elke tekst gaat als hexadecimale reeks de PDF in. Namen en structuur zijn vast. |
+| L18 | T | Iemand neemt ongemerkt een verkeerde of kwaadaardige wijziging over, bijvoorbeeld een gewijzigde maatregel. | Bij een verschil blijft de eigen waarde staan tot de gebruiker kiest. De verschillen zijn per woord gemarkeerd. De knop noemt de aantallen. Overnemen is ongedaan te maken. De app weet niet van wie een bestand komt. |
+| L19 | T | Twee verschillende onderdelen met hetzelfde nummer lopen in elkaar over. | De regels bij Koppelen. Elke koppeling is zichtbaar en los te maken. |
+| L20 | T | Samenvoegen laat losse verwijzingen of een onleesbaar model achter. | Controle vooraf. Past het resultaat niet, dan verandert er niets. |
+| L21 | D | Twee grote modellen laten de browser vastlopen. | Dezelfde grenzen als bij openen. Een lange lijst verschijnt in delen. Woorden vergelijken stopt bij 400 woorden. |
+| L22 | I | Andere pagina's op hetzelfde `github.io`-adres kunnen de herstelkopie lezen. | Dezelfde eigenaar beheert die pagina's. Voor gevoelige modellen: download de app en open die lokaal, of wis de herstelkopie. Het scherm Uitleg noemt dit. |
+
+## Testen
+
+- Model: openen en weer opslaan geeft dezelfde tekst; kapotte en kwaadaardige
+  bestanden; een hogere versie.
+- Opslag, met echte bestandsverwijzingen uit de privé-opslag van de browser op
+  localhost (die werkt niet bij `file://`): opslaan, opslaan tijdens een wijziging, wijziging door een ander, mislukt schrijven, herstellen, wissen,
+  volle opslag.
+- Alle schermen, ook met een leeg model.
+- Policy: een ingevoegd script draait niet.
+- Downloaden en openen zonder File System Access API.
+- Snelheid op de grens.
+
+Firefox en Safari zijn niet getest. De tests draaien in Chromium; daar is de manier
+van werken zonder File System Access API nagebootst.

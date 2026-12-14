@@ -1,0 +1,3210 @@
+{
+  "formaat": "dreigingsmodel",
+  "versie": 1,
+  "naam": "Voorbeeld: gegevens opvragen",
+  "model": {
+    "scenario": [
+      {
+        "id": "S1",
+        "t": "Gegevens opvragen",
+        "initiator": "Systeem van de raadpleger",
+        "b": "Een raadpleger vraagt gegevens van een patiënt op bij B.",
+        "vb": 1
+      },
+      {
+        "id": "S2",
+        "t": "Patiënt haalt eigen gegevens op",
+        "initiator": "Patiënt",
+        "b": "Een patiënt haalt met een PGO de eigen gegevens op bij B.",
+        "vb": 1
+      }
+    ],
+    "variant": [
+      {
+        "id": "V1",
+        "t": "Rechtstreeks",
+        "vb": 1
+      },
+      {
+        "id": "V2",
+        "t": "Via een schakelpunt",
+        "b": "Zoals een elektronisch uitwisselingssysteem met een eigen verwijsindex.",
+        "vb": 1
+      },
+      {
+        "id": "V3",
+        "t": "Met verwijsindex en pseudoniemen",
+        "b": "Naar de opzet van de generieke functie lokalisatie. De index vraagt eerst aan B of A de gegevens mag zien.",
+        "vb": 1
+      },
+      {
+        "id": "V4",
+        "t": "Met toestemmingsvoorziening",
+        "b": "B vraagt bij elk verzoek of de patiënt toestemming gaf.",
+        "vb": 1
+      },
+      {
+        "id": "V5",
+        "t": "Via twee knooppunten",
+        "b": "Regionale netwerken die via gateways gekoppeld zijn, zoals bij beelden en documenten.",
+        "vb": 1
+      },
+      {
+        "id": "V6",
+        "t": "Met een PGO",
+        "b": "De patiënt logt in bij B. Daarna haalt de PGO-server de gegevens op.",
+        "vb": 1
+      },
+      {
+        "id": "V7",
+        "t": "Via een gedeeld dataplatform",
+        "b": "B zet vooraf een kopie op het platform. A leest die kopie. B krijgt dus niet elk verzoek te zien.",
+        "vb": 1
+      }
+    ],
+    "partij": [
+      {
+        "id": "PA5",
+        "t": "Bronhouder B",
+        "soort": "bronhouder",
+        "vb": 1
+      },
+      {
+        "id": "PA3",
+        "t": "Raadpleger A",
+        "soort": "raadpleger",
+        "vb": 1
+      },
+      {
+        "id": "PA4",
+        "t": "Schakelpunt (EUS)",
+        "soort": "voorziening",
+        "vb": 1
+      },
+      {
+        "id": "PA6",
+        "t": "Landelijke voorzieningen",
+        "soort": "voorziening",
+        "vb": 1
+      },
+      {
+        "id": "PA7",
+        "t": "Toestemmingsvoorziening",
+        "soort": "voorziening",
+        "vb": 1
+      },
+      {
+        "id": "PA8",
+        "t": "Knooppunt van A",
+        "soort": "leverancier",
+        "vb": 1
+      },
+      {
+        "id": "PA9",
+        "t": "Knooppunt van B",
+        "soort": "leverancier",
+        "vb": 1
+      },
+      {
+        "id": "PA10",
+        "t": "Patiënt",
+        "vb": 1
+      },
+      {
+        "id": "PA11",
+        "t": "PGO-leverancier",
+        "soort": "raadpleger",
+        "vb": 1
+      },
+      {
+        "id": "PA12",
+        "t": "Inlogvoorziening",
+        "soort": "voorziening",
+        "vb": 1
+      },
+      {
+        "id": "PA13",
+        "t": "Gedeeld dataplatform",
+        "soort": "voorziening",
+        "vb": 1
+      }
+    ],
+    "element": [
+      {
+        "id": "E1",
+        "t": "Systeem raadpleger",
+        "y": "externe_entiteit",
+        "vb": 1
+      },
+      {
+        "id": "E2",
+        "t": "Systeem bronhouder",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E3",
+        "t": "Schakelpunt",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E4",
+        "t": "Verwijsindex van het schakelpunt",
+        "y": "datastore",
+        "vb": 1
+      },
+      {
+        "id": "E5",
+        "t": "Pseudoniemendienst (PRS)",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E6",
+        "t": "Verwijsindex (NVI)",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E7",
+        "t": "Kopie van het adresboek",
+        "y": "datastore",
+        "vb": 1
+      },
+      {
+        "id": "E8",
+        "t": "Toestemmingen (Mitz)",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E9",
+        "t": "Gateway van A",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E10",
+        "t": "Gateway van B",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E11",
+        "t": "Documentregister",
+        "y": "datastore",
+        "vb": 1
+      },
+      {
+        "id": "E12",
+        "t": "Documentopslag",
+        "y": "datastore",
+        "vb": 1
+      },
+      {
+        "id": "E13",
+        "t": "Browser van de patiënt",
+        "y": "externe_entiteit",
+        "vb": 1
+      },
+      {
+        "id": "E14",
+        "t": "PGO-server",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E15",
+        "t": "Autorisatieserver van B",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E16",
+        "t": "Gegevensserver van B",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E17",
+        "t": "DigiD",
+        "y": "externe_entiteit",
+        "vb": 1
+      },
+      {
+        "id": "E18",
+        "t": "Dataplatform",
+        "y": "proces",
+        "vb": 1
+      },
+      {
+        "id": "E19",
+        "t": "Kopie van de gegevens",
+        "y": "datastore",
+        "vb": 1
+      },
+      {
+        "id": "F57",
+        "t": "Vraagt gegevens op",
+        "y": "datastroom",
+        "stap": "Vragen",
+        "vb": 1
+      },
+      {
+        "id": "F1",
+        "t": "Verzoek",
+        "y": "datastroom",
+        "stap": "Vragen",
+        "vb": 1
+      },
+      {
+        "id": "F2",
+        "t": "Antwoord",
+        "y": "datastroom",
+        "stap": "Antwoorden",
+        "vb": 1
+      },
+      {
+        "id": "F58",
+        "t": "Toont de gegevens",
+        "y": "datastroom",
+        "stap": "Antwoorden",
+        "vb": 1
+      },
+      {
+        "id": "F3",
+        "t": "Aanmelding van de patiënt",
+        "y": "datastroom",
+        "stap": "Aanmelden",
+        "vb": 1
+      },
+      {
+        "id": "F4",
+        "t": "Verwijzing opslaan",
+        "y": "datastroom",
+        "stap": "Aanmelden",
+        "vb": 1
+      },
+      {
+        "id": "F59",
+        "t": "Vraagt gegevens op",
+        "y": "datastroom",
+        "stap": "Vragen",
+        "vb": 1
+      },
+      {
+        "id": "F5",
+        "t": "Verzoek",
+        "y": "datastroom",
+        "stap": "Vragen",
+        "vb": 1
+      },
+      {
+        "id": "F6",
+        "t": "Zoek bronhouders",
+        "y": "datastroom",
+        "stap": "Vragen",
+        "vb": 1
+      },
+      {
+        "id": "F7",
+        "t": "Gevonden bronhouders",
+        "y": "datastroom",
+        "stap": "Vragen",
+        "vb": 1
+      },
+      {
+        "id": "F8",
+        "t": "Doorgestuurd verzoek",
+        "y": "datastroom",
+        "stap": "Vragen",
+        "vb": 1
+      },
+      {
+        "id": "F9",
+        "t": "Antwoord van B",
+        "y": "datastroom",
+        "stap": "Antwoorden",
+        "vb": 1
+      },
+      {
+        "id": "F10",
+        "t": "Samengevoegd antwoord",
+        "y": "datastroom",
+        "stap": "Antwoorden",
+        "vb": 1
+      },
+      {
+        "id": "F60",
+        "t": "Toont de gegevens",
+        "y": "datastroom",
+        "stap": "Antwoorden",
+        "vb": 1
+      },
+      {
+        "id": "F11",
+        "t": "Geblindeerd nummer",
+        "y": "datastroom",
+        "stap": "Aanmelden",
+        "vb": 1
+      },
+      {
+        "id": "F12",
+        "t": "Versleuteld pseudoniem",
+        "y": "datastroom",
+        "stap": "Aanmelden",
+        "vb": 1
+      },
+      {
+        "id": "F13",
+        "t": "Patiënt aanmelden",
+        "y": "datastroom",
+        "stap": "Aanmelden",
+        "vb": 1
+      },
+      {
+        "id": "F14",
+        "t": "Geblindeerd nummer",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F15",
+        "t": "Versleuteld pseudoniem",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F16",
+        "t": "Zoek bronhouders",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F17",
+        "t": "Mag A deze gegevens zien?",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F18",
+        "t": "Ja of nee",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F19",
+        "t": "Bronhouders met toegang",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F20",
+        "t": "Adres van B",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F61",
+        "t": "Vraagt gegevens op",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F21",
+        "t": "Verzoek",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F22",
+        "t": "Antwoord",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F62",
+        "t": "Toont de gegevens",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F23",
+        "t": "Verzoek",
+        "y": "datastroom",
+        "stap": "Vragen",
+        "vb": 1
+      },
+      {
+        "id": "F24",
+        "t": "Is er toestemming?",
+        "y": "datastroom",
+        "stap": "Toestemming",
+        "vb": 1
+      },
+      {
+        "id": "F25",
+        "t": "Ja of nee",
+        "y": "datastroom",
+        "stap": "Toestemming",
+        "vb": 1
+      },
+      {
+        "id": "F26",
+        "t": "Antwoord",
+        "y": "datastroom",
+        "stap": "Antwoorden",
+        "vb": 1
+      },
+      {
+        "id": "F27",
+        "t": "Document aanmelden",
+        "y": "datastroom",
+        "stap": "Aanmelden",
+        "vb": 1
+      },
+      {
+        "id": "F63",
+        "t": "Vraagt gegevens op",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F28",
+        "t": "Zoekvraag",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F29",
+        "t": "Doorgestuurde zoekvraag",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F30",
+        "t": "Zoek in register",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F31",
+        "t": "Gevonden documenten",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F32",
+        "t": "Documentenlijst",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F33",
+        "t": "Documentenlijst",
+        "y": "datastroom",
+        "stap": "Zoeken",
+        "vb": 1
+      },
+      {
+        "id": "F34",
+        "t": "Ophaalverzoek",
+        "y": "datastroom",
+        "stap": "Ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F35",
+        "t": "Doorgestuurd ophaalverzoek",
+        "y": "datastroom",
+        "stap": "Ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F36",
+        "t": "Ophaalverzoek aan B",
+        "y": "datastroom",
+        "stap": "Ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F37",
+        "t": "Document van B",
+        "y": "datastroom",
+        "stap": "Ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F38",
+        "t": "Document",
+        "y": "datastroom",
+        "stap": "Ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F39",
+        "t": "Document",
+        "y": "datastroom",
+        "stap": "Ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F64",
+        "t": "Toont de gegevens",
+        "y": "datastroom",
+        "stap": "Ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F40",
+        "t": "Kies bronhouder B",
+        "y": "datastroom",
+        "stap": "Inloggen",
+        "vb": 1
+      },
+      {
+        "id": "F41",
+        "t": "Inloggen en toestemming geven",
+        "y": "datastroom",
+        "stap": "Inloggen",
+        "vb": 1
+      },
+      {
+        "id": "F42",
+        "t": "Wie is dit?",
+        "y": "datastroom",
+        "stap": "Inloggen",
+        "vb": 1
+      },
+      {
+        "id": "F43",
+        "t": "Identiteit van de patiënt",
+        "y": "datastroom",
+        "stap": "Inloggen",
+        "vb": 1
+      },
+      {
+        "id": "F44",
+        "t": "Eenmalige code",
+        "y": "datastroom",
+        "stap": "Inloggen",
+        "vb": 1
+      },
+      {
+        "id": "F45",
+        "t": "Eenmalige code",
+        "y": "datastroom",
+        "stap": "Inloggen",
+        "vb": 1
+      },
+      {
+        "id": "F46",
+        "t": "Code inwisselen",
+        "y": "datastroom",
+        "stap": "Token ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F47",
+        "t": "Access token",
+        "y": "datastroom",
+        "stap": "Token ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F48",
+        "t": "Verzoek met token",
+        "y": "datastroom",
+        "stap": "Gegevens ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F49",
+        "t": "Medische gegevens",
+        "y": "datastroom",
+        "stap": "Gegevens ophalen",
+        "vb": 1
+      },
+      {
+        "id": "F50",
+        "t": "Kopie van de gegevens",
+        "y": "datastroom",
+        "stap": "Kopiëren",
+        "vb": 1
+      },
+      {
+        "id": "F51",
+        "t": "Kopie opslaan",
+        "y": "datastroom",
+        "stap": "Kopiëren",
+        "vb": 1
+      },
+      {
+        "id": "F52",
+        "t": "Verzoek",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F53",
+        "t": "Zoek in de kopie",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F54",
+        "t": "Gevonden gegevens",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F55",
+        "t": "Antwoord",
+        "y": "datastroom",
+        "stap": "Opvragen",
+        "vb": 1
+      },
+      {
+        "id": "F56",
+        "t": "Overzicht van inzage",
+        "y": "datastroom",
+        "stap": "Verantwoorden",
+        "vb": 1
+      },
+      {
+        "id": "E20",
+        "t": "Zorgverlener",
+        "y": "persoon",
+        "b": "De mens achter het systeem van de raadpleger. Dezelfde zorgverlener kan bij meerdere uitwisselingen inloggen.",
+        "vb": 1
+      }
+    ],
+    "grens": [
+      {
+        "id": "TB1",
+        "t": "Grens tussen raadpleger en bronhouder",
+        "vb": 1
+      },
+      {
+        "id": "TB2",
+        "t": "Grens tussen raadpleger en schakelpunt",
+        "vb": 1
+      },
+      {
+        "id": "TB3",
+        "t": "Grens tussen schakelpunt en bronhouder",
+        "vb": 1
+      },
+      {
+        "id": "TB4",
+        "t": "Grens tussen raadpleger en landelijke voorzieningen",
+        "vb": 1
+      },
+      {
+        "id": "TB5",
+        "t": "Grens tussen landelijke voorzieningen en bronhouder",
+        "vb": 1
+      },
+      {
+        "id": "TB6",
+        "t": "Grens tussen bronhouder en toestemmingsvoorziening",
+        "vb": 1
+      },
+      {
+        "id": "TB7",
+        "t": "Grens tussen raadpleger en knooppunt van A",
+        "vb": 1
+      },
+      {
+        "id": "TB8",
+        "t": "Grens tussen de knooppunten",
+        "vb": 1
+      },
+      {
+        "id": "TB9",
+        "t": "Grens tussen knooppunt van B en bronhouder",
+        "vb": 1
+      },
+      {
+        "id": "TB10",
+        "t": "Grens tussen patiënt en PGO",
+        "vb": 1
+      },
+      {
+        "id": "TB11",
+        "t": "Grens tussen patiënt en bronhouder",
+        "vb": 1
+      },
+      {
+        "id": "TB12",
+        "t": "Grens tussen bronhouder en inlogvoorziening",
+        "vb": 1
+      },
+      {
+        "id": "TB13",
+        "t": "Grens tussen PGO en bronhouder",
+        "vb": 1
+      },
+      {
+        "id": "TB14",
+        "t": "Grens tussen raadpleger en dataplatform",
+        "vb": 1
+      },
+      {
+        "id": "TB15",
+        "t": "Grens tussen dataplatform en bronhouder",
+        "vb": 1
+      }
+    ],
+    "bedreiging": [
+      {
+        "id": "T01",
+        "t": "B verstrekt gegevens van elke patiënt naar wie een aanvaller vraagt. De aanvaller gebruikt het systeem van A, en voor B klopt elk verzoek.",
+        "k": "Aanvaller bestuurt systeem van A",
+        "c": "S",
+        "o": "opzet",
+        "p": "betrokken_partij",
+        "rw": "alle_instanties",
+        "bp": "alle",
+        "bz": "meerdere_of_alle",
+        "h": "B controleert alleen of A bekend is. Het systeem van A kan bij iedere bronhouder vragen, voor iedere patiënt.",
+        "el": [
+          "F1",
+          "F5",
+          "F21",
+          "F23",
+          "F34"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V1",
+          "V2",
+          "V3",
+          "V4",
+          "V5"
+        ],
+        "gr": [
+          "TB1",
+          "TB2",
+          "TB7"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T02",
+        "t": "B is niet meer vindbaar, terwijl B wel gegevens van de patiënt heeft.",
+        "k": "Verwijzing verdwijnt",
+        "c": "T",
+        "p": "beheer_voorziening",
+        "el": [
+          "E4"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V2"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T03",
+        "t": "Het schakelpunt ziet alle gegevens die B verstrekt, ook als dat voor doorsturen niet nodig is.",
+        "k": "Schakelpunt leest mee",
+        "c": "I",
+        "p": "beheer_voorziening",
+        "el": [
+          "E3",
+          "F9"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V2"
+        ],
+        "gr": [
+          "TB3"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T04",
+        "t": "Een ander dan B ziet dat iemand patiënt is bij B, zonder dat B dat toestond.",
+        "k": "Index toont waar iemand patiënt is",
+        "c": "I",
+        "p": "beheer_voorziening",
+        "el": [
+          "E6",
+          "F19"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V3"
+        ],
+        "gr": [
+          "TB4"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T05",
+        "t": "B meldt een patiënt aan onder het pseudoniem van iemand anders.",
+        "k": "Pseudoniem bij de verkeerde patiënt",
+        "c": "T",
+        "p": "betrokken_partij",
+        "el": [
+          "F13"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V3"
+        ],
+        "gr": [
+          "TB5"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T06",
+        "t": "B antwoordt niet op tijd. De index laat B dan weg uit het resultaat.",
+        "k": "B antwoordt te laat",
+        "c": "D",
+        "p": "betrokken_partij",
+        "el": [
+          "F18"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V3"
+        ],
+        "gr": [
+          "TB5"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T07",
+        "t": "B verstrekt gegevens terwijl de patiënt geen toestemming gaf.",
+        "k": "Onterecht toestemming gemeld",
+        "c": "T",
+        "p": "beheer_voorziening",
+        "el": [
+          "F25"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V4"
+        ],
+        "gr": [
+          "TB6"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T08",
+        "t": "B kan niet vaststellen of er toestemming is en verstrekt niets.",
+        "k": "Geen antwoord over toestemming",
+        "c": "D",
+        "p": "beheer_voorziening",
+        "el": [
+          "E8"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V4"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T09",
+        "t": "B kan niet vaststellen wie de gegevens echt opvraagt.",
+        "k": "Knooppunt noemt verkeerde raadpleger",
+        "c": "S",
+        "p": "beheer_voorziening",
+        "el": [
+          "F36"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V5"
+        ],
+        "gr": [
+          "TB9"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T10",
+        "t": "A krijgt een ander document dan B heeft verstrekt.",
+        "k": "Document onderweg gewijzigd",
+        "c": "T",
+        "p": "netwerk",
+        "el": [
+          "F37",
+          "F38",
+          "F39"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V5"
+        ],
+        "gr": [
+          "TB9",
+          "TB8",
+          "TB7"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T11",
+        "t": "B verstrekt gegevens van de patiënt aan het PGO van iemand anders.",
+        "k": "Code van een ander gebruikt",
+        "c": "S",
+        "p": "extern",
+        "el": [
+          "F44",
+          "F46"
+        ],
+        "sc": [
+          "S2"
+        ],
+        "va": [
+          "V6"
+        ],
+        "gr": [
+          "TB11",
+          "TB13"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T12",
+        "t": "B verstrekt gegevens nadat de patiënt dat niet meer wil.",
+        "k": "Token blijft te lang geldig",
+        "c": "E",
+        "p": "betrokken_partij",
+        "el": [
+          "F48"
+        ],
+        "sc": [
+          "S2"
+        ],
+        "va": [
+          "V6"
+        ],
+        "gr": [
+          "TB13"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T13",
+        "t": "Gegevens van alle patiënten van wie B een kopie plaatste, komen bij onbevoegden terecht.",
+        "k": "Kopie van B lekt uit",
+        "c": "I",
+        "p": "beheer_voorziening",
+        "el": [
+          "E19"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V7"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T14",
+        "t": "B kan niet vaststellen wie de gegevens van de eigen patiënten heeft opgevraagd.",
+        "k": "B ziet niet wie er leest",
+        "c": "R",
+        "p": "beheer_voorziening",
+        "el": [
+          "E18",
+          "F56"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V7"
+        ],
+        "gr": [
+          "TB15"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T15",
+        "t": "A krijgt gegevens die B al heeft verbeterd of ingetrokken.",
+        "k": "Kopie loopt achter",
+        "c": "T",
+        "p": "beheer_voorziening",
+        "el": [
+          "F50",
+          "E19"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V7"
+        ],
+        "gr": [
+          "TB15"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T16",
+        "t": "B verstrekt per uitwisseling maar een paar gegevens. Samen zijn het er veel, en B kan dat per uitwisseling niet vaststellen.",
+        "k": "Opvragen verspreid over uitwisselingen",
+        "c": "I",
+        "o": "opzet",
+        "p": "betrokken_partij",
+        "bp": "alle",
+        "h": "Dezelfde raadpleger gebruikt meerdere uitwisselingen met B. B ziet per uitwisseling een normaal aantal verzoeken.",
+        "el": [
+          "F1",
+          "F5",
+          "F21",
+          "F34"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V1",
+          "V2",
+          "V3",
+          "V5"
+        ],
+        "gr": [
+          "TB1",
+          "TB2",
+          "TB7"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "T17",
+        "t": "B verstrekt gegevens aan een zorgverlener die de patiënt niet behandelt. B kan dat niet vaststellen, want het systeem van A noemt de zorgverlener bevoegd.",
+        "k": "Zorgverlener zonder behandelrelatie",
+        "c": "I",
+        "o": "opzet",
+        "p": "betrokken_partij",
+        "bp": "alle",
+        "h": "De zorgverlener kan elke patiënt opzoeken die in het systeem van A te vinden is.",
+        "el": [
+          "F57",
+          "F59",
+          "F61",
+          "F63"
+        ],
+        "sc": [
+          "S1"
+        ],
+        "va": [
+          "V1",
+          "V2",
+          "V3",
+          "V5"
+        ],
+        "vb": 1
+      }
+    ],
+    "maatregel": [
+      {
+        "id": "M01",
+        "t": "B vraagt een onafhankelijke bron of er een behandelrelatie is",
+        "f": "voorkomen",
+        "x": "Werkt niet als de behandelrelatie zelf onterecht is vastgelegd.",
+        "w": [
+          "bronhouder",
+          "voorziening"
+        ],
+        "kosten": "substantieel",
+        "blok": "ja_onjuiste_beslissing",
+        "vb": 1
+      },
+      {
+        "id": "M02",
+        "t": "B beperkt het aantal patiënten per raadpleger per uur",
+        "f": "beperken",
+        "x": "Werkt niet als iemand het opvragen over veel raadplegers verdeelt.",
+        "w": [
+          "bronhouder"
+        ],
+        "kosten": "beperkt",
+        "blok": "ja_onjuiste_beslissing",
+        "vb": 1
+      },
+      {
+        "id": "M03",
+        "t": "B krijgt een melding bij een ongewoon patroon",
+        "f": "detecteren",
+        "x": "Werkt niet als de verzoeken over meerdere uitwisselingen zijn verdeeld.",
+        "w": [
+          "bronhouder"
+        ],
+        "kosten": "beperkt",
+        "beheer": "doorlopend",
+        "vb": 1
+      },
+      {
+        "id": "M04",
+        "t": "B telt verzoeken over alle uitwisselingen samen",
+        "f": "detecteren",
+        "x": "Werkt alleen als elke uitwisseling dezelfde raadpleger op dezelfde manier noemt.",
+        "w": [
+          "bronhouder"
+        ],
+        "dep": "M03",
+        "vb": 1
+      },
+      {
+        "id": "M05",
+        "t": "B legt per verzoek vast welke persoon is opgegeven",
+        "f": "detecteren",
+        "x": "A vult de persoon zelf in. B kan niet vaststellen of dat klopt.",
+        "w": [
+          "bronhouder",
+          "raadpleger"
+        ],
+        "merk": "niet_merkbaar",
+        "vb": 1
+      },
+      {
+        "id": "M06",
+        "t": "De patiënt krijgt bericht als iemand gegevens opvraagt",
+        "f": "detecteren",
+        "x": "Werkt niet als de patiënt het bericht niet leest.",
+        "w": [
+          "bronhouder",
+          "voorziening"
+        ],
+        "merk": "periodiek",
+        "vb": 1
+      },
+      {
+        "id": "M07",
+        "t": "A ondertekent het verzoek, en B controleert die handtekening",
+        "f": "voorkomen",
+        "x": "Werkt niet als een aanvaller het systeem van A bestuurt.",
+        "w": [
+          "raadpleger",
+          "bronhouder"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "M08",
+        "t": "B ondertekent elk document",
+        "f": "detecteren",
+        "x": "Werkt alleen als A de handtekening controleert.",
+        "w": [
+          "bronhouder",
+          "raadpleger"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "M09",
+        "t": "Het token is hooguit een paar minuten geldig",
+        "f": "beperken",
+        "w": [
+          "bronhouder"
+        ],
+        "vb": 1
+      },
+      {
+        "id": "M10",
+        "t": "A belt B als er geen antwoord komt",
+        "f": "herstellen",
+        "x": "Werkt niet buiten kantooruren.",
+        "w": [
+          "raadpleger",
+          "bronhouder"
+        ],
+        "vb": 1
+      }
+    ],
+    "premortem": [
+      {
+        "id": "PM-001",
+        "t": "Wachtwoord van een beheerder geraden",
+        "b": "Een aanvaller raadde het wachtwoord van een beheerder bij A. Wekenlang vroeg de aanvaller bij tien bronhouders gegevens op. Niemand merkte het, want elk verzoek kwam van een bekende raadpleger.",
+        "p": "betrokken_partij",
+        "o": "opzet",
+        "vb": 1
+      },
+      {
+        "id": "PM-002",
+        "t": "Het dossier van de buren",
+        "b": "Een zorgverlener zocht de buren op in het systeem van A. Het systeem vroeg niet naar een reden. Een van de buren zag de inzage pas een jaar later.",
+        "p": "betrokken_partij",
+        "o": "opzet",
+        "vb": 1
+      },
+      {
+        "id": "PM-003",
+        "t": "Elke dag een paar",
+        "b": "Een medewerker bekeek elke dag enkele patiënten via drie verschillende uitwisselingen. Per uitwisseling viel dat niet op.",
+        "p": "betrokken_partij",
+        "o": "opzet",
+        "vb": 1
+      },
+      {
+        "id": "PM-004",
+        "t": "De koppeling stond stil",
+        "b": "Na een update gaf de voorziening geen antwoord meer. Artsen dachten dat er geen gegevens waren.",
+        "p": "beheer_voorziening",
+        "o": "storing",
+        "vb": 1
+      }
+    ],
+    "gevolg": [
+      {
+        "id": "G01",
+        "t": "Gegevens bij iemand zonder behandelrelatie",
+        "e": "vertrouwelijkheid"
+      },
+      {
+        "id": "G02",
+        "t": "Meer gegevens dan de behandeling vraagt",
+        "e": "vertrouwelijkheid"
+      },
+      {
+        "id": "G03",
+        "t": "Gegevens van een andere patiënt dan bedoeld",
+        "e": "vertrouwelijkheid"
+      },
+      {
+        "id": "G04",
+        "t": "Raadpleger ontvangt onjuiste of onvolledige gegevens",
+        "e": "integriteit"
+      },
+      {
+        "id": "G05",
+        "t": "Gegevens bij de bronhouder gewijzigd",
+        "e": "integriteit"
+      },
+      {
+        "id": "G06",
+        "t": "Gegevens niet beschikbaar wanneer nodig",
+        "e": "beschikbaarheid"
+      },
+      {
+        "id": "G07",
+        "t": "Niet vast te stellen wie wat opvroeg",
+        "e": "verantwoording"
+      },
+      {
+        "id": "G08",
+        "t": "Patiënt kan niet zien wie gegevens opvroeg",
+        "e": "verantwoording"
+      }
+    ],
+    "pakket": [
+      {
+        "id": "P01",
+        "t": "Controle vooraf",
+        "va": [
+          "V1"
+        ],
+        "kw": "Voorbeeld: B wil onterechte verzoeken tegenhouden, niet alleen achteraf zien.",
+        "gekozen": true,
+        "vb": 1
+      },
+      {
+        "id": "P02",
+        "t": "Zicht achteraf",
+        "va": [
+          "V1"
+        ],
+        "vb": 1
+      }
+    ],
+    "context": [
+      {
+        "id": "C01",
+        "t": "Huisartsenzorg",
+        "s": "sector",
+        "vb": 1
+      },
+      {
+        "id": "C02",
+        "t": "Ziekenhuiszorg",
+        "s": "sector",
+        "vb": 1
+      },
+      {
+        "id": "C03",
+        "t": "Regionaal stelsel",
+        "s": "stelsel",
+        "vb": 1
+      }
+    ],
+    "rel": {
+      "dekt": [
+        [
+          "M01",
+          "T01"
+        ],
+        [
+          "M01",
+          "T17"
+        ],
+        [
+          "M02",
+          "T01"
+        ],
+        [
+          "M03",
+          "T01"
+        ],
+        [
+          "M04",
+          "T16"
+        ],
+        [
+          "M05",
+          "T17"
+        ],
+        [
+          "M06",
+          "T17"
+        ],
+        [
+          "M06",
+          "T14"
+        ],
+        [
+          "M07",
+          "T09"
+        ],
+        [
+          "M08",
+          "T10"
+        ],
+        [
+          "M09",
+          "T12"
+        ],
+        [
+          "M10",
+          "T06"
+        ],
+        [
+          "M10",
+          "T08"
+        ]
+      ],
+      "terug": [
+        [
+          "PM-001",
+          "T01"
+        ],
+        [
+          "PM-002",
+          "T17"
+        ],
+        [
+          "PM-003",
+          "T16"
+        ],
+        [
+          "PM-004",
+          "T06"
+        ]
+      ],
+      "leidt": [
+        [
+          "T01",
+          "G01"
+        ],
+        [
+          "T02",
+          "G06"
+        ],
+        [
+          "T03",
+          "G02"
+        ],
+        [
+          "T04",
+          "G01"
+        ],
+        [
+          "T05",
+          "G03"
+        ],
+        [
+          "T06",
+          "G06"
+        ],
+        [
+          "T07",
+          "G01"
+        ],
+        [
+          "T08",
+          "G06"
+        ],
+        [
+          "T09",
+          "G07"
+        ],
+        [
+          "T10",
+          "G04"
+        ],
+        [
+          "T11",
+          "G01"
+        ],
+        [
+          "T12",
+          "G01"
+        ],
+        [
+          "T13",
+          "G01"
+        ],
+        [
+          "T14",
+          "G07"
+        ],
+        [
+          "T14",
+          "G08"
+        ],
+        [
+          "T15",
+          "G04"
+        ],
+        [
+          "T16",
+          "G02"
+        ],
+        [
+          "T17",
+          "G01"
+        ]
+      ],
+      "bevat": [
+        [
+          "P01",
+          "M01"
+        ],
+        [
+          "P01",
+          "M02"
+        ],
+        [
+          "P01",
+          "M05"
+        ],
+        [
+          "P02",
+          "M03"
+        ],
+        [
+          "P02",
+          "M04"
+        ],
+        [
+          "P02",
+          "M05"
+        ],
+        [
+          "P02",
+          "M06"
+        ]
+      ],
+      "inVar": [
+        [
+          "F1",
+          "V1"
+        ],
+        [
+          "F2",
+          "V1"
+        ],
+        [
+          "E1",
+          "V1"
+        ],
+        [
+          "E2",
+          "V1"
+        ],
+        [
+          "TB1",
+          "V1"
+        ],
+        [
+          "F3",
+          "V2"
+        ],
+        [
+          "F4",
+          "V2"
+        ],
+        [
+          "F5",
+          "V2"
+        ],
+        [
+          "F6",
+          "V2"
+        ],
+        [
+          "F7",
+          "V2"
+        ],
+        [
+          "F8",
+          "V2"
+        ],
+        [
+          "F9",
+          "V2"
+        ],
+        [
+          "F10",
+          "V2"
+        ],
+        [
+          "E2",
+          "V2"
+        ],
+        [
+          "E3",
+          "V2"
+        ],
+        [
+          "E4",
+          "V2"
+        ],
+        [
+          "E1",
+          "V2"
+        ],
+        [
+          "TB3",
+          "V2"
+        ],
+        [
+          "TB2",
+          "V2"
+        ],
+        [
+          "F11",
+          "V3"
+        ],
+        [
+          "F12",
+          "V3"
+        ],
+        [
+          "F13",
+          "V3"
+        ],
+        [
+          "F14",
+          "V3"
+        ],
+        [
+          "F15",
+          "V3"
+        ],
+        [
+          "F16",
+          "V3"
+        ],
+        [
+          "F17",
+          "V3"
+        ],
+        [
+          "F18",
+          "V3"
+        ],
+        [
+          "F19",
+          "V3"
+        ],
+        [
+          "F20",
+          "V3"
+        ],
+        [
+          "F21",
+          "V3"
+        ],
+        [
+          "F22",
+          "V3"
+        ],
+        [
+          "E2",
+          "V3"
+        ],
+        [
+          "E5",
+          "V3"
+        ],
+        [
+          "E6",
+          "V3"
+        ],
+        [
+          "E1",
+          "V3"
+        ],
+        [
+          "E7",
+          "V3"
+        ],
+        [
+          "TB5",
+          "V3"
+        ],
+        [
+          "TB4",
+          "V3"
+        ],
+        [
+          "TB1",
+          "V3"
+        ],
+        [
+          "F23",
+          "V4"
+        ],
+        [
+          "F24",
+          "V4"
+        ],
+        [
+          "F25",
+          "V4"
+        ],
+        [
+          "F26",
+          "V4"
+        ],
+        [
+          "E1",
+          "V4"
+        ],
+        [
+          "E2",
+          "V4"
+        ],
+        [
+          "E8",
+          "V4"
+        ],
+        [
+          "TB1",
+          "V4"
+        ],
+        [
+          "TB6",
+          "V4"
+        ],
+        [
+          "F27",
+          "V5"
+        ],
+        [
+          "F28",
+          "V5"
+        ],
+        [
+          "F29",
+          "V5"
+        ],
+        [
+          "F30",
+          "V5"
+        ],
+        [
+          "F31",
+          "V5"
+        ],
+        [
+          "F32",
+          "V5"
+        ],
+        [
+          "F33",
+          "V5"
+        ],
+        [
+          "F34",
+          "V5"
+        ],
+        [
+          "F35",
+          "V5"
+        ],
+        [
+          "F36",
+          "V5"
+        ],
+        [
+          "F37",
+          "V5"
+        ],
+        [
+          "F38",
+          "V5"
+        ],
+        [
+          "F39",
+          "V5"
+        ],
+        [
+          "E12",
+          "V5"
+        ],
+        [
+          "E11",
+          "V5"
+        ],
+        [
+          "E1",
+          "V5"
+        ],
+        [
+          "E9",
+          "V5"
+        ],
+        [
+          "E10",
+          "V5"
+        ],
+        [
+          "TB9",
+          "V5"
+        ],
+        [
+          "TB7",
+          "V5"
+        ],
+        [
+          "TB8",
+          "V5"
+        ],
+        [
+          "F40",
+          "V6"
+        ],
+        [
+          "F41",
+          "V6"
+        ],
+        [
+          "F42",
+          "V6"
+        ],
+        [
+          "F43",
+          "V6"
+        ],
+        [
+          "F44",
+          "V6"
+        ],
+        [
+          "F45",
+          "V6"
+        ],
+        [
+          "F46",
+          "V6"
+        ],
+        [
+          "F47",
+          "V6"
+        ],
+        [
+          "F48",
+          "V6"
+        ],
+        [
+          "F49",
+          "V6"
+        ],
+        [
+          "E13",
+          "V6"
+        ],
+        [
+          "E14",
+          "V6"
+        ],
+        [
+          "E15",
+          "V6"
+        ],
+        [
+          "E17",
+          "V6"
+        ],
+        [
+          "E16",
+          "V6"
+        ],
+        [
+          "TB10",
+          "V6"
+        ],
+        [
+          "TB11",
+          "V6"
+        ],
+        [
+          "TB12",
+          "V6"
+        ],
+        [
+          "TB13",
+          "V6"
+        ],
+        [
+          "F50",
+          "V7"
+        ],
+        [
+          "F51",
+          "V7"
+        ],
+        [
+          "F52",
+          "V7"
+        ],
+        [
+          "F53",
+          "V7"
+        ],
+        [
+          "F54",
+          "V7"
+        ],
+        [
+          "F55",
+          "V7"
+        ],
+        [
+          "F56",
+          "V7"
+        ],
+        [
+          "E2",
+          "V7"
+        ],
+        [
+          "E18",
+          "V7"
+        ],
+        [
+          "E19",
+          "V7"
+        ],
+        [
+          "E1",
+          "V7"
+        ],
+        [
+          "TB15",
+          "V7"
+        ],
+        [
+          "TB14",
+          "V7"
+        ],
+        [
+          "E20",
+          "V1"
+        ],
+        [
+          "F57",
+          "V1"
+        ],
+        [
+          "F58",
+          "V1"
+        ],
+        [
+          "E20",
+          "V2"
+        ],
+        [
+          "F59",
+          "V2"
+        ],
+        [
+          "F60",
+          "V2"
+        ],
+        [
+          "E20",
+          "V3"
+        ],
+        [
+          "F61",
+          "V3"
+        ],
+        [
+          "F62",
+          "V3"
+        ],
+        [
+          "E20",
+          "V5"
+        ],
+        [
+          "F63",
+          "V5"
+        ],
+        [
+          "F64",
+          "V5"
+        ]
+      ],
+      "inSc": [
+        [
+          "F1",
+          "S1"
+        ],
+        [
+          "F2",
+          "S1"
+        ],
+        [
+          "E1",
+          "S1"
+        ],
+        [
+          "E2",
+          "S1"
+        ],
+        [
+          "F3",
+          "S1"
+        ],
+        [
+          "F4",
+          "S1"
+        ],
+        [
+          "F5",
+          "S1"
+        ],
+        [
+          "F6",
+          "S1"
+        ],
+        [
+          "F7",
+          "S1"
+        ],
+        [
+          "F8",
+          "S1"
+        ],
+        [
+          "F9",
+          "S1"
+        ],
+        [
+          "F10",
+          "S1"
+        ],
+        [
+          "E3",
+          "S1"
+        ],
+        [
+          "E4",
+          "S1"
+        ],
+        [
+          "F11",
+          "S1"
+        ],
+        [
+          "F12",
+          "S1"
+        ],
+        [
+          "F13",
+          "S1"
+        ],
+        [
+          "F14",
+          "S1"
+        ],
+        [
+          "F15",
+          "S1"
+        ],
+        [
+          "F16",
+          "S1"
+        ],
+        [
+          "F17",
+          "S1"
+        ],
+        [
+          "F18",
+          "S1"
+        ],
+        [
+          "F19",
+          "S1"
+        ],
+        [
+          "F20",
+          "S1"
+        ],
+        [
+          "F21",
+          "S1"
+        ],
+        [
+          "F22",
+          "S1"
+        ],
+        [
+          "E5",
+          "S1"
+        ],
+        [
+          "E6",
+          "S1"
+        ],
+        [
+          "E7",
+          "S1"
+        ],
+        [
+          "F23",
+          "S1"
+        ],
+        [
+          "F24",
+          "S1"
+        ],
+        [
+          "F25",
+          "S1"
+        ],
+        [
+          "F26",
+          "S1"
+        ],
+        [
+          "E8",
+          "S1"
+        ],
+        [
+          "F27",
+          "S1"
+        ],
+        [
+          "F28",
+          "S1"
+        ],
+        [
+          "F29",
+          "S1"
+        ],
+        [
+          "F30",
+          "S1"
+        ],
+        [
+          "F31",
+          "S1"
+        ],
+        [
+          "F32",
+          "S1"
+        ],
+        [
+          "F33",
+          "S1"
+        ],
+        [
+          "F34",
+          "S1"
+        ],
+        [
+          "F35",
+          "S1"
+        ],
+        [
+          "F36",
+          "S1"
+        ],
+        [
+          "F37",
+          "S1"
+        ],
+        [
+          "F38",
+          "S1"
+        ],
+        [
+          "F39",
+          "S1"
+        ],
+        [
+          "E12",
+          "S1"
+        ],
+        [
+          "E11",
+          "S1"
+        ],
+        [
+          "E9",
+          "S1"
+        ],
+        [
+          "E10",
+          "S1"
+        ],
+        [
+          "F40",
+          "S2"
+        ],
+        [
+          "F41",
+          "S2"
+        ],
+        [
+          "F42",
+          "S2"
+        ],
+        [
+          "F43",
+          "S2"
+        ],
+        [
+          "F44",
+          "S2"
+        ],
+        [
+          "F45",
+          "S2"
+        ],
+        [
+          "F46",
+          "S2"
+        ],
+        [
+          "F47",
+          "S2"
+        ],
+        [
+          "F48",
+          "S2"
+        ],
+        [
+          "F49",
+          "S2"
+        ],
+        [
+          "E13",
+          "S2"
+        ],
+        [
+          "E14",
+          "S2"
+        ],
+        [
+          "E15",
+          "S2"
+        ],
+        [
+          "E17",
+          "S2"
+        ],
+        [
+          "E16",
+          "S2"
+        ],
+        [
+          "F50",
+          "S1"
+        ],
+        [
+          "F51",
+          "S1"
+        ],
+        [
+          "F52",
+          "S1"
+        ],
+        [
+          "F53",
+          "S1"
+        ],
+        [
+          "F54",
+          "S1"
+        ],
+        [
+          "F55",
+          "S1"
+        ],
+        [
+          "F56",
+          "S1"
+        ],
+        [
+          "E18",
+          "S1"
+        ],
+        [
+          "E19",
+          "S1"
+        ],
+        [
+          "E20",
+          "S1"
+        ],
+        [
+          "F57",
+          "S1"
+        ],
+        [
+          "F58",
+          "S1"
+        ],
+        [
+          "F59",
+          "S1"
+        ],
+        [
+          "F60",
+          "S1"
+        ],
+        [
+          "F61",
+          "S1"
+        ],
+        [
+          "F62",
+          "S1"
+        ],
+        [
+          "F63",
+          "S1"
+        ],
+        [
+          "F64",
+          "S1"
+        ]
+      ],
+      "bijPa": [
+        [
+          "E1",
+          "PA3"
+        ],
+        [
+          "E2",
+          "PA5"
+        ],
+        [
+          "E3",
+          "PA4"
+        ],
+        [
+          "E4",
+          "PA4"
+        ],
+        [
+          "E5",
+          "PA6"
+        ],
+        [
+          "E6",
+          "PA6"
+        ],
+        [
+          "E7",
+          "PA3"
+        ],
+        [
+          "E8",
+          "PA7"
+        ],
+        [
+          "E9",
+          "PA8"
+        ],
+        [
+          "E10",
+          "PA9"
+        ],
+        [
+          "E11",
+          "PA9"
+        ],
+        [
+          "E12",
+          "PA5"
+        ],
+        [
+          "E13",
+          "PA10"
+        ],
+        [
+          "E14",
+          "PA11"
+        ],
+        [
+          "E15",
+          "PA5"
+        ],
+        [
+          "E16",
+          "PA5"
+        ],
+        [
+          "E17",
+          "PA12"
+        ],
+        [
+          "E18",
+          "PA13"
+        ],
+        [
+          "E19",
+          "PA13"
+        ],
+        [
+          "E20",
+          "PA3"
+        ]
+      ],
+      "van": [
+        [
+          "F1",
+          "E1"
+        ],
+        [
+          "F2",
+          "E2"
+        ],
+        [
+          "F3",
+          "E2"
+        ],
+        [
+          "F4",
+          "E3"
+        ],
+        [
+          "F5",
+          "E1"
+        ],
+        [
+          "F6",
+          "E3"
+        ],
+        [
+          "F7",
+          "E4"
+        ],
+        [
+          "F8",
+          "E3"
+        ],
+        [
+          "F9",
+          "E2"
+        ],
+        [
+          "F10",
+          "E3"
+        ],
+        [
+          "F11",
+          "E2"
+        ],
+        [
+          "F12",
+          "E5"
+        ],
+        [
+          "F13",
+          "E2"
+        ],
+        [
+          "F14",
+          "E1"
+        ],
+        [
+          "F15",
+          "E5"
+        ],
+        [
+          "F16",
+          "E1"
+        ],
+        [
+          "F17",
+          "E6"
+        ],
+        [
+          "F18",
+          "E2"
+        ],
+        [
+          "F19",
+          "E6"
+        ],
+        [
+          "F20",
+          "E7"
+        ],
+        [
+          "F21",
+          "E1"
+        ],
+        [
+          "F22",
+          "E2"
+        ],
+        [
+          "F23",
+          "E1"
+        ],
+        [
+          "F24",
+          "E2"
+        ],
+        [
+          "F25",
+          "E8"
+        ],
+        [
+          "F26",
+          "E2"
+        ],
+        [
+          "F27",
+          "E12"
+        ],
+        [
+          "F28",
+          "E1"
+        ],
+        [
+          "F29",
+          "E9"
+        ],
+        [
+          "F30",
+          "E10"
+        ],
+        [
+          "F31",
+          "E11"
+        ],
+        [
+          "F32",
+          "E10"
+        ],
+        [
+          "F33",
+          "E9"
+        ],
+        [
+          "F34",
+          "E1"
+        ],
+        [
+          "F35",
+          "E9"
+        ],
+        [
+          "F36",
+          "E10"
+        ],
+        [
+          "F37",
+          "E12"
+        ],
+        [
+          "F38",
+          "E10"
+        ],
+        [
+          "F39",
+          "E9"
+        ],
+        [
+          "F40",
+          "E13"
+        ],
+        [
+          "F41",
+          "E13"
+        ],
+        [
+          "F42",
+          "E15"
+        ],
+        [
+          "F43",
+          "E17"
+        ],
+        [
+          "F44",
+          "E15"
+        ],
+        [
+          "F45",
+          "E13"
+        ],
+        [
+          "F46",
+          "E14"
+        ],
+        [
+          "F47",
+          "E15"
+        ],
+        [
+          "F48",
+          "E14"
+        ],
+        [
+          "F49",
+          "E16"
+        ],
+        [
+          "F50",
+          "E2"
+        ],
+        [
+          "F51",
+          "E18"
+        ],
+        [
+          "F52",
+          "E1"
+        ],
+        [
+          "F53",
+          "E18"
+        ],
+        [
+          "F54",
+          "E19"
+        ],
+        [
+          "F55",
+          "E18"
+        ],
+        [
+          "F56",
+          "E18"
+        ],
+        [
+          "F57",
+          "E20"
+        ],
+        [
+          "F58",
+          "E1"
+        ],
+        [
+          "F59",
+          "E20"
+        ],
+        [
+          "F60",
+          "E1"
+        ],
+        [
+          "F61",
+          "E20"
+        ],
+        [
+          "F62",
+          "E1"
+        ],
+        [
+          "F63",
+          "E20"
+        ],
+        [
+          "F64",
+          "E1"
+        ]
+      ],
+      "naar": [
+        [
+          "F1",
+          "E2"
+        ],
+        [
+          "F2",
+          "E1"
+        ],
+        [
+          "F3",
+          "E3"
+        ],
+        [
+          "F4",
+          "E4"
+        ],
+        [
+          "F5",
+          "E3"
+        ],
+        [
+          "F6",
+          "E4"
+        ],
+        [
+          "F7",
+          "E3"
+        ],
+        [
+          "F8",
+          "E2"
+        ],
+        [
+          "F9",
+          "E3"
+        ],
+        [
+          "F10",
+          "E1"
+        ],
+        [
+          "F11",
+          "E5"
+        ],
+        [
+          "F12",
+          "E2"
+        ],
+        [
+          "F13",
+          "E6"
+        ],
+        [
+          "F14",
+          "E5"
+        ],
+        [
+          "F15",
+          "E1"
+        ],
+        [
+          "F16",
+          "E6"
+        ],
+        [
+          "F17",
+          "E2"
+        ],
+        [
+          "F18",
+          "E6"
+        ],
+        [
+          "F19",
+          "E1"
+        ],
+        [
+          "F20",
+          "E1"
+        ],
+        [
+          "F21",
+          "E2"
+        ],
+        [
+          "F22",
+          "E1"
+        ],
+        [
+          "F23",
+          "E2"
+        ],
+        [
+          "F24",
+          "E8"
+        ],
+        [
+          "F25",
+          "E2"
+        ],
+        [
+          "F26",
+          "E1"
+        ],
+        [
+          "F27",
+          "E11"
+        ],
+        [
+          "F28",
+          "E9"
+        ],
+        [
+          "F29",
+          "E10"
+        ],
+        [
+          "F30",
+          "E11"
+        ],
+        [
+          "F31",
+          "E10"
+        ],
+        [
+          "F32",
+          "E9"
+        ],
+        [
+          "F33",
+          "E1"
+        ],
+        [
+          "F34",
+          "E9"
+        ],
+        [
+          "F35",
+          "E10"
+        ],
+        [
+          "F36",
+          "E12"
+        ],
+        [
+          "F37",
+          "E10"
+        ],
+        [
+          "F38",
+          "E9"
+        ],
+        [
+          "F39",
+          "E1"
+        ],
+        [
+          "F40",
+          "E14"
+        ],
+        [
+          "F41",
+          "E15"
+        ],
+        [
+          "F42",
+          "E17"
+        ],
+        [
+          "F43",
+          "E15"
+        ],
+        [
+          "F44",
+          "E13"
+        ],
+        [
+          "F45",
+          "E14"
+        ],
+        [
+          "F46",
+          "E15"
+        ],
+        [
+          "F47",
+          "E14"
+        ],
+        [
+          "F48",
+          "E16"
+        ],
+        [
+          "F49",
+          "E14"
+        ],
+        [
+          "F50",
+          "E18"
+        ],
+        [
+          "F51",
+          "E19"
+        ],
+        [
+          "F52",
+          "E18"
+        ],
+        [
+          "F53",
+          "E19"
+        ],
+        [
+          "F54",
+          "E18"
+        ],
+        [
+          "F55",
+          "E1"
+        ],
+        [
+          "F56",
+          "E2"
+        ],
+        [
+          "F57",
+          "E1"
+        ],
+        [
+          "F58",
+          "E20"
+        ],
+        [
+          "F59",
+          "E1"
+        ],
+        [
+          "F60",
+          "E20"
+        ],
+        [
+          "F61",
+          "E1"
+        ],
+        [
+          "F62",
+          "E20"
+        ],
+        [
+          "F63",
+          "E1"
+        ],
+        [
+          "F64",
+          "E20"
+        ]
+      ],
+      "over": [
+        [
+          "F1",
+          "TB1"
+        ],
+        [
+          "F2",
+          "TB1"
+        ],
+        [
+          "F3",
+          "TB3"
+        ],
+        [
+          "F5",
+          "TB2"
+        ],
+        [
+          "F8",
+          "TB3"
+        ],
+        [
+          "F9",
+          "TB3"
+        ],
+        [
+          "F10",
+          "TB2"
+        ],
+        [
+          "F11",
+          "TB5"
+        ],
+        [
+          "F12",
+          "TB5"
+        ],
+        [
+          "F13",
+          "TB5"
+        ],
+        [
+          "F14",
+          "TB4"
+        ],
+        [
+          "F15",
+          "TB4"
+        ],
+        [
+          "F16",
+          "TB4"
+        ],
+        [
+          "F17",
+          "TB5"
+        ],
+        [
+          "F18",
+          "TB5"
+        ],
+        [
+          "F19",
+          "TB4"
+        ],
+        [
+          "F21",
+          "TB1"
+        ],
+        [
+          "F22",
+          "TB1"
+        ],
+        [
+          "F23",
+          "TB1"
+        ],
+        [
+          "F24",
+          "TB6"
+        ],
+        [
+          "F25",
+          "TB6"
+        ],
+        [
+          "F26",
+          "TB1"
+        ],
+        [
+          "F27",
+          "TB9"
+        ],
+        [
+          "F28",
+          "TB7"
+        ],
+        [
+          "F29",
+          "TB8"
+        ],
+        [
+          "F32",
+          "TB8"
+        ],
+        [
+          "F33",
+          "TB7"
+        ],
+        [
+          "F34",
+          "TB7"
+        ],
+        [
+          "F35",
+          "TB8"
+        ],
+        [
+          "F36",
+          "TB9"
+        ],
+        [
+          "F37",
+          "TB9"
+        ],
+        [
+          "F38",
+          "TB8"
+        ],
+        [
+          "F39",
+          "TB7"
+        ],
+        [
+          "F40",
+          "TB10"
+        ],
+        [
+          "F41",
+          "TB11"
+        ],
+        [
+          "F42",
+          "TB12"
+        ],
+        [
+          "F43",
+          "TB12"
+        ],
+        [
+          "F44",
+          "TB11"
+        ],
+        [
+          "F45",
+          "TB10"
+        ],
+        [
+          "F46",
+          "TB13"
+        ],
+        [
+          "F47",
+          "TB13"
+        ],
+        [
+          "F48",
+          "TB13"
+        ],
+        [
+          "F49",
+          "TB13"
+        ],
+        [
+          "F50",
+          "TB15"
+        ],
+        [
+          "F52",
+          "TB14"
+        ],
+        [
+          "F55",
+          "TB14"
+        ],
+        [
+          "F56",
+          "TB15"
+        ]
+      ],
+      "varSc": [
+        [
+          "V1",
+          "S1"
+        ],
+        [
+          "V2",
+          "S1"
+        ],
+        [
+          "V3",
+          "S1"
+        ],
+        [
+          "V4",
+          "S1"
+        ],
+        [
+          "V5",
+          "S1"
+        ],
+        [
+          "V6",
+          "S2"
+        ],
+        [
+          "V7",
+          "S1"
+        ]
+      ]
+    },
+    "bs": {
+      "M01/C03": {
+        "s": "bestaat_niet"
+      },
+      "M02/C02": {
+        "s": "deels_uitgerold",
+        "t": "Verzonnen."
+      },
+      "M03/C02": {
+        "s": "niet_uitgerold"
+      },
+      "M05/C01": {
+        "s": "uitgerold",
+        "t": "Verzonnen."
+      },
+      "M05/C02": {
+        "s": "uitgerold"
+      }
+    },
+    "rest": {
+      "P01/T01": {
+        "t": "B verstrekt nog steeds gegevens van patiënten met wie A echt een behandelrelatie heeft.",
+        "b": "geaccepteerd",
+        "n": "Voorbeeld: het gaat om een klein deel van de patiënten.",
+        "sig": [
+          "M01",
+          "M02"
+        ]
+      },
+      "P01/T16": {
+        "t": "B ziet niet dat iemand het opvragen over meerdere uitwisselingen verdeelt.",
+        "b": "extra"
+      }
+    }
+  }
+}
