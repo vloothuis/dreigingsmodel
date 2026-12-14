@@ -9,6 +9,7 @@ const EXTRA={pakket:['gekozen'],variant:['po']};
 function naarTekst(db,inspring=2){
   const m={};
   TYPEN.forEach(t=>m[t]=db[t].map(x=>{const y={id:x.id};[...velden(t).filter(f=>f.k!=='rel'&&f.k!=='bs').map(f=>f.n),...(EXTRA[t]||[]),'vb'].forEach(k=>{if(!leegW(x[k]))y[k]=x[k]});return y}));
+  if(db.focus?.length)m.focus=db.focus;
   m.rel=Object.fromEntries(RELS.map(r=>[r,db.rel[r]]));
   const rij=(o,ks)=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,Object.fromEntries(ks.filter(q=>!leegW(o[k][q])).map(q=>[q,o[k][q]]))]));
   m.bs=rij(db.bs,['s','t']);m.rest=rij(db.rest,['t','b','n','sig']);
@@ -28,7 +29,8 @@ function lees(tekst){
   const verwijs=(id,t)=>[].concat(t).some(t=>t==='element'?idOk(id,'[EF]'):idOk(id,SCH[t].p));
   const lijst=(v,w)=>{if(leegW(v))return [];if(!Array.isArray(v)){mis(`${w}: geen lijst`);return []}return v};
   db.naam=tekstW(j.naam,GRENS.naam,'Naam van het model');
-  Object.keys(m).filter(k=>!TYPEN.includes(k)&&!['rel','bs','rest'].includes(k)).forEach(k=>mis(`Onbekend onderdeel ${toon(k)}`));
+  Object.keys(m).filter(k=>!TYPEN.includes(k)&&!['rel','bs','rest','focus'].includes(k)).forEach(k=>mis(`Onbekend onderdeel ${toon(k)}`));
+  db.focus=[...new Set(lijst(m.focus,'Nu aan de beurt'))].filter(k=>typeof k==='string'&&!!k.trim()&&k.length<=GRENS.tekst||(mis(`Nu aan de beurt: ongeldige transactie ${toon(k)}`),false)).slice(0,GRENS.items);
   const soort=new Map();
   for(const t of TYPEN){
     const l=lijst(m[t],SCH[t].lp);if(l.length>GRENS.items)return {fout:`Het bestand heeft te veel items: ${SCH[t].lp.toLowerCase()} (${l.length}). De grens is ${GRENS.items}.`};

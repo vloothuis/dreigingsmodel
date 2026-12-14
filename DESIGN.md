@@ -178,6 +178,46 @@ Verder in de app:
 Er komen geen scores of rangorde.
 
 
+### Transacties: het eenvoudige scherm
+
+Een expert wil één ding doen: bij een transactie opschrijven wat er mis kan gaan en
+wat ertegen helpt. De app opent daarom met het scherm Transacties. De andere
+schermen staan achter de knop **Uitgebreid**. De browser onthoudt die keuze.
+
+- **Transactietype:** alle stromen met dezelfde code, over alle uitwisselingen heen.
+  Verzoek en antwoord horen bij elkaar. Een stroom zonder code telt op zijn titel.
+- **Links** staan de transactietypes. Een redacteur kan er een paar op "Nu aan de
+  beurt" zetten. De rest staat dan ingeklapt. Dat is een afspraak over de agenda, geen
+  oordeel over hoe erg iets is. Het model bewaart dit als `focus`, een lijst van codes.
+- **Rechts** staan de bedreigingen bij dat type, elk met zijn maatregelen. Per
+  bedreiging zijn er twee knoppen: Maatregel toevoegen en Wijzig.
+- **Het patroon** (de variant) staat er alleen bij als een bedreiging niet bij elk
+  patroon speelt. De lijst met patronen en de weg naar de kaart zijn ingeklapt.
+- **Toevoegen:** eerst kiezen uit wat er al is, anders zelf schrijven. Een nieuwe
+  bedreiging geldt voor alle stromen van het type, tenzij de expert patronen uitzet.
+  Scenario, variant en grens volgen uit de stromen. STRIDE, oorzaak en gevolgen vult
+  een redacteur later aan; het scherm Controle toont wat ontbreekt.
+- **Maatregelen voor meer bedreigingen** staan onderaan, met de nummers erbij. Dat helpt
+  om een kleine set te kiezen. Het is geen score.
+- Hebben twee bedreigingen dezelfde tekst, dan noemt het scherm de velden waarin ze
+  verschillen.
+- Bedreigingen zonder stroom staan onder "Niet bij een transactie".
+
+### Lijst voor een spreadsheet
+
+De expertgroep werkt samen in één spreadsheet. De app maakt geen verbinding: de
+redacteur kopieert en plakt.
+
+- **Kopiëren:** één rij per transactietype, bedreiging en maatregel. Kolommen:
+  Transactie, Nr bedreiging, Wat overkomt B?, Nr maatregel, Wat helpt ertegen?
+  Een type of bedreiging zonder vervolg krijgt ook een rij, zodat het gat zichtbaar is.
+- **Overnemen:** de redacteur plakt de hele lijst, met de kopregel. Een rij met een nummer hoort bij dat onderdeel.
+  Zonder nummer zoekt de app dezelfde tekst; anders wordt het een nieuw onderdeel.
+- De app maakt er een kopie van het model mee en toont die in het scherm Actualiseren.
+  Er verandert dus niets zonder keuze van de redacteur.
+- Een rij die ontbreekt, verwijdert niets. De app meldt rijen en kolommen die niet
+  passen, met het rijnummer.
+
 ### Invoer vanuit een partij of persoon
 
 - Een bedreiging krijgt het veld **Wie kan dit doen?** (`door`): nul of meer
@@ -272,6 +312,11 @@ dezelfde browser, en tussen gebruikers die een bestand delen.
 | L20 | T | Samenvoegen laat losse verwijzingen of een onleesbaar model achter. | Controle vooraf. Past het resultaat niet, dan verandert er niets. |
 | L21 | D | Twee grote modellen laten de browser vastlopen. | Dezelfde grenzen als bij openen. Een lange lijst verschijnt in delen. Woorden vergelijken stopt bij 400 woorden. |
 | L22 | I | Andere pagina's op hetzelfde `github.io`-adres kunnen de herstelkopie lezen. | Dezelfde eigenaar beheert die pagina's. Voor gevoelige modellen: download de app en open die lokaal, of wis de herstelkopie. Het scherm Uitleg noemt dit. |
+| L23 | T, E | Een tekst die begint met `=`, `+`, `-` of `@` wordt in de spreadsheet een formule, en haalt daar bijvoorbeeld gegevens op. | De app zet er bij kopiëren een apostrof voor en haalt die bij overnemen weer weg. |
+| L24 | I | De lijst met bedreigingen komt via het klembord bij meer mensen terecht. | Kopiëren is een eigen handeling. Het venster zegt dat iedereen met toegang tot de spreadsheet de inhoud kan lezen. Alleen de kolommen hierboven gaan mee. |
+| L25 | T | Een expert wijzigt in de spreadsheet een nummer of tekst, en een andere bedreiging verandert mee. | Alles loopt via het scherm Actualiseren, waar de eigen tekst blijft staan tot de redacteur kiest. Twee verschillende nieuwe teksten bij één nummer meldt de app. |
+| L26 | D | Een grote of vreemde lijst laat de browser vastlopen of maakt het model onleesbaar. | Hooguit 5 MB en 5000 rijen. Het resultaat gaat door dezelfde controle als een bestand. |
+| L27 | T | Een expert ziet in het eenvoudige scherm niet alles en trekt een verkeerde conclusie. | Het scherm zegt dat een bedreiging niet overal speelt als dat zo is. Losse bedreigingen hebben een eigen groep. Wijzigen van een gedeelde tekst noemt waar die nog meer staat. |
 
 ## Testen
 

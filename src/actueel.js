@@ -79,6 +79,7 @@ function gaatMee(D){
 /* Het nieuwe model. Verandert db niet. */
 function voegSamen(D){
   const r=JSON.parse(JSON.stringify(db)),b=act.ander,{mee}=gaatMee(D),naarR=l=>(l||[]).map(q=>D.id.get(q)||q),nwB=new Set(D.nieuw.map(n=>n.id));
+  if(!r.focus?.length)r.focus=[...(b.focus||[])];
   for(const t of TYPEN){
     /* nieuw komt na het onderdeel dat er in het andere model voor staat, zodat de volgorde van de stromen klopt */
     let na=-1;b[t].forEach(y=>{const i=D.id.get(y.id);if(D.paar.has(y.id)){const p=r[t].findIndex(x=>x.id===i);if(p>=0)na=Math.max(na,p);return}
@@ -120,13 +121,13 @@ async function actualiseer(){
   if(k==='best'){let q;try{q=await kiesBestand()}catch(e){if(e.name!=='AbortError')await meld('Openen lukt niet',P('De browser kon het bestand niet lezen.'));return}const i=await leesBestand(q.f);if(!i)return;tekst=i.tekst;naam_=q.f.name}
   const m=await controleer(tekst,true);if(m)beginAct(m.db,naam_);
 }
-function beginAct(ander,bestand){act={ander,bestand,verwant:isVerwant(db,ander),los:{},vast:{},kies:{},tab:'',alles:{},open:{}};const D=verschillen();act.tab=D.anders.length?'anders':'nieuw';scherm='act';bt=null;forms=[];teken();$('.act h1')?.focus()}
+function beginAct(ander,bestand,{vast={},lijst=false}={}){act={ander,bestand,lijst,verwant:lijst||isVerwant(db,ander),los:{},vast,kies:{},tab:'',alles:{},open:{}};const D=verschillen();act.tab=D.anders.length?'anders':'nieuw';scherm='act';bt=null;forms=[];teken();$('.act h1')?.focus()}
 async function pasToe(){
   const D=verschillen(),r=voegSamen(D),weg=teWissen(D).map(w=>w.x.id),oudDb=db;
   const proef=lees(naarTekst(r));
   if(proef.fout||proef.weg.length){await meld('Overnemen lukt niet',P('Het resultaat is geen geldig model. Er is niets veranderd.')+`<ul class="wegl">${(proef.fout?[proef.fout]:proef.weg.slice(0,20)).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);return}
   if(db!==oudDb)return;
-  const n=hoeveel(D);act=null;scherm='kaart';
+  const n=hoeveel(D);act=null;scherm=thuis();
   doe(n?`Overgenomen: ${n}.`:'Er is niets veranderd.',()=>{db=r;weg.forEach(i=>{if(!typeVan(i))return;[...aanhang(i).map(x=>x.id),i].forEach(x=>{const y=typeVan(x);if(!y)return;vervang(x,null);db[y]=db[y].filter(z=>z.id!==x)})})});teken();
 }
 function hoeveel(D){const {mee}=gaatMee(D),n=mee.size,v=D.anders.reduce((s,i)=>s+i.v.filter(q=>keuzeV(i,q)!=='a').length,0),w=teWissen(D).length;
@@ -173,7 +174,7 @@ function actScherm(){
   const itemAlleen=w=>`<article class="nw"><label class="vink"><input type="checkbox" data-act="${esc(kW(w))}" ${act.kies[kW(w)]?'checked':''}><span>Verwijder <b>${esc(nm(w.x.id))}</b></span></label></article>`;
   const uitleg_={anders:'Kies per veld. De markering laat zien welke woorden of regels verschillen. Standaard blijft jouw tekst staan. Alleen een leeg veld vult de app aan.',nieuw:'Deze onderdelen staan alleen in het andere model. Haal het vinkje weg bij wat je niet wilt. Koppelingen met bestaande onderdelen gaan mee.',alleen:'Deze onderdelen staan niet in het andere model. De app weet niet of jij ze hebt toegevoegd of dat de ander ze heeft verwijderd. Ze blijven staan, tenzij je ze aanvinkt.'}[act.tab];
   return `<main class="drs act"><h1 tabindex="-1">Actualiseren met ${esc(act.ander.naam||act.bestand)}</h1><p>Je model verandert pas als je onderaan op de knop drukt. Daarna kun je alles nog ongedaan maken.${D.gelijk?` ${D.gelijk} ${D.gelijk>1?'onderdelen zijn':'onderdeel is'} al gelijk.`:''}</p>
-  <fieldset class="verw"><legend>Horen deze modellen bij elkaar?</legend>${[[1,'Ja','Onderdelen met hetzelfde nummer zijn hetzelfde. Bijvoorbeeld een kopie die een collega heeft bijgewerkt.'],[0,'Nee','Gelijke nummers zijn toeval. Alleen onderdelen met precies dezelfde titel horen bij elkaar.']].map(([w,l,h])=>`<label class="kz ${act.verwant===!!w?'aan':''}"><input type="radio" name="verwant" data-verwant="${w}" ${act.verwant===!!w?'checked':''}><span><b>${l}</b><span class="h">${h}</span></span></label>`).join('')}</fieldset>
+  ${act.lijst?'':`<fieldset class="verw"><legend>Horen deze modellen bij elkaar?</legend>${[[1,'Ja','Onderdelen met hetzelfde nummer zijn hetzelfde. Bijvoorbeeld een kopie die een collega heeft bijgewerkt.'],[0,'Nee','Gelijke nummers zijn toeval. Alleen onderdelen met precies dezelfde titel horen bij elkaar.']].map(([w,l,h])=>`<label class="kz ${act.verwant===!!w?'aan':''}"><input type="radio" name="verwant" data-verwant="${w}" ${act.verwant===!!w?'checked':''}><span><b>${l}</b><span class="h">${h}</span></span></label>`).join('')}</fieldset>`}
   ${D.volgorde?'<p class="melding">De volgorde van de stromen verschilt. De app neemt die volgorde niet over.</p>':''}
   <div class="seg licht" role="group" aria-label="Verschillen">${tabs.map(([k,l,n])=>`<button data-a="acttab" data-v="${k}" aria-pressed="${act.tab===k}">${l} (${n})</button>`).join('')}</div>
   <p class="h">${uitleg_}</p>
@@ -181,7 +182,7 @@ function actScherm(){
   <div class="voet actv"><button class="knop hoofd" data-a="actja" ${tot?'':'disabled'}>Neem over</button><button class="knop" data-a="actnee">Annuleer</button><span role="status">${tot||'Nog niets gekozen'}</span></div></main>`;
 }
 Object.assign(A,{
-  actualiseer(){sluitMenu();return actualiseer()},actja(){return pasToe()},actnee(){act=null;scherm='kaart';teken()},
+  actualiseer(){sluitMenu();return actualiseer()},actja(){return pasToe()},actnee(){act=null;scherm=thuis();teken()},
   acttab(v){act.tab=v;teken();$('.act').scrollTo(0,0)},actmeer(v){act.alles[act.tab+v]=1;teken()},
   actalles(t,b){const w=b.dataset.n,D=verschillen();if(act.tab==='anders')D.anders.filter(i=>i.t===t).forEach(i=>i.v.forEach(v=>act.kies[kV(i,v)]=w));else D.nieuw.filter(n=>n.t===t).forEach(n=>act.kies[kN(n)]=!!w);teken()},
   actlos(v){act.los[v]=1;delete act.vast[v];teken();toastKort('Het onderdeel staat nu bij Nieuw, met een eigen nummer.')},

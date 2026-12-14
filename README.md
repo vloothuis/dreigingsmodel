@@ -12,11 +12,15 @@ het bestand in Chrome of Edge. In andere browsers maakt opslaan steeds een downl
 
 ## Wat kun je ermee?
 
+- Per transactie opschrijven wat er mis kan gaan en wat ertegen helpt. Dit is het beginscherm.
+- De lijst met bedreigingen en maatregelen kopiëren naar een spreadsheet, en aanvullingen weer overnemen.
 - Een uitwisseling tekenen met partijen, personen, systemen en stromen met transactiecodes.
 - Bedreigingen toevoegen vanuit een plek op de kaart, of vanuit een partij of persoon.
 - Pakketten met maatregelen vergelijken en vastleggen wat er overblijft.
 - Opslaan als PDF die iedereen kan lezen en die je in de app weer kunt bewerken, of als JSON.
 - Een model actualiseren met een ander model. Je ziet de verschillen en kiest per veld.
+
+De knop Uitgebreid toont ook de kaart, de bowtie, de pakketten en de controle.
 
 ## Startmodel
 

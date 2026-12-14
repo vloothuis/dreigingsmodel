@@ -3,7 +3,7 @@
 import base64, hashlib, json, pathlib, sys
 
 HIER = pathlib.Path(__file__).resolve().parent
-DELEN = ['basis', 'model', 'bestand', 'uitleg', 'schermen', 'pdf', 'opslag', 'actueel', 'start']
+DELEN = ['basis', 'model', 'bestand', 'uitleg', 'schermen', 'pdf', 'opslag', 'actueel', 'eenvoudig', 'start']
 
 
 def bouw():

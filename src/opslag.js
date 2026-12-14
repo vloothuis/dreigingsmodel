@@ -11,7 +11,7 @@ const nieuwKey=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toSt
 function neemSlot(id){losLock?.();losLock=null;try{navigator.locks?.request('dreigingsmodel:'+id,()=>new Promise(r=>{if(B.id===id)losLock=r;else r()})).catch(()=>{})}catch{}}
 async function bezet(){try{return new Set((await navigator.locks.query()).held.map(l=>l.name.replace(/^dreigingsmodel:/,'')))}catch{return new Set(B.id?[B.id]:[])}}
 
-const concept=()=>forms.some(f=>f.vuil)||!!$('#neet')?.value.trim();
+const concept=()=>forms.some(f=>f.vuil)||!!inv?.vuil||!!$('#neet')?.value.trim();
 const gewijzigd=()=>nu!==B.basis;
 /* Na elke wijziging, ook na ongedaan maken: status bijwerken en herstelkopie plannen */
 function naWijziging(){nu=naarTekst(db);tekenStatus();clearTimeout(kopieT);kopieT=setTimeout(schrijfKopie,300)}
@@ -36,7 +36,7 @@ function begin(m,{handle=null,bestand='',tekst=null,bron='',vorm='',nieuw=false}
   if(kopieT)schrijfKopie();
   db=m;B={id:nieuwKey(),handle,bestand,tekst,basis:null,down:null,bron,vorm};neemSlot(B.id);kopieFout=false;
   act=null;terugL=[];vooruit=[];forms=[];dr=null;raakAan=false;dw='uit';wie='';stap='';plek=bt=null;pk='';pv='vgl';herkomst='kaart';verbind=null;neeL=null;heel=false;regT='bedreiging';zoek='';sc=va=undefined;$('#toast').hidden=true;
-  scherm='kaart';herstelKeuze();nu=naarTekst(db);if(nieuw)B.basis=nu;naWijziging();teken();
+  weergave=leesVoorkeur();tt='';inv=null;scherm=thuis();herstelKeuze();nu=naarTekst(db);if(nieuw)B.basis=nu;naWijziging();teken();
 }
 
 /* --- Vragen in een dialoog --- */
@@ -165,12 +165,12 @@ async function download(vorm){
 /* --- Kop, status en startscherm --- */
 const statusTekst=()=>bezig?'Bezig met opslaan …':!gewijzigd()?(B.bestand?`Opgeslagen in ${B.bestand}`:'Nog geen wijzigingen'):B.down===nu?'Gedownload':B.bestand?`Niet opgeslagen in ${B.bestand}`:'Niet opgeslagen';
 function bestandMenu(){const t=navigator.platform?.startsWith('Mac')?'⌘':'Ctrl+';
-  return `<details class="menu" id="menu"><summary>Bestand</summary><div>${[['opslaan',`Opslaan <kbd>${t}S</kbd>`],['opslaanals',heeftFS()?'Opslaan als …':'Download een kopie'],['hernoem','Naam wijzigen …'],['actualiseer','Actualiseren met ander model …'],['openen','Openen …'],['nieuwmodel','Nieuw model …'],['start','Naar het startscherm']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</div></details><div class="doc"><b>${esc(db.naam||'Model zonder naam')}</b><span id="status" role="status"></span></div>`}
+  return `<details class="menu" id="menu"><summary>Bestand</summary><div>${[['opslaan',`Opslaan <kbd>${t}S</kbd>`],['opslaanals',heeftFS()?'Opslaan als …':'Download een kopie'],['hernoem','Naam wijzigen …'],['actualiseer','Actualiseren met ander model …'],['lijstuit','Lijst kopiëren voor spreadsheet …'],['lijstin','Lijst overnemen uit spreadsheet …'],['openen','Openen …'],['nieuwmodel','Nieuw model …'],['start','Naar het startscherm']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</div></details><div class="doc"><b>${esc(db.naam||'Model zonder naam')}</b><span id="status" role="status"></span></div>`}
 function tekenStatus(){const s=$('#status');if(!s)return;const t=statusTekst()+(kopieFout?'. Geen herstelkopie. Sla nu op.':'');if(s.textContent!==t)s.textContent=t;s.classList.toggle('let',kopieFout);document.title=(gewijzigd()&&B.down!==nu?'• ':'')+(db.naam||'Dreigingsmodel')}
 let kopL=[];
 async function naarStart(){schrijfKopie();if(B.id)vrij=B.id;B.id='';losLock?.();losLock=null;kopL=await kopieen();scherm='start';forms=[];terugL=[];vooruit=[];$('#toast').hidden=true;document.title='Dreigingsmodel';teken()}
 const tijdT=s=>{const d=new Date(s);return isNaN(d)?'onbekende tijd':d.toLocaleString('nl-NL',{dateStyle:'long',timeStyle:'short'})};
-function startScherm(){return `<main class="start"><h1>Wat kan er misgaan bij het uitwisselen van gegevens?</h1><p>Teken de uitwisseling, beschrijf per plek wat de bronhouder kan overkomen en kies maatregelen. Het model staat in één bestand op je eigen computer. De app stuurt niets weg.</p>
+function startScherm(){return `<main class="start"><h1>Wat kan er misgaan bij het uitwisselen van gegevens?</h1><p>Kies een transactie, beschrijf wat de bronhouder kan overkomen en kies wat ertegen helpt. Het model staat in één bestand op je eigen computer. De app stuurt niets weg.</p>
   <div class="rijtje"><button class="knop hoofd" data-a="nieuwmodel">Nieuw model</button><button class="knop" data-a="openen">Open een bestand</button></div>
   <h2>Begin met een ingevuld model</h2><ul class="kop begin"><li><span><b>Lokalisatie en autorisatie</b><small>Acht uitwisselingen uit de conceptgids Generieke Functies, met transactiecodes, bedreigingen en maatregelen. Concept: de expertgroep heeft dit nog niet beoordeeld.</small></span><button class="knop klein" data-a="startmodel">Begin hiermee</button></li><li><span><b>Verzonnen voorbeeld</b><small>Klein model om de app te leren kennen.</small></span><button class="knop klein" data-a="voorbeeld">Bekijk het voorbeeld</button></li></ul>
   ${kopL.length?`<h2>Niet opgeslagen werk</h2><p>Deze herstelkopieën staan alleen in deze browser.</p><ul class="kop">${kopL.map(k=>`<li><span><b>${esc(k.naam||'Model zonder naam')}</b><small>${esc(tijdT(k.tijd))}${k.bestand?`, hoorde bij ${esc(k.bestand)}`:''}</small></span><button class="knop klein" data-a="herstel" data-v="${esc(k.id)}">Herstel</button><button class="knop klein weg" data-a="wiskopie" data-v="${esc(k.id)}">Wis</button></li>`).join('')}</ul>${kopL.length>1?'<button class="link" data-a="wisalle">Wis alle herstelkopieën</button>':''}`:''}

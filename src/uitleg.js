@@ -423,6 +423,14 @@ const GIDS=[
   "Een zorgverlener die zich misdraagt, kan dat in elke uitwisseling doen. Zet die persoon op de kaart van elke variant, en koppel de bedreiging aan alle plekken waar het kan.\n\nKijk daarna bij Bedreigingen, Per partij of persoon. Daar staan alle uitwisselingen onder elkaar.\n\nMaak alleen een aparte bedreiging als de combinatie de schade voor B groter maakt, of als B het per uitwisseling niet kan zien."
  ],
  [
+  "Transacties",
+  "Hier begin je. Kies links een transactie, bijvoorbeeld het ophalen van documenten. Rechts staat wat er mis kan gaan en wat ertegen helpt. Verzoek en antwoord horen bij dezelfde transactie.\n\n**Toevoegen:** kijk eerst of de bedreiging of maatregel al in de lijst staat. Een nieuwe bedreiging geldt voor alle patronen, tenzij je patronen uitzet.\n\n**Nu aan de beurt:** dit zijn de transacties die de groep nu bespreekt. Het zegt niets over hoe erg iets is. Je kiest ze onder Uitgebreid.\n\n**Uitgebreid:** toont ook de kaart, de bowtie, de pakketten en de controle."
+ ],
+ [
+  "Samen werken in een spreadsheet",
+  "Kies in het menu Bestand: Lijst kopiëren voor spreadsheet. Plak de lijst in een leeg tabblad. Iedereen kan daar regels aanvullen. Laat de nummers staan en laat het nummer leeg bij iets nieuws.\n\nKopieer daarna de hele lijst en kies: Lijst overnemen uit spreadsheet. Je ziet de verschillen en kiest wat je overneemt. Een regel die ontbreekt, verwijdert niets."
+ ],
+ [
   "STRIDE: zes vragen",
   "STRIDE is een vaste lijst met zes soorten bedreigingen. De letters komen uit het Engels.\n\n**Spoofing:** doet iemand zich voor als een ander?\n\n**Tampering:** kan iemand gegevens ongemerkt veranderen?\n\n**Repudiation:** kan iemand achteraf ontkennen wat er gebeurd is?\n\n**Information disclosure:** ziet iemand gegevens die niet voor die persoon bedoeld zijn?\n\n**Denial of service:** werkt de uitwisseling niet meer?\n\n**Elevation of privilege:** kan iemand meer dan waarvoor toestemming is?\n\nBekijk de vraag vanuit de geraakte partij."
  ],

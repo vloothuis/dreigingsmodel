@@ -2145,6 +2145,14 @@
         "s": "stelsel"
       }
     ],
+    "focus": [
+      "ITI-67",
+      "ITI-68",
+      "T-PG-4",
+      "T-PG-12",
+      "GF-AUTN-4",
+      "GF-LOC-5"
+    ],
     "rel": {
       "dekt": [
         [
