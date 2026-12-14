@@ -1,7 +1,7 @@
 // Tests van de losse webapp in een echte Chromium.
 // PLAYWRIGHT=<map van playwright-core> CHROMIUM=<programma> node test/test.mjs
 import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import os from 'node:os';import {fileURLToPath,pathToFileURL} from 'node:url';import {createRequire} from 'node:module';
-const hier=path.dirname(fileURLToPath(import.meta.url)),app=path.join(hier,'..','dreigingsmodel.html'),reg=path.join(hier,'..','register.dreigingsmodel.json');
+const hier=path.dirname(fileURLToPath(import.meta.url)),app=path.join(hier,'..','dreigingsmodel.html'),reg=process.env.REGISTER||path.join(hier,'..','..','register','register.dreigingsmodel.json');
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT||'playwright-core');
 const srv=http.createServer((q,a)=>{a.setHeader('content-type','text/html');a.end(fs.readFileSync(app))}).listen(0,'127.0.0.1');await new Promise(r=>srv.once('listening',r));
 const url=`http://localhost:${srv.address().port}/`,b=await chromium.launch({executablePath:process.env.CHROMIUM});
