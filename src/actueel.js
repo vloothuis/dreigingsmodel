@@ -7,6 +7,8 @@ const klein=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,
 const actTitel=(t,x)=>t==='element'?klein(tit(x)):t==='bedreiging'?klein(x.t):klein(x.t);
 function lijkt(a,b){const A=new Set(a.split(' ')),B_=new Set(b.split(' '));if(!a||!b)return 0;let n=0;A.forEach(w=>B_.has(w)&&n++);return 2*n/(A.size+B_.size)}
 const actLijkt=(t,x,y)=>Math.max(lijkt(actTitel(t,x),actTitel(t,y)),x.k&&y.k?lijkt(klein(x.k),klein(y.k)):0);
+/* Een nieuwe titel, maar verder een gelijke tekst: dan is het waarschijnlijk hetzelfde onderdeel */
+const zelfdeTekst=(t,x,y)=>velden(t).some(f=>(f.k==='area'||f.k==='text')&&!['t','k','code','stap'].includes(f.n)&&String(x[f.n]||'').length>15&&x[f.n]===y[f.n]);
 const relVan=(d,r,id)=>paren(d.rel[r])[0].get(id)||[];
 
 function isVerwant(a,b){let n=0,g=0;for(const t of TYPEN)if(t!=='gevolg'){const m=perId(a[t]);b[t].forEach(y=>{const x=m.get(y.id);if(x){n++;if(actLijkt(t,x,y)>=.5)g++}})}return n>0&&g/n>=.5}
@@ -18,7 +20,7 @@ function koppelModellen(a,b,{verwant,los,vast}){
     const past_=x=>stroom===null||stroomJa(x)===stroom,A_=a[t].filter(past_),B_=b[t].filter(past_),m=perId(a[t]);
     B_.forEach(y=>{const x=m.get(vast[y.id]);if(x&&past_(x)&&!bezet.has(x.id))zet(y.id,x.id)});
     const open=y=>!paar.has(y.id)&&!los[y.id];
-    if(verwant||t==='gevolg')B_.filter(open).forEach(y=>{const x=m.get(y.id);if(x&&past_(x)&&!bezet.has(x.id)&&actLijkt(t,x,y)>=.25)zet(y.id,x.id)});
+    if(verwant||t==='gevolg')B_.filter(open).forEach(y=>{const x=m.get(y.id);if(x&&past_(x)&&!bezet.has(x.id)&&(actLijkt(t,x,y)>=.25||zelfdeTekst(t,x,y)))zet(y.id,x.id)});
     const eenmaal=(l,f)=>{const q=new Map();l.forEach(x=>{const k=f(x);if(k)q.set(k,q.has(k)?null:x)});return q};
     const om=(e,p)=>p?paar.get(e)||'?'+e:e,uiteind=(d,x,p)=>['van','naar'].map(r=>om(relVan(d,r,x.id)[0],p)).join('>')+'|'+relVan(d,'inVar',x.id).map(v=>om(v,p)).sort();
     const sA=x=>actTitel(t,x)&&actTitel(t,x)+(stroom?'|'+uiteind(a,x):''),sB=y=>actTitel(t,y)&&actTitel(t,y)+(stroom?'|'+uiteind(b,y,1):'');
@@ -167,7 +169,7 @@ function actScherm(){
   const itemAnders=i=>{const ander=i.s!==i.x.id&&!['bs','rest','model'].includes(i.t);
     return `<article><h4>${i.t==='model'?'Naam':esc(['bs','rest'].includes(i.t)?i.x.id.split('/').map(nm).join(' bij '):nm(i.x.id))}</h4>${ander?`<p class="h">In het andere model: ${esc(i.s)}.</p>`:''}${i.v.map(v=>actVeld(i,v,nm)).join('')}${TYPEN.includes(i.t)&&i.t!=='gevolg'?`<button class="link" data-a="actlos" data-v="${esc(i.s)}">Dit zijn twee verschillende onderdelen</button>`:''}</article>`};
   const itemNieuw=n=>{const k=esc(kN(n)),aan=keuzeN(n),m=mist.get(n.id),vr=TYPEN.includes(n.t)?vrijeA(n.t).filter(x=>n.t!=='element'||stroomJa(x)===stroomJa(n.y)):[],t=n.delen?n.delen.map(nm).join(' bij '):nm(n.id).replace(/ \(nieuw\)$/,'');
-    return `<article class="nw"><label class="vink"><input type="checkbox" data-act="${k}" ${aan?'checked':''}><span><b>${esc(t)}</b>${n.y.id&&n.y.id!==n.id?`<small>Heet ${esc(n.y.id)} in het andere model. Dat nummer is hier al bezet.</small>`:''}${m?`<small class="nodig">Gaat niet mee: ${esc(m.map(nm).join(', '))} ontbreekt.</small>`:''}</span></label><details data-dk="${k}" ${act.open?.[kN(n)]?'open':''}><summary>Bekijk</summary><dl>${actNieuwDetail(n,D,nm)}</dl>${vr.length?`<label class="zelfde">Hetzelfde als een onderdeel van jou? <select data-actvast="${esc(n.y.id)}"><option value="">Nee, dit is nieuw</option>${vr.slice(0,300).map(x=>`<option value="${esc(x.id)}">${esc(x.id+' '+korter(naam(x),60))}</option>`).join('')}</select></label>`:''}${act.los[n.y.id]?`<button class="link" data-a="actkoppel" data-v="${esc(n.y.id)}">Koppel weer zoals eerst</button>`:''}</details></article>`};
+    return `<article class="nw"><label class="vink"><input type="checkbox" data-act="${k}" ${aan?'checked':''}><span><b>${esc(t)}</b>${n.y.id&&n.y.id!==n.id?`<small>Heet ${esc(n.y.id)} in het andere model. Dat nummer is hier al bezet${pak(n.y.id)?` door: ${esc(korter(naam(pak(n.y.id)),70))}`:''}.</small>`:''}${m?`<small class="nodig">Gaat niet mee: ${esc(m.map(nm).join(', '))} ontbreekt.</small>`:''}</span></label>${act.verwant&&vr.some(x=>x.id===n.y.id)?`<button class="link" data-a="actzelfde" data-v="${esc(n.y.id)}">Dit is hetzelfde onderdeel als ${esc(n.y.id)} van mij</button>`:''}<details data-dk="${k}" ${act.open?.[kN(n)]?'open':''}><summary>Bekijk</summary><dl>${actNieuwDetail(n,D,nm)}</dl>${vr.length?`<label class="zelfde">Hetzelfde als een onderdeel van jou? <select data-actvast="${esc(n.y.id)}"><option value="">Nee, dit is nieuw</option>${vr.slice(0,300).map(x=>`<option value="${esc(x.id)}">${esc(x.id+' '+korter(naam(x),60))}</option>`).join('')}</select></label>`:''}${act.los[n.y.id]?`<button class="link" data-a="actkoppel" data-v="${esc(n.y.id)}">Koppel weer zoals eerst</button>`:''}</details></article>`};
   const itemAlleen=w=>`<article class="nw"><label class="vink"><input type="checkbox" data-act="${esc(kW(w))}" ${act.kies[kW(w)]?'checked':''}><span>Verwijder <b>${esc(nm(w.x.id))}</b></span></label></article>`;
   const uitleg_={anders:'Kies per veld. De markering laat zien welke woorden of regels verschillen. Standaard blijft jouw tekst staan. Alleen een leeg veld vult de app aan.',nieuw:'Deze onderdelen staan alleen in het andere model. Haal het vinkje weg bij wat je niet wilt. Koppelingen met bestaande onderdelen gaan mee.',alleen:'Deze onderdelen staan niet in het andere model. De app weet niet of jij ze hebt toegevoegd of dat de ander ze heeft verwijderd. Ze blijven staan, tenzij je ze aanvinkt.'}[act.tab];
   return `<main class="drs act"><h1 tabindex="-1">Actualiseren met ${esc(act.ander.naam||act.bestand)}</h1><p>Je model verandert pas als je onderaan op de knop drukt. Daarna kun je alles nog ongedaan maken.${D.gelijk?` ${D.gelijk} ${D.gelijk>1?'onderdelen zijn':'onderdeel is'} al gelijk.`:''}</p>
@@ -183,6 +185,7 @@ Object.assign(A,{
   acttab(v){act.tab=v;teken();$('.act').scrollTo(0,0)},actmeer(v){act.alles[act.tab+v]=1;teken()},
   actalles(t,b){const w=b.dataset.n,D=verschillen();if(act.tab==='anders')D.anders.filter(i=>i.t===t).forEach(i=>i.v.forEach(v=>act.kies[kV(i,v)]=w));else D.nieuw.filter(n=>n.t===t).forEach(n=>act.kies[kN(n)]=!!w);teken()},
   actlos(v){act.los[v]=1;delete act.vast[v];teken();toastKort('Het onderdeel staat nu bij Nieuw, met een eigen nummer.')},
+  actzelfde(v){delete act.los[v];act.vast[v]=v;teken();toastKort('Gekoppeld. Verschillen staan bij Gewijzigd.')},
   actkoppel(v){delete act.los[v];teken()}
 });
 document.addEventListener('change',e=>{const x=e.target,d=x.dataset;if(!act||!(d.act||d.actvast||d.verwant))return;

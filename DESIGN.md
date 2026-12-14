@@ -205,8 +205,9 @@ Dat is één stap, en die is ongedaan te maken. Het andere bestand verandert noo
    - Zijn de modellen verwant, dan zijn gelijke nummers hetzelfde onderdeel. Verwant is:
      minstens de helft van de gedeelde nummers heeft een titel die lijkt. Anders zijn gelijke
      nummers toeval. De gebruiker kan deze keuze omzetten.
-   - Lijkt ook in verwante modellen de titel helemaal niet, dan blijven de twee apart. Dat
-     gebeurt als twee mensen allebei een T25 maakten.
+   - Lijkt in verwante modellen de titel helemaal niet, en is ook geen langere tekst gelijk,
+     dan blijven de twee apart. Dat gebeurt als twee mensen allebei een T25 maakten. De app
+     toont dan een knop om ze toch te koppelen.
    - Daarna koppelt de app onderdelen met precies dezelfde titel, als die titel in beide
      modellen maar één keer voorkomt. Bij een stroom moeten ook begin en eind kloppen.
    - Per onderdeel kan de gebruiker de koppeling losmaken of zelf leggen.
