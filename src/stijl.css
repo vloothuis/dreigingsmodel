@@ -109,7 +109,7 @@ form textarea{min-height:76px}form .mis{border-color:var(--fout)!important;borde
 .voet{position:sticky;bottom:-36px;background:var(--panel);border-top:1.5px solid var(--line);margin:22px -24px -36px;padding:13px 24px 15px;display:flex;flex-wrap:wrap;gap:8px}
 .voet .weg{margin-left:auto}
 .selnew{display:flex;gap:7px}.selnew select{flex:1;min-width:0}
-.bsr{display:grid;grid-template-columns:54px 1fr;gap:5px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.bsr{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:5px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
 .bsr input{grid-column:2}
 .reg{display:grid;grid-template-columns:218px minmax(0,1fr)}
 .typen{background:var(--wash);padding:16px 12px}
@@ -253,3 +253,4 @@ form .eff select{width:auto;max-width:100%}
 .tl.tl-transacties #ttrijen button{grid-template-columns:84px minmax(0,1fr)}
 .typen>.knop.hoofd:hover{background:var(--ink);color:#fff;opacity:.88}
 .txk>summary{cursor:pointer;font-weight:600;padding:6px 0}.txk>summary .h{font-weight:400;display:inline}
+.bsr>span{overflow-wrap:anywhere}.bsr select{min-width:0}
