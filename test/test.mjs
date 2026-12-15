@@ -70,7 +70,7 @@ await test('open formulier en los tekstveld',async p=>{await open(p);await p.eva
   await p.evaluate(`A.btpk('T01',{dataset:{n:'P01'}})`);await p.fill('#r_t','Net getypt');await opslaan(p);await wacht(p,`statusTekst().startsWith('Opgeslagen')&&db.rest['P01/T01'].t==='Net getypt'`);return p.evaluate(`lb('a.json').then(t=>t.includes('Net getypt'))`)});
 await test('herstellen na sluiten, niet vanuit een ander tabblad',async(p,c)=>{await voorbeeld(p);await wijzig(p,'bewaar mij');await wacht(p,`Object.keys(localStorage).length===1`);
   const q=await c.newPage();await q.goto(url);await q.waitForSelector('.start');if(await q.locator('.kop:not(.begin) li').count())throw Error('zichtbaar in ander tabblad');
-  await p.close({runBeforeUnload:false});await q.reload();await q.waitForSelector('.kop:not(.begin) li');await knop(q,'Herstel');await wacht(q,`scherm==='bedreigingen'`);if(!await q.evaluate(`db.bedreiging[0].h==='bewaar mij'&&gewijzigd()&&!B.handle&&Object.keys(localStorage).length===1`))return false;
+  await p.close({runBeforeUnload:false});await q.reload();await q.waitForSelector('.kop:not(.begin) li');await knop(q,'Herstel');await wacht(q,`scherm==='transacties'`);if(!await q.evaluate(`db.bedreiging[0].h==='bewaar mij'&&gewijzigd()&&!B.handle&&Object.keys(localStorage).length===1`))return false;
   await q.evaluate(`naarStart()`);await knop(q,'Wis');await q.locator('dialog').getByRole('button',{name:'Wis',exact:true}).click();await wacht(q,`!Object.keys(localStorage).length`)});
 await test('volle opslag geeft een waarschuwing',async p=>{await voorbeeld(p);await p.evaluate(`Storage.prototype.setItem=()=>{throw new DOMException('','QuotaExceededError')}`);await wijzig(p,'z');await wacht(p,`document.querySelector('#status').textContent.includes('Geen herstelkopie')`)});
 await test('waarschuwing bij sluiten',async p=>{await voorbeeld(p);await wijzig(p,'z');let d=0;p.on('dialog',x=>{d++;x.accept()});await p.click('nav [data-v=kaart]');await p.reload();return d===1});
@@ -144,8 +144,8 @@ await test('actualiseren: verwijderen, en op de grens snel genoeg',async p=>{awa
   const g=leegModel();for(let i=0;i<2000;i++){g.bedreiging.push({id:'T'+i,t:'bedreiging nummer '+i+' '+'woord '.repeat(60),el:[],sc:[],va:[],gr:[]});g.maatregel.push({id:'M'+i,t:'maatregel '+i,w:[]});g.rel.dekt.push(['M'+i,'T'+i])}const h=JSON.parse(JSON.stringify(g));h.bedreiging.forEach(t=>t.t+=' anders');db=g;const t=performance.now();beginAct(h,'x');const ms=performance.now()-t;if(ms>3000)throw Error(ms);return true})()`)});
 /* Bedreigingen */
 const rijen=p=>p.locator('#ttrijen button').count();
-await test('bedreigingen: opent met de lijst, nieuwe bedreiging met transactie en maatregelen',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt #form');
-  if((await p.locator('header nav button').allTextContents()).join()!=='Bedreigingen,Transacties,Maatregelen,Kaart,Raster,Pakketten,Alles,Controle,Uitleg')throw Error('tabs');
+await test('bedreigingen: opent met de lijst, nieuwe bedreiging met transactie en maatregelen',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
+  if((await p.locator('header nav button').allTextContents()).join()!=='Transacties,Bedreigingen,Maatregelen,Kaart,Raster,Pakketten,Alles,Controle,Uitleg')throw Error('tabs');
   if(await rijen(p)!==await p.evaluate(`db.bedreiging.length`))throw Error('niet alle bedreigingen');
   await knop(p,'Nieuwe bedreiging');await p.fill('#f_t','B geeft een token aan <img src=x onerror=window.kwaad=1>');await p.locator('[data-ttk="GF-AUTN-4"]').check();
   await p.locator('#ttrijen button').first().click();if(!await p.getByRole('alert').count()||await p.inputValue('#f_t')==='')throw Error('tekst niet beschermd');
@@ -156,7 +156,7 @@ await test('bedreigingen: opent met de lijst, nieuwe bedreiging met transactie e
   await knop(p,'Wijzig M01');if(await p.inputValue('#f_t')!==await p.evaluate(`pak('M01').t`))throw Error('maatregel openen');await knop(p,'Annuleer');
   await knop(p,'Haal M01 weg bij deze bedreiging');await knop(p,'Bewaar');if(await p.evaluate(`mt(pak('T25')).map(m=>m.id).join()+db.maatregel.some(m=>m.id==='M01')`)!=='M19true')throw Error('weghalen');
   for(let i=0;i<3;i++)await knop(p,'Ongedaan');return p.evaluate(`naarTekst(db)===naarTekst(lees(STARTMODEL).db)`)});
-await test('bedreigingen: nieuwe transactie, deels, filter, zoeken en nu aan de beurt',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt #form');
+await test('bedreigingen: nieuwe transactie, deels, filter, zoeken en nu aan de beurt',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
   await knop(p,'Nieuwe transactie');if(await p.evaluate(`F().dr.y`)!=='datastroom')throw Error('soort');await p.fill('#f_t','Proefvraag');await p.fill('#f_code','X-1');
   const [a,b]=await p.evaluate(`kies(velden('element').find(f=>f.n==='van'),F().dr).slice(0,2).map(x=>x.id)`);await p.selectOption('#f_van',a);await p.selectOption('#f_naar',b);await knop(p,'Bewaar');
   if(!await p.locator('[data-ttk="X-1"]').isChecked())throw Error('niet aangevinkt');await knop(p,'Bewaar');
@@ -166,7 +166,7 @@ await test('bedreigingen: nieuwe transactie, deels, filter, zoeken en nu aan de 
   await p.selectOption('#ttfil','ITI-78');if(await rijen(p)!==await p.evaluate(`ttVan(ttTypen().find(y=>y.k==='ITI-78')).length`))throw Error('filter');
   await p.selectOption('#ttfil','');await p.fill('#zoekt','T03');if(await rijen(p)!==1)throw Error('zoeken');
   await p.selectOption('#ttfil',' los');return await rijen(p)===await p.evaluate(`ttLos().length`)});
-await test('effect per koppeling: kiezen, bewaren, bowtie en bestand',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt #form');
+await test('effect per koppeling: kiezen, bewaren, bowtie en bestand',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
   const [t,m]=await p.evaluate(`(()=>{const t=db.bedreiging.find(t=>mt(t).some(m=>m.f==='voorkomen'));return [t.id,mt(t).find(m=>m.f==='voorkomen').id]})()`);
   await p.evaluate(`A.ttkies('${t}')`);await p.selectOption(`[data-eff="${m}"]`,'detecteren');await knop(p,'Bewaar');
   const r=await p.evaluate(`(()=>{const t=pak('${t}'),m=pak('${m}'),q=lees(naarTekst(db));return JSON.stringify([ef(m,t),m.f,q.weg.length,q.db.eff['${m}/${t}']?.f,JSON.parse(naarTekst(db)).model.eff['${m}/${t}'].f])})()`);
@@ -174,21 +174,34 @@ await test('effect per koppeling: kiezen, bewaren, bowtie en bestand',async p=>{
   if(!await p.evaluate(`(()=>{const q=JSON.parse(naarTekst(db));q.model.eff['M01/T999']={f:'x'};q.model.eff['${m}/${t}']={f:'raar'};const r=lees(JSON.stringify(q));return r.weg.length===2&&!r.db.eff['${m}/${t}']})()`))throw Error('controle');
   if(!await p.evaluate(`(()=>{db.rel.dekt=db.rel.dekt.filter(x=>x.join('/')!=='${m}/${t}');return !JSON.parse(naarTekst(db)).model.eff})()`))throw Error('los effect bewaard');
   await knop(p,'Ongedaan');return p.evaluate(`naarTekst(db)===naarTekst(lees(STARTMODEL).db)`)});
-await test('maatregelen: lijst, effect per bedreiging, nieuwe bedreiging en pakketten',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt #form');
+await test('maatregelen: lijst, effect per bedreiging, nieuwe bedreiging en pakketten',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
   await p.evaluate(`A.scherm('maatregelen')`);await p.waitForSelector('.tt #form');if(await rijen(p)!==await p.evaluate(`db.maatregel.length`)||await p.evaluate(`F().type`)!=='maatregel')throw Error('lijst');
   const m=await p.evaluate(`F().oud`),t=await p.evaluate(`F().dr.dekt[0]`);await p.selectOption(`[data-eff="${t}"]`,'herstellen');
   await knop(p,'Nieuwe bedreiging');await p.fill('#f_t','B krijgt iets nieuws');await knop(p,'Bewaar');
   if(await p.evaluate(`F().type+F().dr.dekt.includes('T25')+F().dr.eff['${t}']`)!=='maatregeltrueherstellen')throw Error('terug');await knop(p,'Bewaar');
   const r=await p.evaluate(`JSON.stringify([db.eff['${m}/${t}']?.f,R('dekt','${m}').includes('T25'),kiesM,!!document.querySelector('#f_bevat')])`);if(r!=='["herstellen",true,"'+m+'",true]')throw Error(r);
   await p.fill('#zoekt',m);return await rijen(p)===1});
-await test('transacties: stromen, koppelen, weghalen en nieuwe bedreiging',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt #form');
+await test('transacties: stromen, koppelen, weghalen en nieuwe bedreiging',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
   await p.evaluate(`A.scherm('transacties')`);await p.waitForSelector('#txkop');if(await rijen(p)!==await p.evaluate(`ttTypen().length`))throw Error('lijst');
   await p.evaluate(`A.txkies('ITI-78')`);await knop(p,'Nu aan de beurt');if(!await p.evaluate(`lees(naarTekst(db)).db.focus.includes('ITI-78')`))throw Error('focus');await knop(p,'Ongedaan');await p.evaluate(`A.txkies('GF-AUTN-4')`);const v=await p.evaluate(`db.bedreiging.find(t=>!ttVan(ttTypen().find(y=>y.k==='GF-AUTN-4')).includes(t)).id`);await p.selectOption('#txkop',v);
   if(!await p.evaluate(`ttStand(pak('${v}'),ttTypen().find(y=>y.k==='GF-AUTN-4'))===2&&lees(naarTekst(db)).weg.length===0`))throw Error('koppelen');
   await knop(p,`Haal ${v} weg bij deze transactie`);if(await p.evaluate(`ttStand(pak('${v}'),ttTypen().find(y=>y.k==='GF-AUTN-4'))`)!==0)throw Error('weghalen');
   const f=await p.evaluate(`ttTypen().find(y=>y.k==='GF-AUTN-4').fs[0].id`);await knop(p,`Wijzig ${f}`);if(await p.evaluate(`F()?.oud`)!==f)throw Error('stroom');await knop(p,'Annuleer');
-  await knop(p,'Nieuwe bedreiging');if(await p.evaluate(`scherm+F().type+ttStand(F().dr,ttTypen().find(y=>y.k==='GF-AUTN-4'))`)!=='bedreigingenbedreiging2')throw Error('nieuw');
+  await knop(p,'Nieuwe bedreiging');if(await p.evaluate(`scherm+F().type+ttStand(F().dr,ttTypen().find(y=>y.k==='GF-AUTN-4'))`)!=='transactiesbedreiging2')throw Error('nieuw');
   await knop(p,'Annuleer');for(let i=0;i<2;i++)await knop(p,'Ongedaan');return p.evaluate(`naarTekst(db)===naarTekst(lees(STARTMODEL).db)`)});
+await test('volgorde: transactie zonder kaart, bedreiging, maatregel, later een scenario',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('#txkop');
+  if(await p.evaluate(`scherm`)!=='transacties')throw Error('begin');await knop(p,'Nieuwe transactie');await p.fill('#f_code','X-9');await p.fill('#f_t','Proef zonder kaart');await knop(p,'Bewaar');
+  const f=await p.evaluate(`kiesX+'|'+ttTypen().find(y=>y.k==='X-9')?.fs[0].id`);if(!f.startsWith('X-9|F'))throw Error(f);const fid=f.split('|')[1];
+  if(!await p.evaluate(`!!document.querySelector('.txs')?.textContent.includes('Nog niet op de kaart')&&gaten().some(g=>g[0].startsWith('Transacties die nog niet')&&g[1].some(x=>x.id==='${fid}'))`))throw Error('niet op de kaart');
+  await knop(p,'Nieuwe bedreiging');await p.fill('#f_t','De bronhouder geeft iets weg');await knop(p,'Bewaar');const t=await p.evaluate(`db.bedreiging.at(-1).id`);
+  if(await p.evaluate(`scherm+pak('${t}').el.join()`)!=='transacties'+fid)throw Error('bedreiging');
+  await knop(p,'Nieuwe maatregel');if(!await p.locator('[data-mtk="X-9"]').isChecked())throw Error('vink');await p.fill('#f_t','De bronhouder kijkt na');await knop(p,'Bewaar');const m=await p.evaluate(`db.maatregel.at(-1).id`);
+  if(await p.evaluate(`pak('${m}').el.join()`)!==fid)throw Error('maatregel bij transactie');
+  await knop(p,`Haal ${m} weg bij deze transactie`);if(await p.evaluate(`(pak('${m}').el||[]).length`)!==0)throw Error('weg');await p.selectOption('#txmkop',m);
+  const [v,s,a,b]=await p.evaluate(`(()=>{const v=db.variant[0].id;return [v,R('varSc',v)[0],...db.element.filter(stroomNee).filter(e=>R('inVar',e.id).includes(v)).slice(0,2).map(e=>e.id)]})()`);
+  await p.evaluate(`(()=>{open('element','${fid}');const d=F().dr;d.van=['${a}'];d.naar=['${b}'];d.inVar=['${v}'];d.inSc=['${s}'];bewaar()})()`);
+  const r=await p.evaluate(`JSON.stringify([pak('${t}').va.includes('${v}'),pak('${t}').sc.includes('${s}'),lees(naarTekst(db)).weg.length,(pak('${m}').el||[]).join()])`);if(r!=='[true,true,0,"'+fid+'"]')throw Error(r);
+  return p.evaluate(`(()=>{open('element','${fid}');F().dr.van=['${a}'];F().dr.naar=[];bewaar();return !!F()?.fout.naar||!!F()?.fout.van})()`)});
 await test('transacties: lijst heen en terug, aanvullen en fouten melden',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');
   const r=await p.evaluate(`(()=>{const uit=[],eis=(n,w)=>{if(!w)uit.push(n)},voor=naarTekst(db),K=LIJST.kop.join('\\t')+'\\n';
     let q=leesLijst(lijstTekst(true));eis('heen en terug',naarTekst(q.ander)===voor&&!q.mis.length);q=leesLijst(lijstTekst(false));eis('alleen aan de beurt',naarTekst(q.ander)===voor&&!q.mis.length);
@@ -200,8 +213,8 @@ await test('transacties: lijst heen en terug, aanvullen en fouten melden',async 
     eis('komma',leesLijst('Transactie;Wat overkomt B?\\nITI-67;B ziet iets').ander.bedreiging.length===25);const t0=performance.now();leesLijst(K+Array.from({length:1900},(_,i)=>'ITI-67\\t\\tB mist '+i+'\\t\\tB doet '+i).join('\\n'));eis('snel',performance.now()-t0<3000);return uit})()`);if(r.length)throw Error(r.join(', '));
   const lijst=await p.evaluate(`lijstTekst(true)`);await p.evaluate(`void A.lijstin()`);await p.fill('#vraag_l',lijst.replace(/(\tT01\t)[^\t]*/g,'$1B verstrekt iets volledig anders zonder overlap')+'\nITI-67 Documenten zoeken\t\tB ziet iets nieuws\t\tB kijkt na');await knop(p,'Bekijk de verschillen');await p.waitForSelector('.act');
   if(await p.locator('.act .verw').count())throw Error('vraag hoort er niet');const g=await p.evaluate(`(()=>{const D=verschillen();return JSON.stringify([D.anders.map(i=>i.x.id),D.nieuw.map(n=>n.id),D.alleen.length])})()`);if(g!=='[["T01"],["T25","M19"],0]')throw Error(g);
-  await knop(p,'Neem over');return p.evaluate(`scherm==='bedreigingen'&&db.bedreiging.length===25&&mt(pak('T25')).length===1&&db.bedreiging[0].t===lees(STARTMODEL).db.bedreiging[0].t`)});
-await test('werkt als lokaal bestand',async p=>{await p.goto(pathToFileURL(app).href);await knop(p,'Nieuw model');await p.fill('#vraag_n','Proef');await knop(p,'Maak model');await knop(p,'Nieuw scenario');await p.fill('#f_t','Een scenario');await knop(p,'Bewaar');await wacht(p,`!kopieT&&Object.keys(localStorage).some(k=>k.startsWith(KOPIE))`);return p.evaluate(`db.naam==='Proef'&&db.scenario.length===1`)});
+  await knop(p,'Neem over');return p.evaluate(`scherm==='transacties'&&db.bedreiging.length===25&&mt(pak('T25')).length===1&&db.bedreiging[0].t===lees(STARTMODEL).db.bedreiging[0].t`)});
+await test('werkt als lokaal bestand',async p=>{await p.goto(pathToFileURL(app).href);await knop(p,'Nieuw model');await p.fill('#vraag_n','Proef');await knop(p,'Maak model');await wacht(p,`db.naam==='Proef'&&scherm==='transacties'`);await p.evaluate(`A.scherm('kaart')`);await knop(p,'Nieuw scenario');await p.fill('#f_t','Een scenario');await knop(p,'Bewaar');await wacht(p,`!kopieT&&Object.keys(localStorage).some(k=>k.startsWith(KOPIE))`);return p.evaluate(`db.naam==='Proef'&&db.scenario.length===1`)});
 await test('snelheid op de grens',async p=>{await p.goto(url);const r=await p.evaluate(`(()=>{const uit=[];for(const [np,ns,nf,nt] of [[10,40,60,100],[20,60,120,300],[30,100,200,2000]]){const d=leegModel();d.scenario=[{id:'S1',t:'s'}];d.variant=[{id:'V1',t:'v'}];d.rel.varSc=[['V1','S1']];
   for(let i=0;i<np;i++)d.partij.push({id:'PA'+i,t:'p'+i,soort:''});for(let i=0;i<ns;i++){d.element.push({id:'E'+i,t:'e'+i,y:'proces'});d.rel.bijPa.push(['E'+i,'PA'+i%np])}
   for(let i=0;i<nf;i++){d.element.push({id:'F'+i,t:'f'+i,y:'datastroom'});d.rel.van.push(['F'+i,'E'+i*7%ns]);d.rel.naar.push(['F'+i,'E'+(i*7+1+i%5)%ns])}d.element.forEach(e=>{d.rel.inVar.push([e.id,'V1']);d.rel.inSc.push([e.id,'S1'])});

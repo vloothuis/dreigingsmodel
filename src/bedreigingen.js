@@ -1,6 +1,6 @@
 /* Bedreigingen: het eerste scherm. Links de bedreigingen, rechts het formulier met transacties en maatregelen. Zie DESIGN.md. */
 let tt='',kiesT='',zoekT='';
-const thuis=()=>db.bedreiging.length||db.element.some(stroomJa)?'bedreigingen':'kaart';
+const thuis=()=>'transacties';
 
 /* Alle stromen met dezelfde code horen bij één transactietype; zonder code telt de titel. */
 function ttTypen(){
@@ -52,7 +52,7 @@ function lijstScherm(){
     if(!F()){const k=pak(kiesM)&&typeVan(kiesM)==='maatregel'?kiesM:mtLijst()[0]?.id||db.maatregel[0]?.id;if(k)open('maatregel',k)}
     boven=`<button class="knop hoofd" data-a="mtnieuw">Nieuwe maatregel</button><div class="tlf">${zoekVeld(zoekM,'Zoek')}</div>`;leeg='<h2>Nog geen maatregelen</h2><p>Kies Nieuwe maatregel om te beginnen.</p>'}
   else{if(!L.some(y=>y.k===kiesX))kiesX=(db.focus||[]).find(k=>L.some(y=>y.k===k))||L[0]?.k||'';
-    boven=`<p class="h tluit">Een transactie is een groep stromen met dezelfde code, zoals ITI-67. Een nieuwe maak je op de kaart, of vanuit een bedreiging.</p><div class="tlf">${zoekVeld(zoekX,'Zoek')}</div>`}
+    boven=`<button class="knop hoofd" data-a="txnieuwe">Nieuwe transactie</button><p class="h tluit">Begin hier. Een transactie is een verzoek of antwoord, zoals ITI-67. Stromen met dezelfde code horen bij één transactie.</p><div class="tlf">${zoekVeld(zoekX,'Zoek')}</div>`}
   return `<div class="vlak2 breed"><div class="reg ttr"><nav class="typen tl tl-${s}" aria-label="Lijst">${boven}${rijen(s)}</nav><main class="tt" id="zij">${F()?'':leeg}</main></div></div>`;
 }
 /* veld Transacties in het formulier van een bedreiging */
@@ -90,14 +90,23 @@ function dreigVeld(dr){
 }
 /* rechts in het scherm Transacties */
 function txBeeld(){
-  const y=ttTypen().find(z=>z.k===kiesX);if(!y)return '<h2>Nog geen transacties</h2><p>Teken eerst een uitwisseling op de kaart.</p>';
+  const y=ttTypen().find(z=>z.k===kiesX);if(!y)return '<h2>Nog geen transacties</h2><p>Kies links Nieuwe transactie. Een code en een naam zijn genoeg. De kaart en de scenario\'s kunnen later.</p>';
   const ts=ttVan(y),rest=db.bedreiging.filter(t=>!ts.includes(t)),nu_=(db.focus||[]).includes(y.k),pa=e=>pak(R('bijPa',e)[0])?.t||pak(e)?.t||'?';
+  const Mx=db.maatregel.filter(m=>(m.el||[]).some(e=>y.ids.has(e))),vanT=new Set(ts.flatMap(t=>mt(t).map(m=>m.id))),Mr=db.maatregel.filter(m=>!Mx.includes(m)),opt=m=>`<option value="${esc(m.id)}">${esc(m.id)} ${esc(kort(m.t))}</option>`;
   return `<h2 tabindex="-1">${esc(y.n)}</h2><div class="rijtje"><button class="knop klein" data-a="ttfocus" data-v="${esc(y.k)}" aria-pressed="${nu_}">Nu aan de beurt</button></div>
-  <h3>Stromen</h3><ul class="txs">${y.fs.map(f=>{const [a,b]=eind(f),v=R('inVar',f.id).map(pak).filter(Boolean).map(x=>x.t);return `<li><b>${esc(f.id)}</b><div>${esc(tit(f))}<small>Van ${esc(pa(a))} naar ${esc(pa(b))}${v.length?` · ${esc(v.join(', '))}`:' · nog geen patroon'}</small></div><button class="knop klein" data-a="wijzig" data-v="${esc(f.id)}" aria-label="Wijzig ${esc(f.id)}">Wijzig</button></li>`}).join('')}</ul>
-  <h3>Wat kan B hier overkomen?</h3><p class="h">Koppelen zet de bedreiging op alle stromen van deze transactie, in alle patronen. Het effect van een maatregel wijzig je bij de bedreiging.</p>
-  ${ts.map(t=>{const s=ttStand(t,y),M=mt(t);return `<article class="txt"><h4><span>${esc(t.id)}</span> ${esc(t.t)}${s===1?' <em class="deels">deels</em>':''}</h4>${M.length?`<ul>${M.map(m=>`<li><b>${esc(m.id)}</b><div>${esc(m.t)}<small>Effect: ${esc((FUNCTIES[ef(m,t)]||'nog invullen').toLowerCase())}</small></div></li>`).join('')}</ul>`:'<p class="geen">Nog geen maatregel.</p>'}
+  <h3>Stromen</h3><ul class="txs">${y.fs.map(f=>{const [a,b]=eind(f),v=R('inVar',f.id).map(pak).filter(Boolean).map(x=>x.t);return `<li><b>${esc(f.id)}</b><div>${esc(tit(f))}<small>${a?`Van ${esc(pa(a))} naar ${esc(pa(b))}`:'Nog niet op de kaart'}${v.length?` · ${esc(v.join(', '))}`:' · nog geen scenario'}</small></div><button class="knop klein" data-a="wijzig" data-v="${esc(f.id)}" aria-label="Wijzig ${esc(f.id)}">Wijzig</button></li>`}).join('')}</ul>
+  <h3>1. Wat kan de bronhouder hier overkomen?</h3><p class="h">Koppelen zet de bedreiging op alle stromen van deze transactie, in alle patronen. Open een bedreiging om er maatregelen bij te zetten.</p>
+  ${ts.map(t=>{const s=ttStand(t,y),M=mt(t);return `<article class="txt"><h4><span>${esc(t.id)}</span> ${esc(t.t)}${s===1?' <em class="deels">deels</em>':''}</h4>${M.length?`<ul>${M.map(m=>`<li><b>${esc(m.id)}</b><div>${esc(m.t)}<small>Effect: ${esc((FUNCTIES[ef(m,t)]||'nog invullen').toLowerCase())}${(m.el||[]).some(e=>y.ids.has(e))?'':' · nog niet bij deze transactie'}</small></div></li>`).join('')}</ul>`:'<p class="geen">Nog geen maatregel.</p>'}
   <div class="rijtje"><button class="knop klein" data-a="ttopen" data-v="${esc(t.id)}" aria-label="Open ${esc(t.id)}">Open</button><button class="link" data-a="txweg" data-v="${esc(t.id)}" aria-label="Haal ${esc(t.id)} weg bij deze transactie">Haal weg</button></div></article>`}).join('')||'<p class="geen">Nog geen bedreiging.</p>'}
-  <div class="selnew"><select id="txkop" aria-label="Koppel een bedreiging die er al is"><option value="">${rest.length?'Koppel een bedreiging die er al is …':'Geen andere bedreigingen'}</option>${rest.map(t=>`<option value="${esc(t.id)}">${esc(t.id)} ${esc(kort(naam(t)))}</option>`).join('')}</select><button class="knop klein" data-a="txnieuw">Nieuwe bedreiging</button></div>`;
+  <div class="selnew"><select id="txkop" aria-label="Koppel een bedreiging die er al is"><option value="">${rest.length?'Koppel een bedreiging die er al is …':'Geen andere bedreigingen'}</option>${rest.map(t=>`<option value="${esc(t.id)}">${esc(t.id)} ${esc(kort(naam(t)))}</option>`).join('')}</select><button class="knop klein" data-a="txnieuw">Nieuwe bedreiging</button></div>
+  <h3>2. Welke maatregelen werken bij deze transactie?</h3><p class="h">Een maatregel bij een transactie werkt bij alle stromen ervan.</p>
+  ${Mx.map(m=>`<article class="txt"><h4><span>${esc(m.id)}</span> ${esc(m.t)}</h4><small>${R('dekt',m.id).length?'Helpt tegen '+esc(R('dekt',m.id).join(', ')):'Helpt nog tegen geen bedreiging'}</small><div class="rijtje"><button class="knop klein" data-a="mtopen" data-v="${esc(m.id)}" aria-label="Open ${esc(m.id)}">Open</button><button class="link" data-a="txmweg" data-v="${esc(m.id)}" aria-label="Haal ${esc(m.id)} weg bij deze transactie">Haal weg</button></div></article>`).join('')||'<p class="geen">Nog geen maatregel bij deze transactie.</p>'}
+  <div class="selnew"><select id="txmkop" aria-label="Koppel een maatregel die er al is"><option value="">${Mr.length?'Koppel een maatregel die er al is …':'Geen andere maatregelen'}</option>${Mr.some(m=>vanT.has(m.id))?`<optgroup label="Van de bedreigingen hier">${Mr.filter(m=>vanT.has(m.id)).map(opt).join('')}</optgroup><optgroup label="Andere">${Mr.filter(m=>!vanT.has(m.id)).map(opt).join('')}</optgroup>`:Mr.map(opt).join('')}</select><button class="knop klein" data-a="txmnieuw">Nieuwe maatregel</button></div>`;
+}
+/* veld Bij welke transacties? in het formulier van een maatregel */
+function mtTxVeld(dr){
+  const L=ttTypen();
+  return `<fieldset class="ttv"><legend>Bij welke transacties?</legend><p class="h">Een vinkje zet de maatregel op alle stromen van die transactie.</p><div class="lst">${L.map(y=>{const n=y.fs.filter(f=>dr.el.includes(f.id)).length;return `<label class="vink"><input type="checkbox" data-mtk="${esc(y.k)}" ${n?'checked':''}><span>${esc(y.n)}${n&&n<y.fs.length?' <em class="deels">deels</em>':''}</span></label>`}).join('')||'<p class="h">Er zijn nog geen transacties.</p>'}</div></fieldset>`;
 }
 const kies_=(soort,v)=>{if(F()?.oud===v&&forms.length===1||!mag())return;forms=[];if(soort==='t')kiesT=v;else kiesM=v;teken();$('#zij').scrollTo(0,0);focusForm()};
 Object.assign(A,{
@@ -105,8 +114,12 @@ Object.assign(A,{
   txkies(v){if(!mag())return;forms=[];kiesX=v;teken();$('#zij').scrollTo(0,0);$('#zij h2')?.focus({preventScroll:true})},
   ttnieuw(){if(!mag())return;forms=[];const y=ttTypen().find(z=>z.k===tt);open('bedreiging',null);if(y)ttPlaats(F().dr,y);teken();focusForm()},
   mtnieuw(){if(!mag())return;forms=[];open('maatregel',null);teken();focusForm()},
-  txnieuw(){if(!mag())return;forms=[];scherm='bedreigingen';tt=kiesX;A.ttnieuw()},
-  ttopen(v){if(!mag())return;forms=[];scherm='bedreigingen';kiesT=v;teken();focusForm()},
+  txnieuw(){if(!mag())return;forms=[];const y=ttTypen().find(z=>z.k===kiesX);open('bedreiging',null);ttPlaats(F().dr,y);teken();focusForm()},
+  ttopen(v){if(!mag())return;forms=[];open('bedreiging',v);teken();focusForm()},
+  mtopen(v){if(!mag())return;forms=[];open('maatregel',v);teken();focusForm()},
+  txnieuwe(){if(!mag())return;forms=[];open('element',null,{y:'datastroom'});teken();focusForm()},
+  txmnieuw(){if(!mag())return;forms=[];const y=ttTypen().find(z=>z.k===kiesX);open('maatregel',null,{el:y.fs.map(f=>f.id)});teken();focusForm()},
+  txmweg(v){const y=ttTypen().find(z=>z.k===kiesX);doe(`${v} staat niet meer bij ${y.k}.`,()=>{const m=pak(v);m.el=(m.el||[]).filter(e=>!y.ids.has(e))});teken()},
   txweg(v){const y=ttTypen().find(z=>z.k===kiesX);doe(`${v} staat niet meer bij ${y.k}.`,()=>{const t=pak(v);y.fs.forEach(f=>{if(t.el.includes(f.id))plekZet(t,'/',f.id,false)})});teken()},
   subw(v,b){open(typeVan(v),v,{},{voor:b.dataset.n});teken();focusForm()},
   ttfocus(v){const ja=(db.focus||[]).includes(v);doe(ja?'Niet meer aan de beurt.':'Staat nu bij Nu aan de beurt.',()=>{db.focus=ja?db.focus.filter(k=>k!==v):[...(db.focus||[]),v]});teken();$('[data-a=ttfocus]')?.focus()},
@@ -115,13 +128,15 @@ Object.assign(A,{
 document.addEventListener('input',e=>{if(e.target.id!=='zoekt')return;const v=e.target.value;if(scherm==='maatregelen')zoekM=v;else if(scherm==='transacties')zoekX=v;else zoekT=v;ttVervers()});
 document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='ttfil'){tt=x.value;teken();$('#ttfil').focus();return}
+  if(x.id==='txmkop'&&x.value){const y=ttTypen().find(z=>z.k===kiesX),v=x.value;doe(`${v} staat nu bij ${y.k}.`,()=>{const m=pak(v);m.el=[...new Set([...(m.el||[]),...y.ids])]});teken();$('#txmkop')?.focus();return}
+  if(x.dataset.mtk&&F()){const y=ttTypen().find(z=>z.k===x.dataset.mtk),d=F().dr;d.el=x.checked?[...new Set([...d.el,...y.ids])]:d.el.filter(e=>!y.ids.has(e));F().vuil=true;tekenZij();[...document.querySelectorAll('[data-mtk]')].find(z=>z.dataset.mtk===y.k)?.focus({preventScroll:true});return}
   if(x.id==='txkop'&&x.value){const y=ttTypen().find(z=>z.k===kiesX),v=x.value;doe(`${v} staat nu bij ${y.k}.`,()=>ttPlaats(pak(v),y));teken();$('#txkop')?.focus();return}
   if(!x.dataset.ttk||!F())return;const y=ttTypen().find(z=>z.k===x.dataset.ttk),d=F().dr;
   if(x.checked)ttPlaats(d,y);else y.fs.forEach(f=>{if(d.el.includes(f.id))plekZet(d,'/',f.id,false)});
   F().vuil=true;tekenZij();[...document.querySelectorAll('[data-ttk]')].find(z=>z.dataset.ttk===y.k)?.focus({preventScroll:true})});
 
 /* --- Lijst voor een spreadsheet --- */
-const LIJST={kop:['Transactie','Nr bedreiging','Wat overkomt B?','Nr maatregel','Wat helpt ertegen?'],rijen:5000};
+const LIJST={kop:['Transactie','Nr bedreiging','Wat overkomt de bronhouder?','Nr maatregel','Wat helpt ertegen?'],rijen:5000};
 /* een cel die begint met = + - of @ wordt in een spreadsheet een formule */
 const celUit=s=>{s=String(s||'').replace(/\r\n?/g,'\n');if(/^\s*[=+\-@]/.test(s))s="'"+s;return /[\t\n"]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
 const celIn=s=>s.replace(/\r\n?/g,'\n').trim().replace(/^'(?=\s*[=+\-@])/,'');
@@ -144,8 +159,8 @@ function rijenVan(s){
 function leesLijst(tekst){
   if(tekst.length>GRENS.bytes)return {fout:'De lijst is te groot. De grens is 5 MB.'};
   const rs=rijenVan(tekst);if(!rs)return {fout:`De lijst heeft te veel rijen. De grens is ${LIJST.rijen}.`};
-  const kaal=s=>plat(s).toLowerCase().replace(/[^a-z0-9 ]/g,'').trim(),kop=rs[0].map(kaal),[iS,iT,iTt,iM,iMt]=LIJST.kop.map(k=>kop.indexOf(kaal(k)));
-  if(iS<0||iTt<0)return {fout:'De kopregel ontbreekt of is veranderd. Plak de hele lijst, met de kolommen Transactie en Wat overkomt B?.'};
+  const kaal=s=>plat(s).toLowerCase().replace(/[^a-z0-9 ]/g,'').trim(),kop=rs[0].map(kaal),[iS,iT,iTt0,iM,iMt]=LIJST.kop.map(k=>kop.indexOf(kaal(k))),iTt=iTt0<0?kop.indexOf(kaal('Wat overkomt B?')):iTt0;
+  if(iS<0||iTt<0)return {fout:'De kopregel ontbreekt of is veranderd. Plak de hele lijst, met de kolommen Transactie en Wat overkomt de bronhouder?.'};
   const an=JSON.parse(JSON.stringify(db)),L=ttTypen(),mis=[],vast={},gez=new Map(),cel=(r,i)=>i<0?'':r[i]||'';
   const ID=Object.fromEntries(['bedreiging','maatregel'].map(t=>[t,new Map(an[t].map(x=>[x.id.toUpperCase(),x]))])),TX=Object.fromEntries(['bedreiging','maatregel'].map(t=>[t,new Map(an[t].map(x=>[plat(x.t).toLowerCase(),x]))])),oud=new Map([...an.bedreiging,...an.maatregel].map(x=>[x.id,x.t]));
   const dekt=new Set(an.rel.dekt.map(p=>p.join('/')));

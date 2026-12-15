@@ -224,6 +224,31 @@ links een lijst, rechts de details.
   bedreigingen** staat per bedreiging het effect. Je koppelt een bestaande bedreiging,
   of maakt een nieuwe. **In pakketten** staat er ook bij.
 
+### Volgorde bij invoer: transactie, bedreiging, maatregel
+
+De expertgroep werkt in deze volgorde. De app opent daarom met Transacties.
+
+1. **Transactie:** **Nieuwe transactie** vraagt alleen code en naam. Van, naar,
+   variant en scenario mogen leeg blijven. Zo'n transactie staat nog niet op de kaart;
+   het scherm Controle toont dat. Een stroom met maar één kant (alleen van of alleen
+   naar) mag niet.
+2. **Bedreigingen per transactie:** in het scherm Transacties koppel je een bestaande
+   bedreiging of maak je een nieuwe. Het formulier opent in hetzelfde scherm; na
+   bewaren ben je terug bij de transactie.
+3. **Maatregelen per bedreiging:** in het formulier van de bedreiging, zoals hiervoor.
+4. **Maatregelen per transactie:** een maatregel krijgt het veld **Bij welke
+   transacties?** (`el`, stromen). Een vinkje zet alle stromen van het type. Het
+   scherm Transacties toont de maatregelen bij de transactie, met eerst de
+   maatregelen van de bedreigingen daar.
+5. **Scenario's achteraf:** krijgt een stroom later een variant en scenario, dan
+   krijgen de bedreigingen op die stroom die variant en dat scenario ook.
+
+### Woorden: bronhouder en raadpleger
+
+Schermteksten zeggen "de bronhouder" en "de raadpleger", niet "B" en "A". De
+bronhouder is de zorgaanbieder die de gegevens bewaart. De raadpleger vraagt ze op.
+De teksten in het register zelf verandert de app niet.
+
 ### Effect van een maatregel op een bedreiging
 
 - Een maatregel heeft een **functie**: voorkomen, detecteren, beperken of herstellen.
@@ -361,6 +386,8 @@ dezelfde browser, en tussen gebruikers die een bestand delen.
 | L27 | T | Een expert vinkt een transactie aan en ziet niet dat de bedreiging daarmee bij elk patroon gaat spelen. | Het formulier zegt dat aanvinken alle patronen geldt, en toont "deels" als het niet overal speelt. De precieze plekken staan eronder. Niets is bewaard tot de expert op Bewaar drukt. |
 | L29 | T | Een expert koppelt in het scherm Transacties een bedreiging, en die gaat ongemerkt bij alle patronen spelen. | Het scherm zegt dat koppelen alle stromen en patronen geldt, toont "deels" en meldt elke wijziging met Ongedaan. |
 | L30 | I, T | Een bestand bevat een effect met een onbekende waarde of bij iets dat niet bestaat. | De controle bij openen laat zulke effecten weg en meldt dat. |
+| L31 | T | Een transactie zonder kaart lijkt af, terwijl er nog geen variant of scenario bij hoort. Bedreigingen erop tellen dan in geen enkele variant mee. | Het scherm Transacties zegt "Nog niet op de kaart". Het scherm Controle noemt zulke stromen. |
+| L32 | T | Een stroom krijgt later een variant, en de bedreigingen erop blijven buiten die variant. | Bij bewaren van de stroom krijgen de bedreigingen op die stroom de nieuwe variant en het scenario erbij. |
 | L28 | T | Een expert wijzigt via een bedreiging een maatregel, en die verandert ook bij andere bedreigingen. | Het maatregelformulier toont bij Dekt bedreigingen alle bedreigingen waar hij bij hoort. Bewaren meldt de wijziging en is ongedaan te maken. |
 
 ## Testen

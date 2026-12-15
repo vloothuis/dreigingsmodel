@@ -56,7 +56,7 @@ function verschillen(){
     return l};
   TYPEN.forEach(t=>a[t].forEach(x=>{const y=perId(b[t]).get(terug_.get(x.id));if(!y){uit.alleen.push({t,x});return}const v=veldV(t,x,y);if(v.length)uit.anders.push({t,x,y,s:y.id,v});else uit.gelijk++}));
   /* beschikbaarheid en restrisico staan apart, met twee nummers als sleutel */
-  for(const [o,lb,vs] of [['bs','Beschikbaarheid',[['s','Status'],['t','Toelichting']]],['rest','Restrisico',[['t','Wat kan B nog overkomen?'],['b','Besluit'],['n','Toelichting']]],['eff','Effect',[['f','Effect']]]])
+  for(const [o,lb,vs] of [['bs','Beschikbaarheid',[['s','Status'],['t','Toelichting']]],['rest','Restrisico',[['t','Wat kan de bronhouder nog overkomen?'],['b','Besluit'],['n','Toelichting']]],['eff','Effect',[['f','Effect']]]])
     Object.keys(b[o]||{}).forEach(k=>{const r=k.split('/').map(q=>id.get(q)),s=r.join('/'),y=b[o][k],x=(a[o]||{})[s];
       if(!x){uit.nieuw.push({t:o,y,id:s,delen:r,sl:k});return}
       const v=vs.map(([n,l])=>({n,l,a:x[n]||'',b:y[n]||'',k:n==='b'?'besluit':n==='s'?'status':n==='f'?'functie':'area'})).filter(q=>q.a!==q.b);if(v.length)uit.anders.push({t:o,x:{id:s},y,s:k,v});else uit.gelijk++});

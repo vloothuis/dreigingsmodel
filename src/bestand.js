@@ -75,8 +75,8 @@ function lees(tekst){
     }
   }
   /* een stroom heeft één begin en één eind, en dat zijn twee verschillende systemen */
-  const V=new Map(db.rel.van),N=new Map(db.rel.naar),krom=new Set(db.element.filter(e=>e.y==='datastroom'&&(!V.has(e.id)||!N.has(e.id)||V.get(e.id)===N.get(e.id))).map(e=>e.id));
-  if(krom.size){krom.forEach(id=>mis(`Stroom ${id}: het begin of eind ontbreekt, of is hetzelfde systeem`));db.element=db.element.filter(e=>!krom.has(e.id));RELS.forEach(r=>db.rel[r]=db.rel[r].filter(p=>!krom.has(p[0])&&!krom.has(p[1])))}
+  const V=new Map(db.rel.van),N=new Map(db.rel.naar),krom=new Set(db.element.filter(e=>e.y==='datastroom'&&(V.has(e.id)!==N.has(e.id)||V.has(e.id)&&V.get(e.id)===N.get(e.id))).map(e=>e.id));
+  if(krom.size){krom.forEach(id=>mis(`Stroom ${id}: alleen het begin of alleen het eind is ingevuld, of beide zijn hetzelfde systeem`));db.element=db.element.filter(e=>!krom.has(e.id));RELS.forEach(r=>db.rel[r]=db.rel[r].filter(p=>!krom.has(p[0])&&!krom.has(p[1])))}
   /* grenzen per variant, zodat de kaart snel blijft */
   const tel=new Map();db.rel.inVar.forEach(([e,v])=>{const x=perId(db.element).get(e);if(x){const q=tel.get(v)||[0,0];q[x.y==='datastroom'?0:1]++;tel.set(v,q)}});
   for(const [v,[f,k]] of tel)if(f>GRENS.stromen||k>GRENS.systemen)return {fout:`Variant ${v} is te groot voor de kaart: ${f} stromen en ${k} systemen. De grens is ${GRENS.stromen} stromen en ${GRENS.systemen} systemen.`};

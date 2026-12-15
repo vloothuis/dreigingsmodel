@@ -104,7 +104,7 @@ function pdfInhoud(D){
     if(fs.length){D.kopje('Transacties',2);D.tabel([['Nr.',.05],['Transactie',.32],['Van',.2],['Naar',.2],['Bedreigingen',.23]],fs.map((f,i)=>[String(i+1),f.id+' '+korter(tit(f),160),...eind(f).map(e=>korter(pak(e)?.t)),ts.filter(t=>t.el.includes(f.id)).map(t=>t.id).join(', ')]))}
     if(ts.length){D.kopje('Bedreigingen en maatregelen',2);D.tabel([['Bedreiging',.5],['Maatregelen',.5]],ts.map(t=>[`${t.id} ${korter(naam(t))}`,mt(t).map(m=>`${m.id} ${korter(m.t)}`).join('\n')||'Nog geen maatregel']))}
     ps.forEach(p=>{D.kopje(`Pakket ${p.id} ${korter(p.t)}${p.gekozen?' (gekozen)':''}`,2);if(p.b)D.tekst(p.b);if(p.kw)D.veld('Waarom gekozen?',p.kw);mistDep(p.id).forEach(x=>D.tekst(x));
-      D.tabel([['Bedreiging',.28],['Maatregelen in dit pakket',.24],['Wat kan B nog overkomen?',.28],['Besluit',.2]],ts.map(t=>{const r=rest(p.id,t.id);return [`${t.id} ${korter(naam(t))}`,pm(p.id,t).map(m=>m.id).join(', ')||'Geen',r.t||'',[BESLUIT[r.b||'open'],r.n].filter(Boolean).join('. ')]}))});
+      D.tabel([['Bedreiging',.28],['Maatregelen in dit pakket',.24],['Wat kan de bronhouder nog overkomen?',.28],['Besluit',.2]],ts.map(t=>{const r=rest(p.id,t.id);return [`${t.id} ${korter(naam(t))}`,pm(p.id,t).map(m=>m.id).join(', ')||'Geen',r.t||'',[BESLUIT[r.b||'open'],r.n].filter(Boolean).join('. ')]}))});
     pdfKaart(D,titel)})));
   TYPEN.filter(t=>db[t].length).forEach((t,i)=>{D.nieuw(595,842);D.kopje('Alle '+SCH[t].lp.toLowerCase(),1);
     db[t].forEach(x=>{D.kopje(`${x.id} ${korter(naam(x),200)}`,3);velden(t).forEach(f=>{const s=veldTekst(t,f,x);if(s&&!(f.n==='t'&&s===naam(x)))D.veld(f.l,s)})})});

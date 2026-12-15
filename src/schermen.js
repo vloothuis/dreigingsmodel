@@ -41,7 +41,7 @@ function vervang(oud,nw){ /* nw leeg: verwijder de verwijzing */
   RELS.forEach(r=>db.rel[r]=nw?db.rel[r].map(p=>p.map(x=>x===oud?nw:x)):db.rel[r].filter(p=>!p.includes(oud)));
   const lijst=a=>nw?a.map(x=>x===oud?nw:x):a.filter(x=>x!==oud);
   db.bedreiging.forEach(t=>['el','sc','va','gr','door'].forEach(k=>t[k]=lijst(t[k]||[])));
-  db.pakket.forEach(p=>p.va=lijst(p.va||[]));db.variant.forEach(v=>{if(v.po)v.po=lijst(v.po)});
+  db.pakket.forEach(p=>p.va=lijst(p.va||[]));db.maatregel.forEach(m=>{if(m.el)m.el=lijst(m.el)});db.variant.forEach(v=>{if(v.po)v.po=lijst(v.po)});
   db.rest=Object.fromEntries(Object.entries(db.rest).filter(([k])=>nw||!k.split('/').includes(oud)).map(([k,v])=>[k.split('/').map(x=>x===oud?nw:x).join('/'),{...v,sig:nw?(v.sig||[]).map(x=>x===oud?nw:x).sort():v.sig}]));
   db.maatregel.forEach(m=>['dep','tv'].forEach(k=>{if(m[k]===oud)m[k]=nw||''}));
   db.eff=Object.fromEntries(Object.entries(db.eff||{}).filter(([k])=>nw||!k.split('/').includes(oud)).map(([k,v])=>[k.split('/').map(x=>x===oud?nw:x).join('/'),v]));
@@ -101,6 +101,7 @@ function plekZet(dr,k,e,aan){
 }
 let fidT=0;
 function veldHtml(f,dr,fo){
+  if(F().type==='maatregel'&&f.n==='el'&&LIJSTEN.includes(scherm))return mtTxVeld(dr);
   if(F().type==='bedreiging'&&f.n==='el')return LIJSTEN.includes(scherm)?ttVeld(dr):plekVeld(dr);
   if(f.n==='dekt'&&LIJSTEN.includes(scherm))return F().type==='bedreiging'?maatVeld(dr):dreigVeld(dr);
   const id='f_'+f.n,v=dr[f.n]??'',mis=fo[f.n]?'mis':'',hk=hulp(F().type,f.n)||f.h||'',H=hk?`<p class="h" id="${id}_h">${esc(hk)}</p>`:'',I=iKnop(F().type,f.n,f.l),E=fo[f.n]?`<p class="fout" id="${id}_e">${fo[f.n]}</p>`:'';
@@ -123,9 +124,9 @@ function veldHtml(f,dr,fo){
   return `<div class="v">${c}${E}</div>`;
 }
 function formHtml(){
-  const f=F(),s=SCH[f.type],nw=!f.oud,eerst=!LIJSTEN.includes(scherm)?[]:f.type==='bedreiging'?['t','k','el','dekt']:f.type==='maatregel'?['t','f','x','dekt','bevat']:[];
+  const f=F(),s=SCH[f.type],nw=!f.oud,eerst=!LIJSTEN.includes(scherm)?[]:f.type==='bedreiging'?['t','k','el','dekt']:f.type==='maatregel'?['t','f','x','el','dekt','bevat']:stroomJa(f.dr)?['code','t','van','naar','inVar','inSc']:[];
   let fs=velden(f.type).filter(x=>!x.als||x.als(f.dr));if(eerst.length)fs=[...eerst.map(n=>fs.find(x=>x.n===n)),...fs.filter(x=>!eerst.includes(x.n))];
-  const soort=f.type==='element'?(stroomJa(f.dr)?'stroom':mens(f.dr)?'persoon':'systeem'):s.l.toLowerCase();
+  const soort=f.type==='element'?(stroomJa(f.dr)?(scherm==='transacties'?'transactie':'stroom'):mens(f.dr)?'persoon':'systeem'):s.l.toLowerCase();
   const nieuwW=/^(scenario|systeem|verhaal|gevolg|pakket)$/.test(soort)?'Nieuw':'Nieuwe';
   let h=`<form id="form" novalidate>${forms.length>1?`<p class="sub" style="margin:0 0 8px">Hoort bij ${esc(forms.at(-2).dr.id)}. Na bewaren ga je daar verder.</p>`:''}<h2>${nw?`${nieuwW} ${soort}`:`${esc(f.oud)} wijzigen`}</h2>`;
   const ver=f.type==='bedreiging'&&eerst.length&&!nw&&ttVerschil(pak(f.oud));if(ver)h+=`<p class="melding" style="margin:12px 0 0">${esc(ver)}</p>`;
@@ -147,6 +148,7 @@ function bewaar(){
   if(!new RegExp('^'+p+'[A-Za-z0-9-]*$').test(dr.id)||dr.id===p)fo.id=`Begin met ${p} en gebruik daarna letters, cijfers of streepjes.`;
   else if(dr.id!==f.oud&&typeVan(dr.id))fo.id=`${dr.id} bestaat al.`;
   if(stroomJa(dr)&&dr.van[0]&&dr.van[0]===dr.naar[0])fo.naar='Kies een ander systeem dan bij Van.';
+  if(stroomJa(dr)&&!dr.van[0]!==!dr.naar[0])fo[dr.van[0]?'naar':'van']='Vul Van en Naar allebei in, of laat ze allebei leeg.';
   if(f.type==='gevolg'&&!dr.akk)fo.akk='Bevestig eerst dat de expertgroep dit heeft besloten.';
   f.fout=fo;if(Object.keys(fo).length){f.stop=false;tekenZij();($('.mis')||$('#zij')).focus?.();return}
   doe(`${dr.id} is bewaard.`,()=>{
@@ -160,11 +162,12 @@ function bewaar(){
     });
     if(dr.eff){db.eff=db.eff||{};const sl=x=>f.type==='bedreiging'?x+'/'+dr.id:dr.id+'/'+x,uit=f.type==='bedreiging'?1:0;Object.keys(db.eff).filter(k=>k.split('/')[uit]===dr.id).forEach(k=>delete db.eff[k]);dr.dekt.forEach(x=>{if(dr.eff[x])db.eff[sl(x)]={f:dr.eff[x]}})}
     if(f.type==='pakket'&&x.gekozen)db.pakket.forEach(q=>{if(q!==x&&q.gekozen&&q.va[0]===x.va[0])q.gekozen=false});
-    if(stroomJa(x))[dr.van[0],dr.naar[0]].forEach(e=>['inVar','inSc'].forEach(r=>dr[r].forEach(w=>{if(!R(r,e).includes(w))db.rel[r].push([e,w])})));
+    if(stroomJa(x)){db.bedreiging.filter(t=>t.el.includes(x.id)).forEach(t=>R('inVar',x.id).forEach(v=>R('inSc',x.id).filter(s=>R('varSc',v).includes(s)).forEach(s=>plekZet(t,s+'/'+v,x.id,true))))}
+    if(stroomJa(x))[dr.van[0],dr.naar[0]].filter(Boolean).forEach(e=>['inVar','inSc'].forEach(r=>dr[r].forEach(w=>{if(!R(r,e).includes(w))db.rel[r].push([e,w])})));
   });
   const ouder=forms.at(-2);forms.pop();
   if(ouder){const v=velden(ouder.type).find(z=>z.n===f.voor);if(f.voor==='el'&&ouder.type==='bedreiging'){const y=ttTypen().find(z=>z.ids.has(dr.id));if(y)ttPlaats(ouder.dr,y);ouder.vuil=true}else if(v.max===1){ouder.dr[f.voor]=[dr.id];ouder.vuil=true}else if(!ouder.dr[f.voor].includes(dr.id)){ouder.dr[f.voor].push(dr.id);ouder.vuil=true}}
-  else if(f.type==='bedreiging')kiesT=dr.id;else if(f.type==='maatregel')kiesM=dr.id;
+  else if(f.type==='bedreiging')kiesT=dr.id;else if(f.type==='maatregel')kiesM=dr.id;else if(stroomJa(dr)&&scherm==='transacties')kiesX=(dr.code||dr.t).trim();
   if(ouder?.dr.eff&&dr.eff&&dr.eff[ouder.dr.id])ouder.dr.eff[dr.id]=dr.eff[ouder.dr.id];
   else if(!f.oud&&scherm==='kaart'){
     if(f.type==='scenario'){sc=dr.id;va=null;plek=null;stap='';bt=null}
@@ -275,11 +278,11 @@ function zij(){
   if(e){const o=openL(e),st=stroomJa(e);
     h=`<button class="link" data-a="plek" data-v="">Toon alles</button><h2 style="margin-top:12px">${esc(e.id)} ${esc(tit(e))}${vbT(e)}</h2><p class="sub">${TYPE_LABEL[e.y]||'Soort nog invullen'}${st?`, van ${esc(pak(R('van',e.id)[0]).t)} naar ${esc(pak(R('naar',e.id)[0]).t)}`:''}.${st?(R('over',e.id).length?` Gaat over ${esc(R('over',e.id).join(', '))}.`:' Gaat over geen grens.'):''}</p>${e.b?`<p style="margin-top:10px;white-space:pre-wrap">${esc(e.b)}</p>`:''}
     <div class="rijtje">${wKnop(e.id)}${st?'<button class="knop klein" data-a="schuifst" data-v="-1">Eerder</button><button class="knop klein" data-a="schuifst" data-v="1">Later</button>':''}</div>
-    <h3>Wat B hier kan overkomen</h3>${pkSelect()}${tRij(op(e.id))}<div class="rijtje"><button class="knop hoofd" data-a="nieuwt" data-v="">Nieuwe bedreiging</button></div>
+    <h3>Wat de bronhouder hier kan overkomen</h3>${pkSelect()}${tRij(op(e.id))}<div class="rijtje"><button class="knop hoofd" data-a="nieuwt" data-v="">Nieuwe bedreiging</button></div>
     ${o.length?`<h3>Nog niet besproken</h3><ul class="openvr">${o.map(l=>`<li><span>${STRIDE[l].n}</span><button class="link" data-a="nieuwt" data-v="${l}">Beschrijf</button><button class="link" data-a="nee" data-v="${l}">Geen bedreiging</button></li>${neeL===l?`<li style="display:block;border:0"><label for="neet" style="font-weight:600">Waarom is er hier geen ${STRIDE[l].n.toLowerCase()}?</label><textarea id="neet" style="margin-top:5px"></textarea><p class="sub" style="font-size:14px">De uitleg komt in de beschrijving van ${esc(e.id)}.</p><button class="knop klein" style="margin-top:7px" data-a="neeja" data-v="${l}">Leg vast</button></li>`:''}`).join('')}</ul>`:''}`;
   } else {
     const rest=db.bedreiging.filter(t=>!ingedeeld(t));
-    h=`<h2>${stap?esc(stap):esc(s.t)}${stap?'':vbT(s)}</h2>${stap?'':`<p class="sub">${esc(s.b||'')}</p>`}<div class="rijtje">${wKnop(s.id,'Wijzig scenario')}${v?wKnop(v.id,'Wijzig variant'):''}</div>${v?`<h3>Wat B hier kan overkomen</h3>${pkSelect()}${tRij(scope())}<p class="noot" style="margin-top:12px">Klik op een stroom of systeem om daar een bedreiging toe te voegen.</p>`:''}
+    h=`<h2>${stap?esc(stap):esc(s.t)}${stap?'':vbT(s)}</h2>${stap?'':`<p class="sub">${esc(s.b||'')}</p>`}<div class="rijtje">${wKnop(s.id,'Wijzig scenario')}${v?wKnop(v.id,'Wijzig variant'):''}</div>${v?`<h3>Wat de bronhouder hier kan overkomen</h3>${pkSelect()}${tRij(scope())}<p class="noot" style="margin-top:12px">Klik op een stroom of systeem om daar een bedreiging toe te voegen.</p>`:''}
     ${rest.length?`<h3>Nog niet ingedeeld</h3><p class="h sub" style="margin:0 0 8px;font-size:14.5px">Deze bedreigingen hebben geen geldige plek, variant of scenario.</p><ul>${rest.map(t=>`<li><button class="rij" data-a="wijzig" data-v="${esc(t.id)}"><b>${esc(t.id)} ${esc(naam(t))}</b>${plekken(t)}</button></li>`).join('')}</ul>`:''}`;
   }
   return h+`${db.scenario.some(s=>s.vb)?'<p class="noot">"Voorbeeld" betekent: verzonnen.</p>':''}`;
@@ -312,7 +315,7 @@ function restBlok(t){
   const p=pak(k),r=rest(k,t.id),M=pm(k,t),md=M.filter(m=>m.dep&&!R('bevat',k).includes(m.dep));
   return `<section class="rest"><h2>Wat blijft over met ${esc(k)} ${esc(p.t)}?</h2>
   ${oudeRest(k,t.id)?`<p class="melding">Het pakket of de dekking is gewijzigd nadat dit is ingevuld. Klopt de tekst nog? <button class="link" data-a="kloptnog">Ja, klopt nog</button></p>`:''}
-  <div class="restg"><div><div class="nl"><label class="n" for="r_t">Wat kan B nog overkomen?</label>${iKnop('rest','t','Wat kan B nog overkomen?')}</div><p class="h" id="r_th">Beschrijf het vanuit B. Wordt het een ander bereik of een andere oorzaak? Maak dan een aparte bedreiging.</p><textarea id="r_t" data-rest="t" aria-describedby="r_th">${esc(r.t||'')}</textarea>
+  <div class="restg"><div><div class="nl"><label class="n" for="r_t">Wat kan de bronhouder nog overkomen?</label>${iKnop('rest','t','Wat kan de bronhouder nog overkomen?')}</div><p class="h" id="r_th">Beschrijf het vanuit de bronhouder. Wordt het een ander bereik of een andere oorzaak? Maak dan een aparte bedreiging.</p><textarea id="r_t" data-rest="t" aria-describedby="r_th">${esc(r.t||'')}</textarea>
   <div class="nl"><label class="n" for="r_b">Besluit</label>${iKnop('rest','b','Besluit')}</div><select id="r_b" data-rest="b">${Object.entries(BESLUIT).map(([q,l])=>`<option value="${q}" ${(r.b||'open')===q?'selected':''}>${l}</option>`).join('')}</select>
   <div class="nl"><label class="n" for="r_n">Toelichting</label>${iKnop('rest','n','Toelichting')}</div><p class="h" id="r_nh">Waarom, door wie en wanneer?</p><textarea id="r_n" data-rest="n" aria-describedby="r_nh">${esc(r.n||'')}</textarea></div>
   <div><h3>Wanneer werken deze maatregelen niet?</h3>${M.length?`<ul>${M.map(m=>`<li><b>${esc(m.id)} ${esc(m.t)}</b><br>${m.x?esc(m.x):'<span class="rood">Nog niet vastgelegd.</span>'}</li>`).join('')}</ul>`:'<p class="rood">Geen maatregel uit dit pakket raakt deze bedreiging. De bedreiging blijft dus zoals die is.</p>'}${md.map(m=>`<p class="rood">${esc(m.id)} hangt af van ${esc(m.dep)}. Die zit niet in dit pakket.</p>`).join('')}</div></div></section>`;
@@ -377,7 +380,7 @@ function tie(t){
   zet(A,pa,x0,kl);zet(Z,pz,kr,x1);
   if(met&&!A.length)h+=`<div class="leeg" style="left:${(x0+kl)/2}px;top:${cy+114}px">Geen maatregel</div>`;
   if(met&&!Z.length)h+=`<div class="leeg" style="left:${(kr+x1)/2}px;top:${cy+114}px">Geen maatregel</div>`;
-  h+=`<div class="k" style="left:22px;transform:none">Zo kan het beginnen</div><div class="k" style="left:${(x0+kl)/2+14}px">Voorkomen</div><div class="k" style="left:${cx}px">Wat B overkomt</div><div class="k" style="left:${(kr+x1)/2}px">Als het toch gebeurt</div><div class="k" style="left:${x1+14}px;transform:none">Wat geraakt wordt</div>`;
+  h+=`<div class="k" style="left:22px;transform:none">Zo kan het beginnen</div><div class="k" style="left:${(x0+kl)/2+14}px">Voorkomen</div><div class="k" style="left:${cx}px">Wat de bronhouder overkomt</div><div class="k" style="left:${(kr+x1)/2}px">Als het toch gebeurt</div><div class="k" style="left:${x1+14}px;transform:none">Wat geraakt wordt</div>`;
   bx.className=met?'':'zonder';bx.innerHTML=`<svg aria-hidden="true"><defs>${defs}</defs>${s}</svg>${h}<div class="kn" style="left:${cx}px;top:${cy}px"><button data-a="wijzig" data-v="${esc(t.id)}">${esc(naam(t))}</button></div>`;
 }
 
@@ -405,12 +408,12 @@ function partijBeeld(){
   const wt=wie.startsWith('el:')?'deze persoon':wie.startsWith('rol:')?'deze rol':'deze partij';
   const G=[[`Kan ${wt} doen`,ts.filter(isDoor),'Gekoppeld met het veld "Wie kan dit doen?".'],[`Raakt een plek van ${wt}`,ts.filter(t=>!isDoor(t)),'Niet gekoppeld. Begint vaak ergens anders.']].filter(g=>g[1].length);
   const meer=G[0]?.[0].startsWith('Kan')?G[0][1].filter(t=>U.filter(u=>u.ts.includes(t)).length>1):[];
-  return `<main class="drs">${dwKeus()}<h2>Wat als ${wie.startsWith('el:')?'deze persoon':'deze partij'} zich misdraagt?</h2><p>Kies een rol, persoon of partij. Je ziet alle uitwisselingen waar die aan meedoet, en wat daar kan misgaan voor de partij die zelf niet gecompromitteerd is.</p>${wie.startsWith('el:')?'<p><b>Let op:</b> B ziet deze persoon niet zelf. B ziet alleen wat het systeem van de andere partij over de persoon zegt.</p>':''}
+  return `<main class="drs">${dwKeus()}<h2>Wat als ${wie.startsWith('el:')?'deze persoon':'deze partij'} zich misdraagt?</h2><p>Kies een rol, persoon of partij. Je ziet alle uitwisselingen waar die aan meedoet, en wat daar kan misgaan voor de partij die zelf niet gecompromitteerd is.</p>${wie.startsWith('el:')?'<p><b>Let op:</b> De bronhouder ziet deze persoon niet zelf, alleen wat het systeem van de andere partij over de persoon zegt.</p>':''}
   <label class="pkk">Rol, persoon of partij <select id="wie">${L_.map(([k,l])=>`<option value="${esc(k)}" ${k===wie?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
   <div class="rijtje"><button class="knop hoofd" data-a="nieuwdoor">Nieuwe bedreiging vanuit deze ${wie.startsWith('el:')?'persoon':wie.startsWith('rol:')?'rol':'partij'}</button></div>
   ${!U.length?'<p>Deze partij heeft nog geen systeem in een uitwisseling.</p>':`<h3>Waar doet ${wie.startsWith('el:')?'deze persoon':'zij'} mee?</h3><p class="lg"><span><i class="bol uit">1</i> stuurt</span><span><i class="bol in">2</i> ontvangt</span><span><i class="bol">3</i> doet hier niet mee</span><span>Het nummer is de volgorde in die uitwisseling.</span></p>
   <div class="rasterom"><table class="strook"><tbody>${U.map(u=>`<tr><th scope="row"><button class="link" data-a="naarkaart" data-v="${esc(u.v.id)}" data-n="${esc(u.s.id)}">${esc(u.v.t)}</button><small>${esc(u.s.t)}</small></th><td><div class="keten" style="min-width:${max*36}px">${u.fs.map(x=>`<button class="bol ${x.uit?'uit':x.in?'in':''}" data-a="naarplek" data-v="${esc(x.f.id)}" data-n="${esc(u.s.id+'/'+u.v.id)}" title="${esc(x.f.id+' '+x.f.t+(x.uit?', stuurt':x.in?', ontvangt':''))}" aria-label="${esc(`${x.nr}: ${x.f.id} ${x.f.t}${x.uit?', stuurt':x.in?', ontvangt':''}`)}">${x.nr}</button>`).join('')}</div></td><td class="tl">${aantal(u.ts.length,'bedreiging','bedreigingen')}</td></tr>`).join('')}</tbody></table></div>
-  ${meer.length?`<div class="melding" style="max-width:88ch;margin:22px 0 0"><b>${aantal(meer.length,'bedreiging speelt','bedreigingen spelen')} in meer dan één uitwisseling.</b> Kan het gedrag verspreid worden, zodat B het per uitwisseling niet ziet? Schrijf dat bij de maatregel, onder "Wanneer werkt deze maatregel niet?". Wordt de schade voor B groter door de combinatie? Maak daar dan één aparte bedreiging van met alle plekken. Let op: varianten van hetzelfde scenario zijn soms alternatieven. Dan telt het gedrag niet bij elkaar op.</div>`:''}
+  ${meer.length?`<div class="melding" style="max-width:88ch;margin:22px 0 0"><b>${aantal(meer.length,'bedreiging speelt','bedreigingen spelen')} in meer dan één uitwisseling.</b> Kan het gedrag verspreid worden, zodat de bronhouder het per uitwisseling niet ziet? Schrijf dat bij de maatregel, onder "Wanneer werkt deze maatregel niet?". Wordt de schade voor de bronhouder groter door de combinatie? Maak daar dan één aparte bedreiging van met alle plekken. Let op: varianten van hetzelfde scenario zijn soms alternatieven. Dan telt het gedrag niet bij elkaar op.</div>`:''}
   ${ts.length?`<h3>Wat kan er misgaan?</h3><p class="lg"><span><i class="vk">4</i> met maatregel</span><span><i class="vk los">4</i> zonder maatregel</span><span>Het nummer is de stroom, E is een systeem. Is er een pakket gekozen, dan tellen alleen maatregelen uit dat pakket.</span></p>
   <div class="rasterom"><table class="raster pt"><thead><tr><td></td>${U.map(u=>`<th scope="col"><button class="link" data-a="naarraster" data-v="${esc(u.v.id)}" data-n="${esc(u.s.id)}">${esc(u.v.t)}</button><small>${u.pkt?esc('Pakket '+u.pkt.id):'Geen pakket gekozen'}</small></th>`).join('')}</tr></thead>
   ${G.map(([n,l,h])=>`<tbody><tr class="gk"><th scope="rowgroup" colspan="${U.length+1}">${n}<small>${h}</small></th></tr>${l.map(t=>`<tr><th scope="row"><button class="link" data-a="dr" data-v="${esc(t.id)}">${esc(t.id)} ${esc(naam(t))}</button>${vbT(t)}${!wie.startsWith('rol:')&&!isDoor(t)?`<button class="link kd" data-a="koppeldoor" data-v="${esc(t.id)}">Koppel aan ${esc(wie.slice(3))}</button>`:''}</th>${U.map(u=>{if(!u.ts.includes(t))return'<td></td>';const los=!u.heeft(t);return `<td><button class="cel" data-a="naardr" data-v="${esc(t.id)}" data-n="${esc(u.s.id+'/'+u.v.id)}" aria-label="${esc(`${t.id} in ${u.v.t}, ${los?'zonder':'met'} maatregel`)}">${u.raakt(t).map(e=>{const x=u.fs.find(x=>x.f.id===e);return `<i class="vk ${los?'los':''}" title="${esc(e+' '+tit(pak(e)))}">${x?x.nr:esc(e)}</i>`}).join('')}</button></td>`}).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div>`:'<p style="margin-top:20px">Er zijn nog geen bedreigingen op de plekken van deze partij.</p>'}`}</main>`;
@@ -477,6 +480,7 @@ function gaten(){
    ['Gekozen pakketten waarbij nog niet overal is ingevuld wat overblijft',db.pakket.filter(p=>p.gekozen&&tsVan(p.va[0]).some(t=>!rest(p.id,t.id).t||oudeRest(p.id,t.id))).map(x=>w(x,`${x.t}: ${tsVan(x.va[0]).filter(t=>!rest(x.id,t.id).t||oudeRest(x.id,t.id)).map(t=>t.id).join(', ')}`)),'naarov'],
    ['Varianten zonder gekozen pakket',db.variant.filter(v=>!gekozen(v.id)).map(x=>w(x)),'naarvgl'],
    ['Systemen zonder partij',E.filter(e=>stroomNee(e)&&!R('bijPa',e.id).length).map(x=>w(x)),'wijzig'],
+   ['Transacties die nog niet op de kaart staan',E.filter(e=>stroomJa(e)&&(!R('van',e.id).length||!R('inVar',e.id).length)).map(x=>w(x,tit(x))),'wijzig'],
    ['Systemen en stromen zonder variant of scenario',E.filter(e=>!R('inVar',e.id).length||!R('inSc',e.id).length).map(x=>w(x)),'wijzig'],
    ['Stromen met een begin of einde buiten de variant',E.filter(e=>stroomJa(e)&&R('inVar',e.id).some(v=>[...R('van',e.id),...R('naar',e.id)].some(k=>!R('inVar',k).includes(v)))).map(x=>w(x)),'wijzig'],
    ['STRIDE-vragen die nog niet besproken zijn',E.filter(e=>openL(e).length).map(x=>w(x,`${x.t}: ${openL(x).map(l=>STRIDE[l].n).join(', ')}`)),'opkaart']
@@ -493,7 +497,7 @@ function teken(){
   const K=scherm==='kaart';
   if(scherm==='start'){$('#top').innerHTML='<b class="merk">Dreigingsmodel</b>';$('#app').innerHTML=startScherm();return}
   const keus=`${K||scherm==='dreiging'&&!dr&&dw==='uit'||scherm==='pakket'&&pv==='vgl'?`<label>Scenario <select id="sc">${db.scenario.map(s=>`<option value="${esc(s.id)}" ${s.id===sc?'selected':''}>${esc(s.t)}${s.vb?' (voorbeeld)':''}</option>`).join('')}<option value="+">Nieuw scenario …</option></select></label>${pak(sc)&&varVan(sc).length>3?`<label>Variant <select id="vasel">${varVan(sc).map(x=>`<option value="${esc(x.id)}" ${x.id===va?'selected':''}>${esc(x.t)}</option>`).join('')}<option value="+">Nieuwe variant …</option></select></label>`:pak(sc)?`<div class="seg" role="group" aria-label="Variant">${varVan(sc).map(x=>`<button data-a="var" data-v="${esc(x.id)}" aria-pressed="${x.id===va}">${esc(x.t)}</button>`).join('')}<button data-a="nieuwvar">Nieuwe variant</button></div>`:''}`:''}`;
-  $('#top').innerHTML=`<div class="kop1">${bestandMenu()}<nav class="seg" aria-label="Scherm">${[['bedreigingen','Bedreigingen'],['transacties','Transacties'],['maatregelen','Maatregelen'],['kaart','Kaart'],['dreiging','Raster'],['pakket','Pakketten'],['register','Alles'],['controle','Controle'],['uitleg','Uitleg'],...(act?[['act','Actualiseren']]:[])].map(([k,l])=>`<button data-a="scherm" data-v="${k}" aria-pressed="${scherm===k}">${l}</button>`).join('')}</nav><div style="display:flex;gap:6px"><button class="ghost" data-a="undo" ${terugL.length?'':'disabled'}>Ongedaan</button><button class="ghost" data-a="redo" ${vooruit.length?'':'disabled'}>Opnieuw</button></div></div>${keus.trim()?`<div class="kop2">${keus}</div>`:''}`;tekenStatus();
+  $('#top').innerHTML=`<div class="kop1">${bestandMenu()}<nav class="seg" aria-label="Scherm">${[['transacties','Transacties'],['bedreigingen','Bedreigingen'],['maatregelen','Maatregelen'],['kaart','Kaart'],['dreiging','Raster'],['pakket','Pakketten'],['register','Alles'],['controle','Controle'],['uitleg','Uitleg'],...(act?[['act','Actualiseren']]:[])].map(([k,l])=>`<button data-a="scherm" data-v="${k}" aria-pressed="${scherm===k}">${l}</button>`).join('')}</nav><div style="display:flex;gap:6px"><button class="ghost" data-a="undo" ${terugL.length?'':'disabled'}>Ongedaan</button><button class="ghost" data-a="redo" ${vooruit.length?'':'disabled'}>Opnieuw</button></div></div>${keus.trim()?`<div class="kop2">${keus}</div>`:''}`;tekenStatus();
   const t=K&&bt&&pak(bt);
   $('#app').innerHTML=t?`<div class="vlak2 ${F()?'':'breed'}">${bowtie(t)}</div>`:K?kaartScherm():scherm==='dreiging'?dreigingScherm():scherm==='pakket'?pakketScherm():scherm==='register'?register():scherm==='uitleg'?uitlegScherm():LIJSTEN.includes(scherm)?lijstScherm():scherm==='act'&&act?actScherm():controle();
   if($('#zij'))$('#zij').innerHTML=zij();if(t)tie(t);tekenKaart();

@@ -3,7 +3,7 @@ const UITLEG={
  "bedreiging": {
   "t": [
    "Wat overkomt de geraakte partij? Laat weg hoe de aanvaller binnenkwam.",
-   "**Waarvoor:** dit is de kern. Alle maatregelen en restrisico's hangen hieraan.\n\nSchrijf vanuit de partij die zelf niet gehackt is, meestal bronhouder B. Dat is de zorgaanbieder die de gegevens bewaart.\n\n**Voorbeeld:** B verstrekt gegevens aan een raadpleger die geldig lijkt, maar waarvan een ander de sleutel gebruikt."
+   "**Waarvoor:** dit is de kern. Alle maatregelen en restrisico's hangen hieraan.\n\nSchrijf vanuit de partij die zelf niet gehackt is, meestal de bronhouder. Dat is de zorgaanbieder die de gegevens bewaart.\n\n**Voorbeeld:** De bronhouder verstrekt gegevens aan een raadpleger die geldig lijkt, maar waarvan een ander de sleutel gebruikt."
   ],
   "k": [
    "Hooguit zes woorden.",
@@ -51,7 +51,7 @@ const UITLEG={
   ],
   "h": [
    "Waarom dit bereik? Schrijf vanuit de geraakte partij, zonder geschatte getallen.",
-   "**Waarvoor:** een ander moet kunnen nagaan hoe je aan het bereik komt.\n\n**Voorbeeld:** B controleert alleen of de raadpleger bekend is. Daarom kan één raadpleger elke patiënt van B opvragen."
+   "**Waarvoor:** een ander moet kunnen nagaan hoe je aan het bereik komt.\n\n**Voorbeeld:** De bronhouder controleert alleen of de raadpleger bekend is. Daarom kan één raadpleger elke patiënt van de bronhouder opvragen."
   ],
   "dekt": [
    "Welke maatregelen helpen tegen deze bedreiging?",
@@ -77,7 +77,7 @@ const UITLEG={
  "maatregel": {
   "t": [
    "Wat gebeurt er precies, en wie doet het?",
-   "**Kernvraag:** wat kan de geraakte partij controleren of begrenzen dat de andere partij niet zelf kan invullen?\n\n**Voorbeeld:** B controleert bij elk verzoek of er een behandelrelatie is."
+   "**Kernvraag:** wat kan de geraakte partij controleren of begrenzen dat de andere partij niet zelf kan invullen?\n\n**Voorbeeld:** De bronhouder controleert bij elk verzoek of er een behandelrelatie is."
   ],
   "f": [
    "Wat doet de maatregel: voorkomen, ontdekken, beperken of herstellen?",
@@ -265,11 +265,11 @@ const UITLEG={
  "partij": {
   "t": [
    "Noem de rol, niet een bepaalde organisatie.",
-   "**Voorbeeld:** bronhouder B, of beheerder van het register."
+   "**Voorbeeld:** De bronhouder, of beheerder van het register."
   ],
   "soort": [
    "Wat doet deze partij in de uitwisseling?",
-   "**Bronhouder:** bewaart de gegevens. Dit is meestal partij B, en staat rechts op de kaart.\n\n**Raadpleger:** vraagt de gegevens op.\n\n**Voorziening:** iets gemeenschappelijks, zoals een register.\n\nDe soort bepaalt de kleur op de kaart."
+   "**Bronhouder:** bewaart de gegevens. Dit is meestal de bronhouder, en staat rechts op de kaart.\n\n**Raadpleger:** vraagt de gegevens op.\n\n**Voorziening:** iets gemeenschappelijks, zoals een register.\n\nDe soort bepaalt de kleur op de kaart."
   ],
   "bijPa": [
    "Welke systemen beheert deze partij?",
@@ -392,8 +392,8 @@ const UITLEG={
  },
  "rest": {
   "t": [
-   "Beschrijf het vanuit B.",
-   "**Waarvoor:** geen pakket lost alles op. Hier staat in gewone woorden wat er overblijft, zodat iemand er een besluit over kan nemen.\n\nKijk bij de maatregelen naar \"Wanneer werkt deze maatregel niet?\". Daar komt het restrisico vaak vandaan.\n\n**Voorbeeld:** B verstrekt nog steeds gegevens als de behandelrelatie zelf onterecht is vastgelegd."
+   "Beschrijf het vanuit de bronhouder.",
+   "**Waarvoor:** geen pakket lost alles op. Hier staat in gewone woorden wat er overblijft, zodat iemand er een besluit over kan nemen.\n\nKijk bij de maatregelen naar \"Wanneer werkt deze maatregel niet?\". Daar komt het restrisico vaak vandaan.\n\n**Voorbeeld:** De bronhouder verstrekt nog steeds gegevens als de behandelrelatie zelf onterecht is vastgelegd."
   ],
   "b": [
    "",
@@ -412,15 +412,15 @@ const GIDS=[
  ],
  [
   "Hoe werk je ermee?",
-  "**1.** Maak een scenario en een variant. Een variant is één manier om de uitwisseling te bouwen.\n\n**2.** Teken op de kaart welke systemen en personen meedoen, en welke stromen er tussen lopen. Het nummer is de volgorde.\n\n**3.** Klik op een plek en beschrijf wat B daar kan overkomen.\n\n**4.** Open een bedreiging. In de bowtie koppel je maatregelen, verhalen en gevolgen.\n\n**5.** Maak een paar pakketten van maatregelen, zet ze naast elkaar en kies er één per variant.\n\n**6.** Beschrijf per bedreiging wat er overblijft, en leg het besluit vast."
+  "**1.** Maak een scenario en een variant. Een variant is één manier om de uitwisseling te bouwen.\n\n**2.** Teken op de kaart welke systemen en personen meedoen, en welke stromen er tussen lopen. Het nummer is de volgorde.\n\n**3.** Klik op een plek en beschrijf wat de bronhouder daar kan overkomen.\n\n**4.** Open een bedreiging. In de bowtie koppel je maatregelen, verhalen en gevolgen.\n\n**5.** Maak een paar pakketten van maatregelen, zet ze naast elkaar en kies er één per variant.\n\n**6.** Beschrijf per bedreiging wat er overblijft, en leg het besluit vast."
  ],
  [
-  "Wie zijn A en B?",
-  "**Bronhouder B** bewaart de gegevens van de patiënt. **Raadpleger A** vraagt ze op.\n\nWe kijken steeds vanuit de partij die zelf niet gehackt is. Meestal is dat B. De vraag is dus niet hoe A gehackt werd, maar wat dat voor B en de patiënten van B betekent."
+  "Wie zijn de raadpleger en de bronhouder?",
+  "**De bronhouder** bewaart de gegevens van de patiënt. **De raadpleger** vraagt ze op.\n\nWe kijken steeds vanuit de partij die zelf niet gehackt is. Meestal is dat de bronhouder. De vraag is dus niet hoe de raadpleger gehackt werd, maar wat dat voor de bronhouder en de patiënten van de bronhouder betekent."
  ],
  [
   "Dezelfde partij in meerdere uitwisselingen",
-  "Een zorgverlener die zich misdraagt, kan dat in elke uitwisseling doen. Zet die persoon op de kaart van elke variant, en koppel de bedreiging aan alle plekken waar het kan.\n\nKijk daarna bij Raster, Per partij of persoon. Daar staan alle uitwisselingen onder elkaar.\n\nMaak alleen een aparte bedreiging als de combinatie de schade voor B groter maakt, of als B het per uitwisseling niet kan zien."
+  "Een zorgverlener die zich misdraagt, kan dat in elke uitwisseling doen. Zet die persoon op de kaart van elke variant, en koppel de bedreiging aan alle plekken waar het kan.\n\nKijk daarna bij Raster, Per partij of persoon. Daar staan alle uitwisselingen onder elkaar.\n\nMaak alleen een aparte bedreiging als de combinatie de schade voor de bronhouder groter maakt, of als de bronhouder het per uitwisseling niet kan zien."
  ],
  [
   "Bedreigingen",
@@ -448,7 +448,7 @@ const GIDS=[
  ],
  [
   "Pakketten en restrisico",
-  "Een pakket is een voorstel: een set maatregelen die je samen invoert. Maak er een paar, vergelijk ze en kies er één per variant.\n\nHet restrisico is wat B met dat pakket nog kan overkomen."
+  "Een pakket is een voorstel: een set maatregelen die je samen invoert. Maak er een paar, vergelijk ze en kies er één per variant.\n\nHet restrisico is wat de bronhouder met dat pakket nog kan overkomen."
  ],
  [
   "Waarom staan er geen scores?",
@@ -463,8 +463,8 @@ const GIDS=[
   "Werk niet tegelijk in hetzelfde bestand. Chrome en Edge waarschuwen als iemand anders het bestand heeft gewijzigd. Andere browsers maken steeds een nieuwe download.\n\nDe app legt niet vast wie iets besloot. Schrijf dat zelf in de toelichting."
  ]
 ];
-UITLEG.bedreiging.door=['Welke partij of persoon veroorzaakt dit, door opzet of een vergissing?','**Waarvoor:** zo zie je onder Raster, Per partij of persoon, alles wat dezelfde partij of persoon kan doen, in alle uitwisselingen samen.\n\nLaat dit leeg als het van buiten komt, zoals een storing op het netwerk.\n\nSchrijf de bedreiging zelf nog steeds vanuit B: wat overkomt B? Hoe iemand binnenkwam, hoort in een verhaal.'];
-UITLEG.bedreiging.el=['Vink alle transacties en systemen aan waar dit speelt. Meer uitwisselingen mag.','**Waarvoor:** zo komt de bedreiging op elke kaart te staan waar die speelt.\n\nKies de plek waar B het merkt of had kunnen merken. Vaak is dat het verzoek aan B, en niet alleen het scherm van de persoon.\n\nHeb je bij "Wie kan dit doen?" iemand gekozen? Dan staan de uitwisselingen waar die aan meedoet open, en hebben de eigen transacties een rand.'];
+UITLEG.bedreiging.door=['Welke partij of persoon veroorzaakt dit, door opzet of een vergissing?','**Waarvoor:** zo zie je onder Raster, Per partij of persoon, alles wat dezelfde partij of persoon kan doen, in alle uitwisselingen samen.\n\nLaat dit leeg als het van buiten komt, zoals een storing op het netwerk.\n\nSchrijf de bedreiging zelf nog steeds vanuit de bronhouder: wat overkomt de bronhouder? Hoe iemand binnenkwam, hoort in een verhaal.'];
+UITLEG.bedreiging.el=['Vink alle transacties en systemen aan waar dit speelt. Meer uitwisselingen mag.','**Waarvoor:** zo komt de bedreiging op elke kaart te staan waar die speelt.\n\nKies de plek waar de bronhouder het merkt of had kunnen merken. Vaak is dat het verzoek aan de bronhouder, en niet alleen het scherm van de persoon.\n\nHeb je bij "Wie kan dit doen?" iemand gekozen? Dan staan de uitwisselingen waar die aan meedoet open, en hebben de eigen transacties een rand.'];
 UITLEG.element.code=['Code uit een standaard, zoals ITI-67 of GF-LOC-4.','**Waarvoor:** iedereen weet dan precies welk bericht bedoeld is.\n\nGebruik bij voorkeur een code van IHE, FHIR of een implementatiegids. Een antwoord krijgt dezelfde code als het verzoek. Is er geen code? Laat het veld dan leeg.'];
 const hulp=(t,f)=>UITLEG[t]?.[f]?.[0]||'';
 /* alleen alinea's en vet; de tekst komt uit deze app, niet uit een bestand */
@@ -476,3 +476,4 @@ function toonUitleg(v,b){
   h.style.left=x+'px';h.style.top=Math.max(12,naast?Math.min(r.top-12,innerHeight-H-12):onder?r.bottom+8:r.top-H-8)+'px';h.querySelector('button').focus({preventScroll:true});
 }
 const uitlegScherm=()=>`<div class="vlak2 breed"><main class="uitl"><h2>Uitleg</h2>${GIDS.map(([k,t])=>`<section><h3>${esc(k)}</h3>${opmaak(t)}</section>`).join('')}</main></div>`;
+UITLEG.maatregel.el=['Bij welke transacties werkt deze maatregel?','**Waarvoor:** zo zie je per transactie welke maatregelen er gelden. Een vinkje zet de maatregel op alle stromen van die transactie.\n\n**Voorbeeld:** de controle van het token geldt bij elk tokenverzoek.'];
