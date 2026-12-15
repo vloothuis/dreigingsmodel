@@ -168,7 +168,7 @@ Verder in de app:
 - een menu Bestand, de naam en de status;
 - volgnummers bij elke stroom op de kaart en in de lijsten;
 - bij elk veld een korte hulptekst en een (i)-knop met uitleg en een voorbeeld;
-- het scherm Bedreigingen: per uitwisseling, en per partij of
+- het scherm Raster: bedreigingen per uitwisseling, en per partij of
   persoon over alle uitwisselingen heen;
 - een **persoon** als soort naast systeem en stroom, met een poppetje op de kaart.
   Een persoon hoort bij een partij en gebruikt een systeem. B ziet de persoon
@@ -178,30 +178,36 @@ Verder in de app:
 Er komen geen scores of rangorde.
 
 
-### Transacties: het eenvoudige scherm
+### Bedreigingen: het eerste scherm
 
-Een expert wil één ding doen: bij een transactie opschrijven wat er mis kan gaan en
-wat ertegen helpt. De app opent daarom met het scherm Transacties. De andere
-schermen staan achter de knop **Uitgebreid**. De browser onthoudt die keuze.
+Een expert begint bij wat er mis kan gaan. De app opent daarom met het scherm
+Bedreigingen. Alle schermen zijn altijd zichtbaar; er is geen eenvoudige en
+uitgebreide weergave meer.
 
-- **Transactietype:** alle stromen met dezelfde code, over alle uitwisselingen heen.
-  Verzoek en antwoord horen bij elkaar. Een stroom zonder code telt op zijn titel.
-- **Links** staan de transactietypes. Een redacteur kan er een paar op "Nu aan de
-  beurt" zetten. De rest staat dan ingeklapt. Dat is een afspraak over de agenda, geen
-  oordeel over hoe erg iets is. Het model bewaart dit als `focus`, een lijst van codes.
-- **Rechts** staan de bedreigingen bij dat type, elk met zijn maatregelen. Per
-  bedreiging zijn er twee knoppen: Maatregel toevoegen en Wijzig.
-- **Het patroon** (de variant) staat er alleen bij als een bedreiging niet bij elk
-  patroon speelt. De lijst met patronen en de weg naar de kaart zijn ingeklapt.
-- **Toevoegen:** eerst kiezen uit wat er al is, anders zelf schrijven. Een nieuwe
-  bedreiging geldt voor alle stromen van het type, tenzij de expert patronen uitzet.
-  Scenario, variant en grens volgen uit de stromen. STRIDE, oorzaak en gevolgen vult
-  een redacteur later aan; het scherm Controle toont wat ontbreekt.
-- **Maatregelen voor meer bedreigingen** staan onderaan, met de nummers erbij. Dat helpt
-  om een kleine set te kiezen. Het is geen score.
-- Hebben twee bedreigingen dezelfde tekst, dan noemt het scherm de velden waarin ze
-  verschillen.
-- Bedreigingen zonder stroom staan onder "Niet bij een transactie".
+- **Links** staat de lijst met bedreigingen, met zoeken en een filter op transactie.
+  Onder elke bedreiging staan de transacties en het aantal maatregelen. Bovenaan staat
+  **Nieuwe bedreiging**.
+- **Rechts** staat de gekozen bedreiging als formulier, met alle velden. De volgorde:
+  de tekst, de transacties, de maatregelen en dan de andere velden.
+- **Transacties:** een vinkje per transactietype. Een transactietype is alle stromen
+  met dezelfde code, over alle uitwisselingen heen; zonder code telt de titel.
+  Aanvinken zet de bedreiging op alle stromen van dat type, in alle patronen.
+  Scenario, variant en grens volgen daaruit. Speelt de bedreiging maar bij een deel,
+  dan staat er "deels". De precieze plekken per patroon staan ingeklapt eronder.
+  **Nieuwe transactie** opent het formulier voor een stroom. Na bewaren staat de
+  bedreiging er meteen op.
+- **Maatregelen:** elke gekoppelde maatregel staat er met zijn tekst, functie en
+  wanneer hij niet werkt. **Wijzig** opent de maatregel met alle velden.
+  **Haal weg** koppelt los. Een bestaande maatregel koppel je met de keuzelijst; een
+  nieuwe maak je met **Nieuwe maatregel**.
+- Een maatregel of transactie die je zo maakt of wijzigt, is meteen bewaard. De
+  koppeling met de bedreiging is pas bewaard als je de bedreiging bewaart.
+- Hebben twee bedreigingen dezelfde tekst, dan noemt het formulier de velden waarin
+  ze verschillen.
+- Het model bewaart nog `focus`: transacties die "nu aan de beurt" zijn. Ze staan
+  bovenaan in het filter en in de lijst voor een spreadsheet. Het is een afspraak
+  over de agenda, geen oordeel over hoe erg iets is.
+- Het vroegere scherm Bedreigingen (per uitwisseling en per partij) heet nu Raster.
 
 ### Lijst voor een spreadsheet
 
@@ -316,7 +322,8 @@ dezelfde browser, en tussen gebruikers die een bestand delen.
 | L24 | I | De lijst met bedreigingen komt via het klembord bij meer mensen terecht. | Kopiëren is een eigen handeling. Het venster zegt dat iedereen met toegang tot de spreadsheet de inhoud kan lezen. Alleen de kolommen hierboven gaan mee. |
 | L25 | T | Een expert wijzigt in de spreadsheet een nummer of tekst, en een andere bedreiging verandert mee. | Alles loopt via het scherm Actualiseren, waar de eigen tekst blijft staan tot de redacteur kiest. Twee verschillende nieuwe teksten bij één nummer meldt de app. |
 | L26 | D | Een grote of vreemde lijst laat de browser vastlopen of maakt het model onleesbaar. | Hooguit 5 MB en 5000 rijen. Het resultaat gaat door dezelfde controle als een bestand. |
-| L27 | T | Een expert ziet in het eenvoudige scherm niet alles en trekt een verkeerde conclusie. | Het scherm zegt dat een bedreiging niet overal speelt als dat zo is. Losse bedreigingen hebben een eigen groep. Wijzigen van een gedeelde tekst noemt waar die nog meer staat. |
+| L27 | T | Een expert vinkt een transactie aan en ziet niet dat de bedreiging daarmee bij elk patroon gaat spelen. | Het formulier zegt dat aanvinken alle patronen geldt, en toont "deels" als het niet overal speelt. De precieze plekken staan eronder. Niets is bewaard tot de expert op Bewaar drukt. |
+| L28 | T | Een expert wijzigt via een bedreiging een maatregel, en die verandert ook bij andere bedreigingen. | Het maatregelformulier toont bij Dekt bedreigingen alle bedreigingen waar hij bij hoort. Bewaren meldt de wijziging en is ongedaan te maken. |
 
 ## Testen
 

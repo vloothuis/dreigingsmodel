@@ -24,7 +24,7 @@ const openL=e=>e.y?[...PER_TYPE[e.y]].filter(l=>!db.bedreiging.some(t=>t.c===l&&
 /* --- Wijzigen --- */
 function toast(m){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span><button class="link" data-a="undo">Maak ongedaan</button>`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)}
 function doe(tekst,fn){const oud=JSON.stringify(db);fn();terugL.push(oud);if(terugL.length>100)terugL.shift();vooruit=[];herstelKeuze();naWijziging();toast(tekst)}
-function stapTerug(a,b){if(!a.length)return;b.push(JSON.stringify(db));db=JSON.parse(a.pop());forms=[];inv=null;$('#toast').hidden=true;herstelKeuze();naWijziging();teken()}
+function stapTerug(a,b){if(!a.length)return;b.push(JSON.stringify(db));db=JSON.parse(a.pop());forms=[];$('#toast').hidden=true;herstelKeuze();naWijziging();teken()}
 const herDr=n=>{dr=n(dr)};
 function herstelKeuze(){
   if(!db.scenario.some(s=>s.id===sc))sc=db.scenario[0]?.id;
@@ -72,7 +72,7 @@ function open(type,id,pre={},opt={}){
   forms.push({fid:++fidT,type,oud:id||null,dr,vuil:false,fout:{},weg:false,...opt});
 }
 const F=()=>forms.at(-1);
-function mag(){if(inv?.vuil){inv.stop=true;teken();$('#ttform .melding')?.scrollIntoView({block:'center'});return false}const f=forms.find(x=>x.vuil);if(!f)return true;F().stop=true;tekenZij();$('#zij')?.scrollTo(0,0);return false}
+function mag(){const f=forms.find(x=>x.vuil);if(!f)return true;F().stop=true;tekenZij();$('#zij')?.scrollTo(0,0);return false}
 const kies=(f,dr)=>[].concat(f.ref).flatMap(t=>db[t]).filter(x=>(!f.fil||f.fil(x))&&x.id!==F().oud);
 /* Waar kan dit gebeuren? Alle transacties per uitwisseling, met een vinkje. Variant, scenario en grens volgen uit de keuze. */
 const isPlek=(dr,s,v,e)=>dr.el.includes(e)&&dr.va.includes(v)&&dr.sc.includes(s);
@@ -96,7 +96,8 @@ function plekZet(dr,k,e,aan){
 }
 let fidT=0;
 function veldHtml(f,dr,fo){
-  if(F().type==='bedreiging'&&f.n==='el')return plekVeld(dr);
+  if(F().type==='bedreiging'&&f.n==='el')return scherm==='transactie'?ttVeld(dr):plekVeld(dr);
+  if(F().type==='bedreiging'&&f.n==='dekt'&&scherm==='transactie')return maatVeld(dr);
   const id='f_'+f.n,v=dr[f.n]??'',mis=fo[f.n]?'mis':'',hk=hulp(F().type,f.n)||f.h||'',H=hk?`<p class="h" id="${id}_h">${esc(hk)}</p>`:'',I=iKnop(F().type,f.n,f.l),E=fo[f.n]?`<p class="fout" id="${id}_e">${fo[f.n]}</p>`:'';
   const at=`id="${id}" data-f="${f.n}" class="${mis}" ${fo[f.n]?`aria-invalid="true" aria-describedby="${id}_e"`:hk?`aria-describedby="${id}_h"`:''}`;
   const lab=`<div class="nl"><label class="n" for="${id}">${f.l}</label>${I}</div>${H}`;
@@ -117,10 +118,12 @@ function veldHtml(f,dr,fo){
   return `<div class="v">${c}${E}</div>`;
 }
 function formHtml(){
-  const f=F(),s=SCH[f.type],fs=velden(f.type).filter(x=>!x.als||x.als(f.dr)),nw=!f.oud;
+  const f=F(),s=SCH[f.type],nw=!f.oud,eerst=scherm==='transactie'&&f.type==='bedreiging'?['t','k','el','dekt']:[];
+  let fs=velden(f.type).filter(x=>!x.als||x.als(f.dr));if(eerst.length)fs=[...eerst.map(n=>fs.find(x=>x.n===n)),...fs.filter(x=>!eerst.includes(x.n))];
   const soort=f.type==='element'?(stroomJa(f.dr)?'stroom':mens(f.dr)?'persoon':'systeem'):s.l.toLowerCase();
   const nieuwW=/^(scenario|systeem|verhaal|gevolg|pakket)$/.test(soort)?'Nieuw':'Nieuwe';
   let h=`<form id="form" novalidate>${forms.length>1?`<p class="sub" style="margin:0 0 8px">Hoort bij ${esc(forms.at(-2).dr.id)}. Na bewaren ga je daar verder.</p>`:''}<h2>${nw?`${nieuwW} ${soort}`:`${esc(f.oud)} wijzigen`}</h2>`;
+  const ver=eerst.length&&!nw&&ttVerschil(pak(f.oud));if(ver)h+=`<p class="melding" style="margin:12px 0 0">${esc(ver)}</p>`;
   if(f.stop)h+=`<p class="melding" role="alert" style="margin:12px 0 0">Je hebt wijzigingen die nog niet bewaard zijn. Bewaar ze of annuleer.</p>`;
   if(f.type==='gevolg')h+=`<p class="melding" style="margin:12px 0 0">De gevolgen zijn een gesloten lijst. Alleen de expertgroep besluit over een wijziging.<br><label style="display:flex;gap:9px;margin-top:6px;font-weight:600"><input type="checkbox" data-f="akk" ${f.dr.akk?'checked':''}> De expertgroep heeft dit besloten</label>${f.fout.akk?`<span class="fout">${f.fout.akk}</span>`:''}</p>`;
   let half=[];const spoel=()=>{if(half.length){h+=`<div class="twee">${half.join('')}</div>`;half=[]}};
@@ -154,7 +157,8 @@ function bewaar(){
     if(stroomJa(x))[dr.van[0],dr.naar[0]].forEach(e=>['inVar','inSc'].forEach(r=>dr[r].forEach(w=>{if(!R(r,e).includes(w))db.rel[r].push([e,w])})));
   });
   const ouder=forms.at(-2);forms.pop();
-  if(ouder){const v=velden(ouder.type).find(z=>z.n===f.voor);if(v.max===1)ouder.dr[f.voor]=[dr.id];else if(!ouder.dr[f.voor].includes(dr.id))ouder.dr[f.voor].push(dr.id);ouder.vuil=true}
+  if(ouder){const v=velden(ouder.type).find(z=>z.n===f.voor);if(f.voor==='el'&&ouder.type==='bedreiging'){const y=ttTypen().find(z=>z.ids.has(dr.id));if(y)ttPlaats(ouder.dr,y);ouder.vuil=true}else if(v.max===1){ouder.dr[f.voor]=[dr.id];ouder.vuil=true}else if(!ouder.dr[f.voor].includes(dr.id)){ouder.dr[f.voor].push(dr.id);ouder.vuil=true}}
+  else if(f.type==='bedreiging')kiesT=dr.id;
   else if(!f.oud&&scherm==='kaart'){
     if(f.type==='scenario'){sc=dr.id;va=null;plek=null;stap='';bt=null}
     if(f.type==='variant'&&dr.varSc.includes(sc)){va=dr.id;plek=null;stap=''}
@@ -478,12 +482,9 @@ function teken(){
   const ks=$('#kaart')?[$('#kaart').scrollLeft,$('#kaart').scrollTop]:null;
   const oud=['.links','.drs','.rasterom','.bt','.tabel','.ctl','.pks','.uitl','.tt','.typen','#zij'].map(q=>[q,$(q)?.scrollTop]);
   const K=scherm==='kaart';
-  if(scherm!=='transactie')inv=null;
-  if(!['transactie','uitleg','act','start'].includes(scherm))weergave='uitgebreid';
-  const ruim=weergave==='uitgebreid';
   if(scherm==='start'){$('#top').innerHTML='<b class="merk">Dreigingsmodel</b>';$('#app').innerHTML=startScherm();return}
   const keus=`${K||scherm==='dreiging'&&!dr&&dw==='uit'||scherm==='pakket'&&pv==='vgl'?`<label>Scenario <select id="sc">${db.scenario.map(s=>`<option value="${esc(s.id)}" ${s.id===sc?'selected':''}>${esc(s.t)}${s.vb?' (voorbeeld)':''}</option>`).join('')}<option value="+">Nieuw scenario …</option></select></label>${pak(sc)&&varVan(sc).length>3?`<label>Variant <select id="vasel">${varVan(sc).map(x=>`<option value="${esc(x.id)}" ${x.id===va?'selected':''}>${esc(x.t)}</option>`).join('')}<option value="+">Nieuwe variant …</option></select></label>`:pak(sc)?`<div class="seg" role="group" aria-label="Variant">${varVan(sc).map(x=>`<button data-a="var" data-v="${esc(x.id)}" aria-pressed="${x.id===va}">${esc(x.t)}</button>`).join('')}<button data-a="nieuwvar">Nieuwe variant</button></div>`:''}`:''}`;
-  $('#top').innerHTML=`<div class="kop1">${bestandMenu()}<nav class="seg" aria-label="Scherm">${[['transactie','Transacties'],...(ruim?[['kaart','Kaart'],['dreiging','Bedreigingen'],['pakket','Pakketten'],['register','Alles'],['controle','Controle']]:[]),['uitleg','Uitleg'],...(act?[['act','Actualiseren']]:[])].map(([k,l])=>`<button data-a="scherm" data-v="${k}" aria-pressed="${scherm===k}">${l}</button>`).join('')}</nav><div style="display:flex;gap:6px"><button class="ghost" data-a="weergave">${ruim?'Eenvoudig':'Uitgebreid'}</button><button class="ghost" data-a="undo" ${terugL.length?'':'disabled'}>Ongedaan</button><button class="ghost" data-a="redo" ${vooruit.length?'':'disabled'}>Opnieuw</button></div></div>${keus.trim()?`<div class="kop2">${keus}</div>`:''}`;tekenStatus();
+  $('#top').innerHTML=`<div class="kop1">${bestandMenu()}<nav class="seg" aria-label="Scherm">${[['transactie','Bedreigingen'],['kaart','Kaart'],['dreiging','Raster'],['pakket','Pakketten'],['register','Alles'],['controle','Controle'],['uitleg','Uitleg'],...(act?[['act','Actualiseren']]:[])].map(([k,l])=>`<button data-a="scherm" data-v="${k}" aria-pressed="${scherm===k}">${l}</button>`).join('')}</nav><div style="display:flex;gap:6px"><button class="ghost" data-a="undo" ${terugL.length?'':'disabled'}>Ongedaan</button><button class="ghost" data-a="redo" ${vooruit.length?'':'disabled'}>Opnieuw</button></div></div>${keus.trim()?`<div class="kop2">${keus}</div>`:''}`;tekenStatus();
   const t=K&&bt&&pak(bt);
   $('#app').innerHTML=t?`<div class="vlak2 ${F()?'':'breed'}">${bowtie(t)}</div>`:K?kaartScherm():scherm==='dreiging'?dreigingScherm():scherm==='pakket'?pakketScherm():scherm==='register'?register():scherm==='uitleg'?uitlegScherm():scherm==='transactie'?ttScherm():scherm==='act'&&act?actScherm():controle();
   if($('#zij'))$('#zij').innerHTML=zij();if(t)tie(t);tekenKaart();
@@ -494,7 +495,7 @@ function nieuwT(l){const e=pak(plek);open('bedreiging',null,{el:[plek],sc:[sc],v
 const A={
   uitleg(v,b){toonUitleg(v,b)},
   undo(){if(mag())stapTerug(terugL,vooruit)},redo(){if(mag())stapTerug(vooruit,terugL)},
-  scherm(v){if(!mag())return;forms=[];inv=null;dr=null;raakAan=false;scherm=v;herkomst='kaart';bt=null;verbind=null;teken()},
+  scherm(v){if(!mag())return;forms=[];dr=null;raakAan=false;scherm=v;herkomst='kaart';bt=null;verbind=null;teken()},
   var(v){if(!mag())return;forms=[];va=v;stap='';plek=null;verbind=null;neeL=null;if(bt&&!past(pak(bt)))bt=null;teken()},
   stap(v){if(!mag())return;forms=[];stap=v;plek=null;teken();$('#kaart').scrollTo(0,0)},
   heel(){if(!groot()&&!mag())return;if(groot())heel=false;else{heel=true;plek=null;forms=[];verbind=null}teken()},
@@ -547,7 +548,7 @@ const A={
   neeja(v){const r=$('#neet').value.trim();if(!r){$('#neet').classList.add('mis');$('#neet').focus();return}neeL=null;doe('De uitleg is vastgelegd.',()=>{const e=pak(plek);e.b=((e.b||'')+`\nGeen ${STRIDE[v].n}: ${r}`).trim()});teken()},
   nieuwbij(v,b){if(!mag())return;forms=[];const n=b.dataset.n;open(n,null,n==='maatregel'?{f:v,dekt:[bt]}:{terug:[bt]});teken();focusForm()},
   los(v,b){const r=b.dataset.n;doe(`${v} is losgekoppeld van ${bt}.`,()=>{db.rel[r]=db.rel[r].filter(p=>!(p.includes(v)&&p.includes(bt)))});if(F()&&!F().vuil)forms=[];teken()},
-  sub(v,b){const n=b.dataset.n,f=F(),pre={};if(v==='element')Object.assign(pre,{y:n==='over'?'datastroom':'proces'});if(['element','grens'].includes(v)&&scherm==='kaart'){pre.inVar=va?[va]:[];if(v==='element')pre.inSc=sc?[sc]:[]}if(v==='variant'&&scherm==='kaart'&&sc&&f.type!=='scenario')pre.varSc=[sc];open(v,null,pre,{voor:n});teken();focusForm()},
+  sub(v,b){const n=b.dataset.n,f=F(),pre={};if(v==='element')Object.assign(pre,{y:n==='over'||n==='el'?'datastroom':'proces'});if(['element','grens'].includes(v)&&scherm==='kaart'){pre.inVar=va?[va]:[];if(v==='element')pre.inSc=sc?[sc]:[]}if(v==='variant'&&scherm==='kaart'&&sc&&f.type!=='scenario')pre.varSc=[sc];open(v,null,pre,{voor:n});teken();focusForm()},
   tog(v,b){const l=F().dr[b.dataset.n],i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);F().vuil=true;tekenZij();document.querySelector(`[data-a=tog][data-v="${v}"]`)?.focus()},
   chipweg(v,b){const n=b.dataset.n;F().dr[n]=F().dr[n].filter(x=>x!==v);F().vuil=true;tekenZij();$('#f_'+n)?.focus()},
   annuleer(){forms.pop();teken();if(F())focusForm()},
@@ -588,7 +589,7 @@ document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(scherm!=='start'&&!$('dialog[open]'))e.shiftKey?opslaanAls():opslaan();return}
   if(scherm==='start'||$('dialog[open]'))return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!veld_&&!forms.some(f=>f.vuil)){e.preventDefault();e.shiftKey?A.redo():A.undo()}
-  if(e.key==='Escape'){if(veld_)e.target.blur();if(verbind)A.verbindstop();else if(F()&&!F().vuil)A.annuleer();else if(!F()&&bt)A.terug();else if(inv&&!inv.vuil)A.ttstop()}
+  if(e.key==='Escape'){if(veld_)e.target.blur();if(verbind)A.verbindstop();else if(F()&&!F().vuil)A.annuleer();else if(!F()&&bt)A.terug()}
 });
 addEventListener('resize',()=>{if(bt&&$('#tie'))tie(pak(bt));tekenKaart()});
 

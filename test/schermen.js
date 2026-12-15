@@ -6,7 +6,7 @@ const set=(n,v)=>{const e=document.querySelector('#f_'+n);if(!e)throw Error('mis
 const save=()=>document.querySelector('#form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
 const chg=(q,v)=>{const e=document.querySelector(q);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
 const step=(n,fn)=>{try{ok(n,fn())}catch(e){ok(n+': '+e.message,false);forms=[]}};
-step('map drawn, 6 systems 8 flows',()=>document.querySelectorAll('#kaart .plek').length===14);
+step('map drawn, 6 systems 8 flows',()=>{a('scherm','kaart');return document.querySelectorAll('#kaart .plek').length===14});
 step('empty model',()=>{a('scherm','register');zaai('leeg');a('scherm','kaart');return db.element.length===0&&db.gevolg.length===8});
 step('new scenario',()=>{a('nieuw','scenario');save();const e=!!F()&&!!F().fout.t;set('t','Mijn <b>scenario</b>');save();return e&&sc==='S1'&&!document.querySelector('#app b b')});
 step('new variant',()=>{a('nieuwvar');set('t','Direct');save();return va==='V1'});
@@ -30,7 +30,7 @@ step('controle view',()=>{a('scherm','controle');return gaten().length>2});
 step('undo all restores start',()=>{let n=0;while(terugL.length&&n++<200)A.undo();return JSON.stringify(db)===start});
 step('redo all',()=>{while(vooruit.length)A.redo();return !pak('E1')});
 step('register only: T01-T03 unplaced',()=>{a('scherm','register');zaai('reg');return db.bedreiging.filter(t=>!ingedeeld(t)).map(t=>t.id).join()==='T01,T02,T03'});
-step('all forms open and save without changing data',()=>{zaai('vb');const b=JSON.stringify(db.rel,(k,v)=>Array.isArray(v)&&Array.isArray(v[0])?[...v].sort():v);for(const t of TYPEN)for(const x of [...db[t]]){forms=[];open(t,x.id);F().dr.akk=true;teken();bewaar();if(F())throw Error(x.id+JSON.stringify(F().fout))}return JSON.stringify(db.rel,(k,v)=>Array.isArray(v)&&Array.isArray(v[0])?[...v].sort():v)===b});
+step('all forms open and save without changing data',()=>{zaai('vb');scherm='kaart';const b=JSON.stringify(db.rel,(k,v)=>Array.isArray(v)&&Array.isArray(v[0])?[...v].sort():v);for(const t of TYPEN)for(const x of [...db[t]]){forms=[];open(t,x.id);F().dr.akk=true;teken();bewaar();if(F())throw Error(x.id+JSON.stringify(F().fout))}return JSON.stringify(db.rel,(k,v)=>Array.isArray(v)&&Array.isArray(v[0])?[...v].sort():v)===b});
 step('variant switch',()=>{a('scherm','kaart');chg('#sc','S1');chg('#vasel','V2');return va==='V2'&&scope().some(t=>t.id==='T03')&&document.querySelectorAll('#kaart .plek').length===15});
 step('no stream behind a box, in any example or step',()=>{let n=0;for(const v of db.variant){va=v.id;sc=R('varSc',va)[0];for(const st of ['',...(stap='',stappen())]){stap=st;const {fs,kol,K,deel}=indeling();fs.forEach((f,r)=>{const [p,q]=eind(f).map(e=>K[e]);kol.forEach((c,i)=>{if(i>Math.min(p,q)&&i<Math.max(p,q)&&c.q.some(k=>deel[k.id].some(d=>d[0]<=r&&d[1]>=r)))n++})})}}stap='';teken();return n===0});
 step('party order by hand and back',()=>{va='V3';sc='S1';teken();const o=volgorde().pas.join();A.wijzig(volgorde().pas[0]);a('schuifpa','1');const w=volgorde().pas.join()!==o;a('autopa');a('annuleer');return w&&volgorde().pas.join()===o});

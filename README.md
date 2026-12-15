@@ -20,7 +20,7 @@ het bestand in Chrome of Edge. In andere browsers maakt opslaan steeds een downl
 - Opslaan als PDF die iedereen kan lezen en die je in de app weer kunt bewerken, of als JSON.
 - Een model actualiseren met een ander model. Je ziet de verschillen en kiest per veld.
 
-De knop Uitgebreid toont ook de kaart, de bowtie, de pakketten en de controle.
+De app opent met de bedreigingen. Per bedreiging kies je de transacties en koppel je maatregelen.
 
 ## Startmodel
 

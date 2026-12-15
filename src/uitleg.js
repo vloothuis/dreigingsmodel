@@ -420,11 +420,11 @@ const GIDS=[
  ],
  [
   "Dezelfde partij in meerdere uitwisselingen",
-  "Een zorgverlener die zich misdraagt, kan dat in elke uitwisseling doen. Zet die persoon op de kaart van elke variant, en koppel de bedreiging aan alle plekken waar het kan.\n\nKijk daarna bij Bedreigingen, Per partij of persoon. Daar staan alle uitwisselingen onder elkaar.\n\nMaak alleen een aparte bedreiging als de combinatie de schade voor B groter maakt, of als B het per uitwisseling niet kan zien."
+  "Een zorgverlener die zich misdraagt, kan dat in elke uitwisseling doen. Zet die persoon op de kaart van elke variant, en koppel de bedreiging aan alle plekken waar het kan.\n\nKijk daarna bij Raster, Per partij of persoon. Daar staan alle uitwisselingen onder elkaar.\n\nMaak alleen een aparte bedreiging als de combinatie de schade voor B groter maakt, of als B het per uitwisseling niet kan zien."
  ],
  [
-  "Transacties",
-  "Hier begin je. Kies links een transactie, bijvoorbeeld het ophalen van documenten. Rechts staat wat er mis kan gaan en wat ertegen helpt. Verzoek en antwoord horen bij dezelfde transactie.\n\n**Toevoegen:** kijk eerst of de bedreiging of maatregel al in de lijst staat. Een nieuwe bedreiging geldt voor alle patronen, tenzij je patronen uitzet.\n\n**Nu aan de beurt:** dit zijn de transacties die de groep nu bespreekt. Het zegt niets over hoe erg iets is. Je kiest ze onder Uitgebreid.\n\n**Uitgebreid:** toont ook de kaart, de bowtie, de pakketten en de controle."
+  "Bedreigingen",
+  "Hier begin je. Links staan alle bedreigingen. Kies er een, of kies Nieuwe bedreiging. Rechts staan alle velden.\n\n**Transacties:** vink aan bij welke transacties de bedreiging speelt, bijvoorbeeld het ophalen van documenten. Verzoek en antwoord horen bij dezelfde transactie. Staat de transactie er niet bij, kies dan Nieuwe transactie.\n\n**Maatregelen:** koppel een maatregel die er al is, of maak een nieuwe. Met Wijzig zie je alle velden van de maatregel.\n\n**Nu aan de beurt:** dit zijn de transacties die de groep nu bespreekt. Het zegt niets over hoe erg iets is. Kies links een transactie en zet hem erbij."
  ],
  [
   "Samen werken in een spreadsheet",
@@ -459,7 +459,7 @@ const GIDS=[
   "Werk niet tegelijk in hetzelfde bestand. Chrome en Edge waarschuwen als iemand anders het bestand heeft gewijzigd. Andere browsers maken steeds een nieuwe download.\n\nDe app legt niet vast wie iets besloot. Schrijf dat zelf in de toelichting."
  ]
 ];
-UITLEG.bedreiging.door=['Welke partij of persoon veroorzaakt dit, door opzet of een vergissing?','**Waarvoor:** zo zie je onder Bedreigingen, Per partij of persoon, alles wat dezelfde partij of persoon kan doen, in alle uitwisselingen samen.\n\nLaat dit leeg als het van buiten komt, zoals een storing op het netwerk.\n\nSchrijf de bedreiging zelf nog steeds vanuit B: wat overkomt B? Hoe iemand binnenkwam, hoort in een verhaal.'];
+UITLEG.bedreiging.door=['Welke partij of persoon veroorzaakt dit, door opzet of een vergissing?','**Waarvoor:** zo zie je onder Raster, Per partij of persoon, alles wat dezelfde partij of persoon kan doen, in alle uitwisselingen samen.\n\nLaat dit leeg als het van buiten komt, zoals een storing op het netwerk.\n\nSchrijf de bedreiging zelf nog steeds vanuit B: wat overkomt B? Hoe iemand binnenkwam, hoort in een verhaal.'];
 UITLEG.bedreiging.el=['Vink alle transacties en systemen aan waar dit speelt. Meer uitwisselingen mag.','**Waarvoor:** zo komt de bedreiging op elke kaart te staan waar die speelt.\n\nKies de plek waar B het merkt of had kunnen merken. Vaak is dat het verzoek aan B, en niet alleen het scherm van de persoon.\n\nHeb je bij "Wie kan dit doen?" iemand gekozen? Dan staan de uitwisselingen waar die aan meedoet open, en hebben de eigen transacties een rand.'];
 UITLEG.element.code=['Code uit een standaard, zoals ITI-67 of GF-LOC-4.','**Waarvoor:** iedereen weet dan precies welk bericht bedoeld is.\n\nGebruik bij voorkeur een code van IHE, FHIR of een implementatiegids. Een antwoord krijgt dezelfde code als het verzoek. Is er geen code? Laat het veld dan leeg.'];
 const hulp=(t,f)=>UITLEG[t]?.[f]?.[0]||'';

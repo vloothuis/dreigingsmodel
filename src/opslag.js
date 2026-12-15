@@ -11,7 +11,7 @@ const nieuwKey=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toSt
 function neemSlot(id){losLock?.();losLock=null;try{navigator.locks?.request('dreigingsmodel:'+id,()=>new Promise(r=>{if(B.id===id)losLock=r;else r()})).catch(()=>{})}catch{}}
 async function bezet(){try{return new Set((await navigator.locks.query()).held.map(l=>l.name.replace(/^dreigingsmodel:/,'')))}catch{return new Set(B.id?[B.id]:[])}}
 
-const concept=()=>forms.some(f=>f.vuil)||!!inv?.vuil||!!$('#neet')?.value.trim();
+const concept=()=>forms.some(f=>f.vuil)||!!$('#neet')?.value.trim();
 const gewijzigd=()=>nu!==B.basis;
 /* Na elke wijziging, ook na ongedaan maken: status bijwerken en herstelkopie plannen */
 function naWijziging(){nu=naarTekst(db);tekenStatus();clearTimeout(kopieT);kopieT=setTimeout(schrijfKopie,300)}
@@ -36,7 +36,7 @@ function begin(m,{handle=null,bestand='',tekst=null,bron='',vorm='',nieuw=false}
   if(kopieT)schrijfKopie();
   db=m;B={id:nieuwKey(),handle,bestand,tekst,basis:null,down:null,bron,vorm};neemSlot(B.id);kopieFout=false;
   act=null;terugL=[];vooruit=[];forms=[];dr=null;raakAan=false;dw='uit';wie='';stap='';plek=bt=null;pk='';pv='vgl';herkomst='kaart';verbind=null;neeL=null;heel=false;regT='bedreiging';zoek='';sc=va=undefined;$('#toast').hidden=true;
-  weergave=leesVoorkeur();tt='';inv=null;scherm=thuis();herstelKeuze();nu=naarTekst(db);if(nieuw)B.basis=nu;naWijziging();teken();
+  tt='';kiesT='';zoekT='';scherm=thuis();herstelKeuze();nu=naarTekst(db);if(nieuw)B.basis=nu;naWijziging();teken();
 }
 
 /* --- Vragen in een dialoog --- */
