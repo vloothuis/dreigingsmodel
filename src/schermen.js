@@ -125,7 +125,7 @@ function veldHtml(f,dr,fo){
 }
 function formHtml(){
   const f=F(),s=SCH[f.type],nw=!f.oud,eerst=!LIJSTEN.includes(scherm)?[]:f.type==='bedreiging'?['t','k','el','dekt']:f.type==='maatregel'?['t','f','x','el','dekt','bevat']:stroomJa(f.dr)?['code','t','van','naar','inVar','inSc']:[];
-  let fs=velden(f.type).filter(x=>!x.als||x.als(f.dr));if(eerst.length)fs=[...eerst.map(n=>fs.find(x=>x.n===n)),...fs.filter(x=>!eerst.includes(x.n))];
+  let fs=velden(f.type).filter(x=>(!x.als||x.als(f.dr))&&!(x.n==='y'&&stroomJa(f.dr)));/* een stroom is altijd een datastroom */if(eerst.length)fs=[...eerst.map(n=>fs.find(x=>x.n===n)),...fs.filter(x=>!eerst.includes(x.n))];
   const soort=f.type==='element'?(stroomJa(f.dr)?(scherm==='transacties'?'transactie':'stroom'):mens(f.dr)?'persoon':'systeem'):s.l.toLowerCase();
   const nieuwW=/^(scenario|systeem|verhaal|gevolg|pakket)$/.test(soort)?'Nieuw':'Nieuwe';
   let h=`<form id="form" novalidate>${forms.length>1?`<p class="sub" style="margin:0 0 8px">Hoort bij ${esc(forms.at(-2).dr.id)}. Na bewaren ga je daar verder.</p>`:''}<h2>${nw?`${nieuwW} ${soort}`:`${esc(f.oud)} wijzigen`}</h2>`;
