@@ -240,7 +240,11 @@ De expertgroep werkt in deze volgorde. De app opent daarom met Transacties.
    transacties?** (`el`, stromen). Een vinkje zet alle stromen van het type. Het
    scherm Transacties toont de maatregelen bij de transactie, met eerst de
    maatregelen van de bedreigingen daar.
-5. **Scenario's achteraf:** krijgt een stroom later een variant en scenario, dan
+5. **Scenario's horen bij transacties.** Het formulier van een bedreiging toont geen
+   scenario, variant of grens. Die volgen uit de stromen die de bedreiging raakt.
+   De lijst met transacties in dat formulier is ingeklapt als er al een gekozen is,
+   zodat de maatregelen direct onder de tekst staan.
+6. **Scenario's achteraf:** krijgt een stroom later een variant en scenario, dan
    krijgen de bedreigingen op die stroom die variant en dat scenario ook.
 
 ### Woorden: bronhouder en raadpleger

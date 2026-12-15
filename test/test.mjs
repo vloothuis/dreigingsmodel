@@ -157,7 +157,7 @@ await test('bedreigingen: opent met de lijst, nieuwe bedreiging met transactie e
   await knop(p,'Haal M01 weg bij deze bedreiging');await knop(p,'Bewaar');if(await p.evaluate(`mt(pak('T25')).map(m=>m.id).join()+db.maatregel.some(m=>m.id==='M01')`)!=='M19true')throw Error('weghalen');
   for(let i=0;i<3;i++)await knop(p,'Ongedaan');return p.evaluate(`naarTekst(db)===naarTekst(lees(STARTMODEL).db)`)});
 await test('bedreigingen: nieuwe transactie, deels, filter, zoeken en nu aan de beurt',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
-  await knop(p,'Nieuwe transactie');if(await p.evaluate(`F().dr.y`)!=='datastroom')throw Error('soort');await p.fill('#f_t','Proefvraag');await p.fill('#f_code','X-1');
+  if(await p.locator('details.txk').getAttribute('open')!==null)throw Error('niet ingeklapt');await p.locator('details.txk>summary').click();await knop(p,'Nieuwe transactie');if(await p.evaluate(`F().dr.y`)!=='datastroom')throw Error('soort');await p.fill('#f_t','Proefvraag');await p.fill('#f_code','X-1');
   const [a,b]=await p.evaluate(`kies(velden('element').find(f=>f.n==='van'),F().dr).slice(0,2).map(x=>x.id)`);await p.selectOption('#f_van',a);await p.selectOption('#f_naar',b);await knop(p,'Bewaar');
   if(!await p.locator('[data-ttk="X-1"]').isChecked())throw Error('niet aangevinkt');await knop(p,'Bewaar');
   if(!await p.evaluate(`pak('T01').el.some(e=>pak(e).code==='X-1')`))throw Error('niet bewaard');

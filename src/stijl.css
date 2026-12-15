@@ -252,3 +252,4 @@ form .eff select{width:auto;max-width:100%}
 @media(min-width:901px){.kop1 .seg button{padding:6px 10px 4px}.kop1{gap:10px 14px}}
 .tl.tl-transacties #ttrijen button{grid-template-columns:84px minmax(0,1fr)}
 .typen>.knop.hoofd:hover{background:var(--ink);color:#fff;opacity:.88}
+.txk>summary{cursor:pointer;font-weight:600;padding:6px 0}.txk>summary .h{font-weight:400;display:inline}

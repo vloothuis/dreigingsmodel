@@ -7,36 +7,36 @@
       {
         "id": "S1",
         "t": "Patiënt aanmelden voor lokalisatie",
-        "initiator": "Systeem van B",
-        "trigger": "B heeft gegevens van een patiënt en mag die vindbaar maken",
-        "gegevens": "Alleen dat B gegevens heeft van deze patiënt, onder een pseudoniem"
+        "initiator": "Systeem van de bronhouder",
+        "trigger": "De bronhouder heeft gegevens van een patiënt en mag die vindbaar maken",
+        "gegevens": "Alleen dat de bronhouder gegevens heeft van deze patiënt, onder een pseudoniem"
       },
       {
         "id": "S2",
         "t": "Gegevens zoeken en opvragen",
-        "initiator": "Zorgverlener bij A",
-        "trigger": "A behandelt de patiënt en weet niet waar gegevens liggen",
+        "initiator": "Zorgverlener bij de raadpleger",
+        "trigger": "De raadpleger behandelt de patiënt en weet niet waar gegevens liggen",
         "gegevens": "Gegevens per categorie, zoals medicatie of beelden"
       },
       {
         "id": "S3",
         "t": "Gericht opvragen bij een bekende bron",
-        "initiator": "Zorgverlener bij A",
-        "trigger": "A weet dat B gegevens heeft",
+        "initiator": "Zorgverlener bij de raadpleger",
+        "trigger": "De raadpleger weet dat de bronhouder gegevens heeft",
         "gegevens": "Gegevens per categorie"
       },
       {
         "id": "S4",
         "t": "Zorg overdragen of verwijzen",
-        "initiator": "Zorgverlener bij B",
-        "trigger": "De patiënt gaat van B naar een andere zorgaanbieder",
+        "initiator": "Zorgverlener bij de bronhouder",
+        "trigger": "De patiënt gaat van de bronhouder naar een andere zorgaanbieder",
         "gegevens": "Wat nodig is voor de overdracht"
       },
       {
         "id": "S5",
         "t": "Op de hoogte blijven",
-        "initiator": "Systeem van A",
-        "trigger": "A wil weten wanneer er iets verandert",
+        "initiator": "Systeem van de raadpleger",
+        "trigger": "De raadpleger wil weten wanneer er iets verandert",
         "gegevens": "Nieuwe of gewijzigde gegevens van één patiënt"
       },
       {
@@ -56,7 +56,7 @@
       {
         "id": "S8",
         "t": "Adresboek bijhouden",
-        "initiator": "Beheerder bij B",
+        "initiator": "Beheerder bij de bronhouder",
         "trigger": "Een adres of dienst wijzigt",
         "gegevens": "Geen patiëntgegevens"
       }
@@ -65,37 +65,37 @@
       {
         "id": "V1",
         "t": "Aanmelden bij de NVI",
-        "b": "B meldt een patiënt aan zodra B gegevens heeft en dat mag. De aanmelding verdwijnt als dat niet meer geldt."
+        "b": "De bronhouder meldt een patiënt aan zodra de bronhouder gegevens heeft en dat mag. De aanmelding verdwijnt als dat niet meer geldt."
       },
       {
         "id": "V2",
         "t": "Via de verwijsindex (indexed pull)",
-        "b": "A zoekt eerst bij de NVI welke bronhouders gegevens hebben. De NVI vraagt elke bronhouder om een beslissing. Daarna vraagt A rechtstreeks bij B op, en B beslist opnieuw. De tokens voor de NVI en de PRS zijn weggelaten."
+        "b": "De raadpleger zoekt eerst bij de NVI welke bronhouders gegevens hebben. De NVI vraagt elke bronhouder om een beslissing. Daarna vraagt de raadpleger rechtstreeks bij de bronhouder op, en de bronhouder beslist opnieuw. De tokens voor de NVI en de PRS zijn weggelaten."
       },
       {
         "id": "V3",
         "t": "Rechtstreeks (pull)",
-        "b": "A weet al dat B gegevens heeft. B heeft nog niet besloten en moet dat bij elk verzoek doen."
+        "b": "De raadpleger weet al dat de bronhouder gegevens heeft. De bronhouder heeft nog niet besloten en moet dat bij elk verzoek doen."
       },
       {
         "id": "V4",
         "t": "Klaarzetten voor één ontvanger (notified pull)",
-        "b": "B kiest de ontvanger, zet de gegevens klaar en stuurt een bericht. De ontvanger haalt op wat bij de taak hoort."
+        "b": "De bronhouder kiest de ontvanger, zet de gegevens klaar en stuurt een bericht. De ontvanger haalt op wat bij de taak hoort."
       },
       {
         "id": "V5",
         "t": "Aanmelden bij meer kandidaten",
-        "b": "B vraagt meer zorgaanbieders of zij de zorg kunnen overnemen. Een kandidaat ziet alleen de zorgvraag. Pas na de keuze mag één ontvanger de gegevens ophalen."
+        "b": "De bronhouder vraagt meer zorgaanbieders of zij de zorg kunnen overnemen. Een kandidaat ziet alleen de zorgvraag. Pas na de keuze mag één ontvanger de gegevens ophalen."
       },
       {
         "id": "V6",
         "t": "Versturen (push)",
-        "b": "B stuurt de gegevens zelf naar de ontvanger. Daarna kan B ze niet meer terughalen."
+        "b": "De bronhouder stuurt de gegevens zelf naar de ontvanger. Daarna kan de bronhouder ze niet meer terughalen."
       },
       {
         "id": "V7",
         "t": "Abonneren en bericht krijgen",
-        "b": "A abonneert zich op één patiënt en onderwerp. B stuurt een bericht als er iets wijzigt, en A haalt dat op."
+        "b": "De raadpleger abonneert zich op één patiënt en onderwerp. De bronhouder stuurt een bericht als er iets wijzigt, en de raadpleger haalt dat op."
       },
       {
         "id": "V8",
@@ -105,23 +105,23 @@
       {
         "id": "V9",
         "t": "Via het nationale contactpunt",
-        "b": "Het contactpunt vraagt gegevens op bij B en verklaart wie de zorgverlener in het buitenland is."
+        "b": "Het contactpunt vraagt gegevens op bij de bronhouder en verklaart wie de zorgverlener in het buitenland is."
       },
       {
         "id": "V10",
         "t": "Publiceren en overnemen",
-        "b": "B publiceert eigen adressen. Andere partijen houden een kopie bij."
+        "b": "De bronhouder publiceert eigen adressen. Andere partijen houden een kopie bij."
       }
     ],
     "partij": [
       {
         "id": "PA1",
-        "t": "Bronhouder B",
+        "t": "Bronhouder",
         "soort": "bronhouder"
       },
       {
         "id": "PA2",
-        "t": "Raadpleger A",
+        "t": "Raadpleger",
         "soort": "raadpleger"
       },
       {
@@ -178,13 +178,13 @@
     "element": [
       {
         "id": "E1",
-        "t": "Zorgverlener bij A",
+        "t": "Zorgverlener bij de raadpleger",
         "y": "persoon",
-        "b": "Zoekt en bekijkt gegevens in het systeem van A."
+        "b": "Zoekt en bekijkt gegevens in het systeem van de raadpleger."
       },
       {
         "id": "E2",
-        "t": "Systeem van A",
+        "t": "Systeem van de raadpleger",
         "y": "proces",
         "b": "Zoekt bij de NVI en vraagt gegevens op. In de gids: Localization Search Client."
       },
@@ -196,31 +196,31 @@
       },
       {
         "id": "E4",
-        "t": "Gegevensserver van B",
+        "t": "Gegevensserver van de bronhouder",
         "y": "proces",
         "b": "Geeft gegevens en autorisatiebeslissingen. In de gids: Custodian Server."
       },
       {
         "id": "E5",
-        "t": "Autorisatieserver van B",
+        "t": "Autorisatieserver van de bronhouder",
         "y": "proces",
         "b": "Geeft tokens uit."
       },
       {
         "id": "E6",
-        "t": "Registratiesysteem van B",
+        "t": "Registratiesysteem van de bronhouder",
         "y": "proces",
         "b": "Meldt patiënten aan bij de NVI. In de gids: Localization Registration Client."
       },
       {
         "id": "E7",
-        "t": "Zorgverlener bij B",
+        "t": "Zorgverlener bij de bronhouder",
         "y": "persoon",
         "b": "Verwijst of draagt over."
       },
       {
         "id": "E8",
-        "t": "Taken van B",
+        "t": "Taken van de bronhouder",
         "y": "datastore",
         "b": "Verwijzingen en overdrachten, met per taak één ontvanger."
       },
@@ -276,7 +276,7 @@
         "id": "E17",
         "t": "Nationaal contactpunt",
         "y": "proces",
-        "b": "Vraagt namens een zorgverlener in een andere lidstaat gegevens op bij B."
+        "b": "Vraagt namens een zorgverlener in een andere lidstaat gegevens op bij de bronhouder."
       },
       {
         "id": "E18",
@@ -292,7 +292,7 @@
       },
       {
         "id": "E20",
-        "t": "Beheerder bij B",
+        "t": "Beheerder bij de bronhouder",
         "y": "persoon",
         "b": "Houdt de eigen adressen en koppelingen bij."
       },
@@ -378,11 +378,11 @@
       },
       {
         "id": "F11",
-        "t": "Mag A deze gegevens zien?",
+        "t": "Mag de raadpleger deze gegevens zien?",
         "code": "GF-LOC-5",
         "y": "datastroom",
         "stap": "Zoeken",
-        "b": "Transactie T-GF-11 in de conceptgids autorisatie, klasse AK-3. De NVI vraagt dit namens A."
+        "b": "Transactie T-GF-11 in de conceptgids autorisatie, klasse AK-3. De NVI vraagt dit namens de raadpleger."
       },
       {
         "id": "F12",
@@ -418,7 +418,7 @@
       },
       {
         "id": "F16",
-        "t": "Adres van B",
+        "t": "Adres van de bronhouder",
         "code": "",
         "y": "datastroom",
         "stap": "Adres zoeken",
@@ -506,7 +506,7 @@
       },
       {
         "id": "F27",
-        "t": "Adres van B",
+        "t": "Adres van de bronhouder",
         "code": "",
         "y": "datastroom",
         "stap": "Adres zoeken",
@@ -730,7 +730,7 @@
       },
       {
         "id": "F55",
-        "t": "Kiest A",
+        "t": "Kiest de raadpleger",
         "code": "",
         "y": "datastroom",
         "stap": "Kiezen",
@@ -850,7 +850,7 @@
       },
       {
         "id": "F70",
-        "t": "Kiest bronhouder B",
+        "t": "Kiest de bronhouder",
         "code": "",
         "y": "datastroom",
         "stap": "Inloggen",
@@ -980,31 +980,31 @@
     "grens": [
       {
         "id": "TB1",
-        "t": "Grens tussen Bronhouder B en Pseudoniemendienst (PRS)"
+        "t": "Grens tussen Bronhouder en Pseudoniemendienst (PRS)"
       },
       {
         "id": "TB2",
-        "t": "Grens tussen Bronhouder B en Nationale Verwijsindex (NVI)"
+        "t": "Grens tussen Bronhouder en Nationale Verwijsindex (NVI)"
       },
       {
         "id": "TB3",
-        "t": "Grens tussen Raadpleger A en Pseudoniemendienst (PRS)"
+        "t": "Grens tussen Raadpleger en Pseudoniemendienst (PRS)"
       },
       {
         "id": "TB4",
-        "t": "Grens tussen Raadpleger A en Nationale Verwijsindex (NVI)"
+        "t": "Grens tussen Raadpleger en Nationale Verwijsindex (NVI)"
       },
       {
         "id": "TB5",
-        "t": "Grens tussen Bronhouder B en Zeggenschapsregister"
+        "t": "Grens tussen Bronhouder en Zeggenschapsregister"
       },
       {
         "id": "TB6",
-        "t": "Grens tussen Raadpleger A en Bronhouder B"
+        "t": "Grens tussen Raadpleger en Bronhouder"
       },
       {
         "id": "TB7",
-        "t": "Grens tussen Bronhouder B en Andere kandidaat"
+        "t": "Grens tussen Bronhouder en Andere kandidaat"
       },
       {
         "id": "TB8",
@@ -1016,11 +1016,11 @@
       },
       {
         "id": "TB10",
-        "t": "Grens tussen Inlogvoorziening en Bronhouder B"
+        "t": "Grens tussen Inlogvoorziening en Bronhouder"
       },
       {
         "id": "TB11",
-        "t": "Grens tussen Toegangsdienst van de burger (PGO of MGO) en Bronhouder B"
+        "t": "Grens tussen Toegangsdienst van de burger (PGO of MGO) en Bronhouder"
       },
       {
         "id": "TB12",
@@ -1028,21 +1028,21 @@
       },
       {
         "id": "TB13",
-        "t": "Grens tussen Nationaal contactpunt en Bronhouder B"
+        "t": "Grens tussen Nationaal contactpunt en Bronhouder"
       },
       {
         "id": "TB14",
-        "t": "Grens tussen Bronhouder B en Landelijk adresboek (LRZa)"
+        "t": "Grens tussen Bronhouder en Landelijk adresboek (LRZa)"
       },
       {
         "id": "TB15",
-        "t": "Grens tussen Raadpleger A en Landelijk adresboek (LRZa)"
+        "t": "Grens tussen Raadpleger en Landelijk adresboek (LRZa)"
       }
     ],
     "bedreiging": [
       {
         "id": "T01",
-        "t": "B verstrekt gegevens aan een zorgverlener die de patiënt niet behandelt. B kan dat niet vaststellen, want A verklaart zelf dat er een behandelrelatie is.",
+        "t": "De bronhouder verstrekt gegevens aan een zorgverlener die de patiënt niet behandelt. De bronhouder kan dat niet vaststellen, want de raadpleger verklaart zelf dat er een behandelrelatie is.",
         "k": "Zorgverlener zonder behandelrelatie",
         "door": [
           "E1",
@@ -1054,7 +1054,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "De zorgverlener kan elke patiënt opzoeken die in het eigen systeem te vinden is, in elke uitwisseling waar A aan meedoet.",
+        "h": "De zorgverlener kan elke patiënt opzoeken die in het eigen systeem te vinden is, in elke uitwisseling waar de raadpleger aan meedoet.",
         "el": [
           "F21",
           "F23",
@@ -1080,11 +1080,11 @@
           "TB6",
           "TB13"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T02",
-        "t": "B verstrekt per uitwisseling maar een paar gegevens aan dezelfde persoon. Samen zijn het er veel, en B ziet dat per uitwisseling niet.",
+        "t": "De bronhouder verstrekt per uitwisseling maar een paar gegevens aan dezelfde persoon. Samen zijn het er veel, en de bronhouder ziet dat per uitwisseling niet.",
         "k": "Opvragen verspreid over uitwisselingen",
         "door": [
           "E1"
@@ -1117,12 +1117,12 @@
         "gr": [
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T03",
-        "t": "B verstrekt gegevens van elke patiënt die een aanvaller kan noemen. De verzoeken komen uit het systeem van A en zijn voor B geldig.",
-        "k": "Aanvaller bestuurt het systeem van A",
+        "t": "De bronhouder verstrekt gegevens van elke patiënt die een aanvaller kan noemen. De verzoeken komen uit het systeem van de raadpleger en zijn voor de bronhouder geldig.",
+        "k": "Aanvaller bestuurt het systeem van de raadpleger",
         "door": [
           "PA2"
         ],
@@ -1153,11 +1153,11 @@
           "TB4",
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T04",
-        "t": "B verstrekt gegevens die de burger had afgeschermd, omdat A spoed opgeeft terwijl dat niet zo is.",
+        "t": "De bronhouder verstrekt gegevens die de burger had afgeschermd, omdat de raadpleger spoed opgeeft terwijl dat niet zo is.",
         "k": "Spoed opgegeven zonder spoed",
         "door": [
           "E1"
@@ -1168,7 +1168,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "Bij spoed geldt de keuze van de burger niet. B kan spoed op dat moment niet controleren.",
+        "h": "Bij spoed geldt de keuze van de burger niet. De bronhouder kan spoed op dat moment niet controleren.",
         "el": [
           "F11",
           "F21",
@@ -1188,11 +1188,11 @@
           "TB2",
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T05",
-        "t": "B laat door het antwoord, of door het ontbreken daarvan, zien dat iemand patiënt is of gegevens heeft afgeschermd.",
+        "t": "De bronhouder laat door het antwoord, of door het ontbreken daarvan, zien dat iemand patiënt is of gegevens heeft afgeschermd.",
         "k": "Antwoord verraadt een dossier of een keuze",
         "door": [],
         "c": "I",
@@ -1220,11 +1220,11 @@
           "TB4",
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T06",
-        "t": "B beslist op een doel dat niet klopt. A vroeg de gegevens eigenlijk voor iets anders op.",
+        "t": "De bronhouder beslist op een doel dat niet klopt. De raadpleger vroeg de gegevens eigenlijk voor iets anders op.",
         "k": "Ander doel dan opgegeven",
         "door": [
           "PA2"
@@ -1235,7 +1235,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "B ziet alleen het doel in het token, en A vult dat in.",
+        "h": "De bronhouder ziet alleen het doel in het token, en de raadpleger vult dat in.",
         "el": [
           "F10",
           "F17",
@@ -1253,12 +1253,12 @@
           "TB4",
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T07",
-        "t": "B antwoordt niet binnen de tijd. De NVI laat B weg en A weet niet dat B gegevens heeft.",
-        "k": "B antwoordt te laat op de NVI",
+        "t": "De bronhouder antwoordt niet binnen de tijd. De NVI laat de bronhouder weg en de raadpleger weet niet dat de bronhouder gegevens heeft.",
+        "k": "De bronhouder antwoordt te laat op de NVI",
         "door": [],
         "c": "D",
         "o": "storing",
@@ -1266,7 +1266,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "Geen antwoord telt als nee. Dit treft elke patiënt van B zolang de storing duurt.",
+        "h": "Geen antwoord telt als nee. Dit treft elke patiënt van de bronhouder zolang de storing duurt.",
         "el": [
           "F14"
         ],
@@ -1279,11 +1279,11 @@
         "gr": [
           "TB2"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T08",
-        "t": "B is niet vindbaar voor een patiënt, of juist vindbaar bij de verkeerde patiënt, door een fout bij het aanmelden.",
+        "t": "De bronhouder is niet vindbaar voor een patiënt, of juist vindbaar bij de verkeerde patiënt, door een fout bij het aanmelden.",
         "k": "Patiënt niet of verkeerd aangemeld",
         "door": [
           "PA1"
@@ -1294,7 +1294,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "Een fout in de koppeling raakt één patiënt. Een fout in het systeem kan alle aanmeldingen van B raken.",
+        "h": "Een fout in de koppeling raakt één patiënt. Een fout in het systeem kan alle aanmeldingen van de bronhouder raken.",
         "el": [
           "F3",
           "F6"
@@ -1308,12 +1308,12 @@
         "gr": [
           "TB2"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T09",
-        "t": "B is niet meer vindbaar, omdat een andere partij de aanmeldingen van B wijzigt.",
-        "k": "Aanmelding van B verwijderd of gewijzigd door een ander",
+        "t": "De bronhouder is niet meer vindbaar, omdat een andere partij de aanmeldingen van de bronhouder wijzigt.",
+        "k": "Aanmelding van de bronhouder verwijderd of gewijzigd door een ander",
         "door": [
           "PA3"
         ],
@@ -1338,11 +1338,11 @@
         "gr": [
           "TB2"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T10",
-        "t": "Een voorziening ziet dat iemand patiënt is bij B, terwijl B dat niet wilde delen.",
+        "t": "Een voorziening ziet dat iemand patiënt is bij de bronhouder, terwijl de bronhouder dat niet wilde delen.",
         "k": "Voorziening leert wie waar patiënt is",
         "door": [
           "PA3"
@@ -1372,11 +1372,11 @@
           "TB2",
           "TB4"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T11",
-        "t": "B kan geen patiënten aanmelden of geen keuze van de burger opvragen, en verstrekt daardoor niets.",
+        "t": "De bronhouder kan geen patiënten aanmelden of geen keuze van de burger opvragen, en verstrekt daardoor niets.",
         "k": "Pseudoniemen of keuzes niet beschikbaar",
         "door": [
           "PA4",
@@ -1408,11 +1408,11 @@
         "gr": [
           "TB5"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-9. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T12",
-        "t": "B verstrekt gegevens die de burger had afgeschermd, omdat de keuze verouderd of niet opgevraagd is.",
+        "t": "De bronhouder verstrekt gegevens die de burger had afgeschermd, omdat de keuze verouderd of niet opgevraagd is.",
         "k": "Keuze van de burger niet toegepast",
         "door": [
           "PA1"
@@ -1423,7 +1423,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "Dit raakt elke patiënt van B die een keuze heeft vastgelegd.",
+        "h": "Dit raakt elke patiënt van de bronhouder die een keuze heeft vastgelegd.",
         "el": [
           "F13",
           "F34",
@@ -1443,11 +1443,11 @@
           "TB5",
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T13",
-        "t": "B verstrekt gegevens aan een andere zorgaanbieder dan bedoeld, door een fout in het adres. De ontvanger en het verzoek zijn voor B geldig.",
+        "t": "De bronhouder verstrekt gegevens aan een andere zorgaanbieder dan bedoeld, door een fout in het adres. De ontvanger en het verzoek zijn voor de bronhouder geldig.",
         "k": "Bericht naar de verkeerde partij",
         "door": [
           "E7",
@@ -1477,12 +1477,12 @@
         "gr": [
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-1. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-1. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T14",
-        "t": "B kan niet voorkomen dat een ander berichten stuurt alsof die van B komen. De ontvanger haalt of verwerkt gegevens die niet van B zijn.",
-        "k": "Bericht uit naam van B",
+        "t": "De bronhouder kan niet voorkomen dat een ander berichten stuurt alsof die van de bronhouder komen. De ontvanger haalt of verwerkt gegevens die niet van de bronhouder zijn.",
+        "k": "Bericht uit naam van de bronhouder",
         "door": [],
         "c": "S",
         "o": "opzet",
@@ -1490,7 +1490,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "De aanvaller kan elke ontvanger kiezen die berichten van B verwacht.",
+        "h": "De aanvaller kan elke ontvanger kiezen die berichten van de bronhouder verwacht.",
         "el": [
           "F41",
           "F48",
@@ -1510,11 +1510,11 @@
         "gr": [
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-1. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-1. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T15",
-        "t": "B verstrekt meer gegevens dan de overdracht vraagt, omdat het verzoek breder is dan de taak.",
+        "t": "De bronhouder verstrekt meer gegevens dan de overdracht vraagt, omdat het verzoek breder is dan de taak.",
         "k": "Meer opgehaald dan bij de taak hoort",
         "door": [
           "PA2"
@@ -1540,11 +1540,11 @@
         "gr": [
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-2. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-2. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T16",
-        "t": "B laat aan een kandidaat zien om welke patiënt het gaat, terwijl die de zorg niet overneemt.",
+        "t": "De bronhouder laat aan een kandidaat zien om welke patiënt het gaat, terwijl die de zorg niet overneemt.",
         "k": "Kandidaat ziet wie de patiënt is",
         "door": [
           "PA10",
@@ -1572,11 +1572,11 @@
           "TB6",
           "TB7"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-2. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-2. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T17",
-        "t": "B kan achteraf niet vaststellen welke kandidaat welke gegevens heeft gezien.",
+        "t": "De bronhouder kan achteraf niet vaststellen welke kandidaat welke gegevens heeft gezien.",
         "k": "Niet na te gaan welke kandidaat wat las",
         "door": [
           "PA1"
@@ -1587,7 +1587,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "Het hangt af van wat B zelf vastlegt, per fase van de taak.",
+        "h": "Het hangt af van wat de bronhouder zelf vastlegt, per fase van de taak.",
         "el": [
           "F52",
           "F50",
@@ -1603,11 +1603,11 @@
           "TB7",
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-2. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-2. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T18",
-        "t": "B merkt dat gegevens verkeerd zijn of verkeerd zijn verstuurd, maar kan ze bij de ontvanger niet wijzigen of weghalen.",
+        "t": "De bronhouder merkt dat gegevens verkeerd zijn of verkeerd zijn verstuurd, maar kan ze bij de ontvanger niet wijzigen of weghalen.",
         "k": "Verstuurde gegevens niet terug te halen",
         "door": [
           "E7"
@@ -1631,11 +1631,11 @@
         "gr": [
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-1. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-1. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T19",
-        "t": "B stuurt berichten en gegevens aan A, terwijl A de patiënt niet meer behandelt.",
+        "t": "De bronhouder stuurt berichten en gegevens aan de raadpleger, terwijl de raadpleger de patiënt niet meer behandelt.",
         "k": "Abonnement loopt door na de behandeling",
         "door": [
           "PA2"
@@ -1646,7 +1646,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "Het gaat om elke patiënt voor wie A het abonnement niet stopt.",
+        "h": "Het gaat om elke patiënt voor wie de raadpleger het abonnement niet stopt.",
         "el": [
           "F63",
           "F64",
@@ -1661,11 +1661,11 @@
         "gr": [
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T20",
-        "t": "B verstrekt gegevens aan iemand die niet de burger is, of die geen geldige machtiging heeft.",
+        "t": "De bronhouder verstrekt gegevens aan iemand die niet de burger is, of die geen geldige machtiging heeft.",
         "k": "Iemand doet zich voor als de burger",
         "door": [
           "E13"
@@ -1693,11 +1693,11 @@
           "TB10",
           "TB11"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-4. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-4. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T21",
-        "t": "B kan niet vaststellen wie in het buitenland de gegevens krijgt. Alleen het contactpunt verklaart dat.",
+        "t": "De bronhouder kan niet vaststellen wie in het buitenland de gegevens krijgt. Alleen het contactpunt verklaart dat.",
         "k": "Zorgverlener in het buitenland niet te controleren",
         "door": [
           "E18"
@@ -1722,12 +1722,12 @@
         "gr": [
           "TB13"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T22",
-        "t": "B krijgt geen verzoeken meer, of berichten voor B komen bij een ander terecht, omdat het adres van B in het adresboek fout is.",
-        "k": "Adres van B gewijzigd door een ander",
+        "t": "De bronhouder krijgt geen verzoeken meer, of berichten voor de bronhouder komen bij een ander terecht, omdat het adres van de bronhouder in het adresboek fout is.",
+        "k": "Adres van de bronhouder gewijzigd door een ander",
         "door": [],
         "c": "T",
         "o": "opzet",
@@ -1750,11 +1750,11 @@
           "TB14",
           "TB15"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-10. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-10. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T23",
-        "t": "B stuurt gegevens naar een adres dat niet meer van de ontvanger is.",
+        "t": "De bronhouder stuurt gegevens naar een adres dat niet meer van de ontvanger is.",
         "k": "Verouderde kopie van het adresboek",
         "door": [
           "PA2",
@@ -1786,11 +1786,11 @@
         "gr": [
           "TB15"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-10. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-10. Herschreven vanuit de bronhouder."
       },
       {
         "id": "T24",
-        "t": "B kan geen verzoeken meer beantwoorden, omdat er te veel tegelijk komen.",
+        "t": "De bronhouder kan geen verzoeken meer beantwoorden, omdat er te veel tegelijk komen.",
         "k": "Veel verzoeken tegelijk",
         "door": [
           "PA2"
@@ -1801,7 +1801,7 @@
         "rw": "",
         "bp": "alle",
         "bz": "",
-        "h": "Alle raadplegers gebruiken dezelfde server van B.",
+        "h": "Alle raadplegers gebruiken dezelfde server van de bronhouder.",
         "el": [
           "E4",
           "E5",
@@ -1830,13 +1830,13 @@
           "TB2",
           "TB6"
         ],
-        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit B."
+        "b": "Bron: conceptgids autorisatie, klasse AK-3. Herschreven vanuit de bronhouder."
       }
     ],
     "maatregel": [
       {
         "id": "M01",
-        "t": "B controleert bij elk verzoek de organisatie, het doel en het mandaat in het token",
+        "t": "De bronhouder controleert bij elk verzoek de organisatie, het doel en het mandaat in het token",
         "f": "voorkomen",
         "x": "Zegt niets over de vraag of de zorgverlener deze patiënt behandelt.",
         "w": [
@@ -1847,9 +1847,9 @@
       },
       {
         "id": "M02",
-        "t": "B vraagt bij het verzoek om bewijs van een behandelrelatie dat A niet zelf kan invullen",
+        "t": "De bronhouder vraagt bij het verzoek om bewijs van een behandelrelatie dat de raadpleger niet zelf kan invullen",
         "f": "voorkomen",
-        "x": "Zo'n onafhankelijke bron bestaat nog niet. Nu verklaart A de behandelrelatie zelf.",
+        "x": "Zo'n onafhankelijke bron bestaat nog niet. Nu verklaart de raadpleger de behandelrelatie zelf.",
         "w": [
           "bronhouder",
           "voorziening"
@@ -1858,9 +1858,9 @@
       },
       {
         "id": "M03",
-        "t": "B beslist bij het verzoek opnieuw, ook als B via de NVI al ja zei",
+        "t": "De bronhouder beslist bij het verzoek opnieuw, ook als de bronhouder via de NVI al ja zei",
         "f": "voorkomen",
-        "x": "Werkt niet als B beide keren op dezelfde verklaring van A vertrouwt.",
+        "x": "Werkt niet als de bronhouder beide keren op dezelfde verklaring van de raadpleger vertrouwt.",
         "w": [
           "bronhouder"
         ],
@@ -1868,7 +1868,7 @@
       },
       {
         "id": "M04",
-        "t": "B controleert bij elk verzoek de keuze van de burger",
+        "t": "De bronhouder controleert bij elk verzoek de keuze van de burger",
         "f": "voorkomen",
         "x": "Werkt niet als het register niet bereikbaar is, of bij spoed.",
         "w": [
@@ -1879,9 +1879,9 @@
       },
       {
         "id": "M05",
-        "t": "B bepaalt per soort zorgverlener welke gegevens die mag zien",
+        "t": "De bronhouder bepaalt per soort zorgverlener welke gegevens die mag zien",
         "f": "beperken",
-        "x": "B hoort van A welke soort zorgverlener het is.",
+        "x": "De bronhouder hoort van de raadpleger welke soort zorgverlener het is.",
         "w": [
           "bronhouder"
         ],
@@ -1889,7 +1889,7 @@
       },
       {
         "id": "M06",
-        "t": "B beperkt het aantal patiënten per raadpleger in een periode",
+        "t": "De bronhouder beperkt het aantal patiënten per raadpleger in een periode",
         "f": "beperken",
         "x": "Werkt minder goed als iemand verzoeken over meer raadplegers of uitwisselingen verdeelt.",
         "w": [
@@ -1899,7 +1899,7 @@
       },
       {
         "id": "M07",
-        "t": "B krijgt een melding bij een ongewoon patroon, geteld over alle uitwisselingen samen",
+        "t": "De bronhouder krijgt een melding bij een ongewoon patroon, geteld over alle uitwisselingen samen",
         "f": "detecteren",
         "x": "Werkt alleen als elke uitwisseling dezelfde persoon en organisatie op dezelfde manier noemt.",
         "w": [
@@ -1909,9 +1909,9 @@
       },
       {
         "id": "M08",
-        "t": "B legt per verzoek vast wie het deed, met welk doel en voor welke patiënt",
+        "t": "De bronhouder legt per verzoek vast wie het deed, met welk doel en voor welke patiënt",
         "f": "detecteren",
-        "x": "A vult de persoon zelf in.",
+        "x": "De raadpleger vult de persoon zelf in.",
         "w": [
           "bronhouder",
           "raadpleger"
@@ -1931,9 +1931,9 @@
       },
       {
         "id": "M10",
-        "t": "B geeft alleen gegevens die bij de eigen taak horen, en alleen aan de ontvanger van die taak",
+        "t": "De bronhouder geeft alleen gegevens die bij de eigen taak horen, en alleen aan de ontvanger van die taak",
         "f": "voorkomen",
-        "x": "Werkt niet als B zelf de verkeerde ontvanger in de taak heeft gezet.",
+        "x": "Werkt niet als de bronhouder zelf de verkeerde ontvanger in de taak heeft gezet.",
         "w": [
           "bronhouder"
         ],
@@ -1941,7 +1941,7 @@
       },
       {
         "id": "M11",
-        "t": "B toont een kandidaat alleen de zorgvraag, zonder naam of nummer",
+        "t": "De bronhouder toont een kandidaat alleen de zorgvraag, zonder naam of nummer",
         "f": "beperken",
         "x": "Een zeldzame zorgvraag kan toch naar één persoon wijzen.",
         "w": [
@@ -1951,7 +1951,7 @@
       },
       {
         "id": "M12",
-        "t": "B controleert voor het versturen of het adres bij de gekozen zorgaanbieder hoort",
+        "t": "De bronhouder controleert voor het versturen of het adres bij de gekozen zorgaanbieder hoort",
         "f": "voorkomen",
         "x": "Werkt niet als de zorgverlener de verkeerde zorgaanbieder kiest, of als het adresboek zelf fout is.",
         "w": [
@@ -1962,9 +1962,9 @@
       },
       {
         "id": "M13",
-        "t": "Alleen een partij met een mandaat van B mag adressen van B wijzigen",
+        "t": "Alleen een partij met een mandaat van de bronhouder mag adressen van de bronhouder wijzigen",
         "f": "voorkomen",
-        "x": "Werkt niet als de beheerder bij B zelf een fout maakt.",
+        "x": "Werkt niet als de beheerder bij de bronhouder zelf een fout maakt.",
         "w": [
           "voorziening",
           "bronhouder"
@@ -1973,7 +1973,7 @@
       },
       {
         "id": "M14",
-        "t": "B vergelijkt regelmatig de eigen aanmeldingen bij de NVI met de eigen administratie",
+        "t": "De bronhouder vergelijkt regelmatig de eigen aanmeldingen bij de NVI met de eigen administratie",
         "f": "detecteren",
         "x": "Fouten blijven bestaan tot de volgende vergelijking.",
         "w": [
@@ -1983,9 +1983,9 @@
       },
       {
         "id": "M15",
-        "t": "B controleert vlak voor elk bericht opnieuw of het abonnement nog mag",
+        "t": "De bronhouder controleert vlak voor elk bericht opnieuw of het abonnement nog mag",
         "f": "voorkomen",
-        "x": "Werkt niet als B niet hoort dat de behandeling is gestopt.",
+        "x": "Werkt niet als de bronhouder niet hoort dat de behandeling is gestopt.",
         "w": [
           "bronhouder"
         ],
@@ -2003,7 +2003,7 @@
       },
       {
         "id": "M17",
-        "t": "A en B spreken af wat zij doen als een voorziening niet werkt",
+        "t": "De raadpleger en de bronhouder spreken af wat zij doen als een voorziening niet werkt",
         "f": "herstellen",
         "x": "Kost tijd, juist bij spoed.",
         "w": [
@@ -2014,7 +2014,7 @@
       },
       {
         "id": "M18",
-        "t": "B controleert bij een vertegenwoordiger de machtiging en waar die voor geldt",
+        "t": "De bronhouder controleert bij een vertegenwoordiger de machtiging en waar die voor geldt",
         "f": "voorkomen",
         "x": "Werkt niet als een ingetrokken machtiging nog niet is verwerkt.",
         "w": [
@@ -2100,7 +2100,7 @@
       },
       {
         "id": "P02",
-        "t": "Gids met controle en telling door B",
+        "t": "Gids met controle en telling door de bronhouder",
         "va": [
           "V2"
         ],

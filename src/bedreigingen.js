@@ -55,13 +55,13 @@ function lijstScherm(){
     boven=`<button class="knop hoofd" data-a="txnieuwe">Nieuwe transactie</button><p class="h tluit">Begin hier. Een transactie is een verzoek of antwoord, zoals ITI-67. Stromen met dezelfde code horen bij één transactie.</p><div class="tlf">${zoekVeld(zoekX,'Zoek')}</div>`}
   return `<div class="vlak2 breed"><div class="reg ttr"><nav class="typen tl tl-${s}" aria-label="Lijst">${boven}${rijen(s)}</nav><main class="tt" id="zij">${F()?'':leeg}</main></div></div>`;
 }
-/* veld Transacties in het formulier van een bedreiging */
+/* veld Transacties in het formulier van een bedreiging. Ingeklapt als er al een transactie gekozen is, zodat de maatregelen dichtbij staan. */
 function ttVeld(dr){
-  const L=ttTypen(),st=y=>ttStand(dr,y);
-  return `<fieldset class="ttv"><legend>Bij welke transacties?</legend><p class="h">Een vinkje zet de bedreiging op alle stromen van die transactie, in alle patronen.</p>
-  <div class="lst">${L.map(y=>{const s=st(y);return `<label class="vink"><input type="checkbox" data-ttk="${esc(y.k)}" ${s?'checked':''}><span>${esc(y.n)}${s===1?' <em class="deels">deels</em>':''}<small>${aantal(y.fs.length,'stroom','stromen')} in ${aantal(y.va.length,'patroon','patronen')}</small></span></label>`}).join('')||'<p class="h">Er zijn nog geen transacties.</p>'}</div>
+  const L=ttTypen(),aan=L.filter(y=>ttStand(dr,y)),f=F();if(f.txOpen===undefined)f.txOpen=!aan.length;
+  return `<fieldset class="ttv"><legend>Bij welke transacties?</legend><details class="txk" data-txk ${f.txOpen?'open':''}><summary>${aan.length?esc(aan.map(y=>y.fs[0].code||y.n).join(', ')):'Nog geen transactie'}<span class="h"> · ${f.txOpen?'inklappen':'wijzigen'}</span></summary><p class="h">Een vinkje zet de bedreiging op alle stromen van die transactie, in alle patronen.</p>
+  <div class="lst">${L.map(y=>{const s=ttStand(dr,y);return `<label class="vink"><input type="checkbox" data-ttk="${esc(y.k)}" ${s?'checked':''}><span>${esc(y.n)}${s===1?' <em class="deels">deels</em>':''}<small>${aantal(y.fs.length,'stroom','stromen')} in ${aantal(y.va.length,'patroon','patronen')}</small></span></label>`}).join('')||'<p class="h">Er zijn nog geen transacties.</p>'}</div>
   <div class="rijtje"><button type="button" class="knop klein" data-a="sub" data-v="element" data-n="el">Nieuwe transactie</button></div>
-  <details class="precies"><summary>Precieze plekken per patroon</summary>${plekVeld(dr)}</details></fieldset>`;
+  <details class="precies"><summary>Precieze plekken per patroon</summary>${plekVeld(dr)}</details></details></fieldset>`;
 }
 /* een keuzelijst voor het effect van maatregel m op bedreiging t; w is de huidige keuze */
 const effKeus=(m,sleutel,w,naam_)=>`<label class="eff"><span>Effect op ${esc(naam_)}</span><select data-eff="${esc(sleutel)}"><option value="">Zoals de functie${m.f?` (${esc(FUNCTIES[m.f].toLowerCase())})`:''}</option>${Object.entries(FUNCTIES).map(([k,l])=>`<option value="${k}" ${w===k?'selected':''}>${l}</option>`).join('')}</select></label>`;
@@ -131,7 +131,7 @@ document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='txmkop'&&x.value){const y=ttTypen().find(z=>z.k===kiesX),v=x.value;doe(`${v} staat nu bij ${y.k}.`,()=>{const m=pak(v);m.el=[...new Set([...(m.el||[]),...y.ids])]});teken();$('#txmkop')?.focus();return}
   if(x.dataset.mtk&&F()){const y=ttTypen().find(z=>z.k===x.dataset.mtk),d=F().dr;d.el=x.checked?[...new Set([...d.el,...y.ids])]:d.el.filter(e=>!y.ids.has(e));F().vuil=true;tekenZij();[...document.querySelectorAll('[data-mtk]')].find(z=>z.dataset.mtk===y.k)?.focus({preventScroll:true});return}
   if(x.id==='txkop'&&x.value){const y=ttTypen().find(z=>z.k===kiesX),v=x.value;doe(`${v} staat nu bij ${y.k}.`,()=>ttPlaats(pak(v),y));teken();$('#txkop')?.focus();return}
-  if(!x.dataset.ttk||!F())return;const y=ttTypen().find(z=>z.k===x.dataset.ttk),d=F().dr;
+  if(!x.dataset.ttk||!F())return;F().txOpen=true;const y=ttTypen().find(z=>z.k===x.dataset.ttk),d=F().dr;
   if(x.checked)ttPlaats(d,y);else y.fs.forEach(f=>{if(d.el.includes(f.id))plekZet(d,'/',f.id,false)});
   F().vuil=true;tekenZij();[...document.querySelectorAll('[data-ttk]')].find(z=>z.dataset.ttk===y.k)?.focus({preventScroll:true})});
 
@@ -201,3 +201,5 @@ async function lijstIn(){
   if(gelijk){await meld('Er zijn geen verschillen',P('De lijst is gelijk aan je model.'));return}
   beginAct(r.ander,'de spreadsheet',{vast:r.vast,lijst:true});
 }
+
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&'txk' in d.dataset&&d.isConnected&&F()&&F().txOpen!==d.open){F().txOpen=d.open;const h=d.querySelector('summary .h');if(h)h.textContent=' · '+(d.open?'inklappen':'wijzigen')}},true);

@@ -125,7 +125,7 @@ function veldHtml(f,dr,fo){
 }
 function formHtml(){
   const f=F(),s=SCH[f.type],nw=!f.oud,eerst=!LIJSTEN.includes(scherm)?[]:f.type==='bedreiging'?['t','k','el','dekt']:f.type==='maatregel'?['t','f','x','el','dekt','bevat']:stroomJa(f.dr)?['code','t','van','naar','inVar','inSc']:[];
-  let fs=velden(f.type).filter(x=>(!x.als||x.als(f.dr))&&!(x.n==='y'&&stroomJa(f.dr)));/* een stroom is altijd een datastroom */if(eerst.length)fs=[...eerst.map(n=>fs.find(x=>x.n===n)),...fs.filter(x=>!eerst.includes(x.n))];
+  let fs=velden(f.type).filter(x=>(!x.als||x.als(f.dr))&&!(x.n==='y'&&stroomJa(f.dr))&&!(f.type==='bedreiging'&&['sc','va','gr'].includes(x.n)));/* een stroom is altijd een datastroom; scenario, variant en grens van een bedreiging volgen uit de transacties */if(eerst.length)fs=[...eerst.map(n=>fs.find(x=>x.n===n)),...fs.filter(x=>!eerst.includes(x.n))];
   const soort=f.type==='element'?(stroomJa(f.dr)?(scherm==='transacties'?'transactie':'stroom'):mens(f.dr)?'persoon':'systeem'):s.l.toLowerCase();
   const nieuwW=/^(scenario|systeem|verhaal|gevolg|pakket)$/.test(soort)?'Nieuw':'Nieuwe';
   let h=`<form id="form" novalidate>${forms.length>1?`<p class="sub" style="margin:0 0 8px">Hoort bij ${esc(forms.at(-2).dr.id)}. Na bewaren ga je daar verder.</p>`:''}<h2>${nw?`${nieuwW} ${soort}`:`${esc(f.oud)} wijzigen`}</h2>`;
@@ -133,7 +133,7 @@ function formHtml(){
   if(f.stop)h+=`<p class="melding" role="alert" style="margin:12px 0 0">Je hebt wijzigingen die nog niet bewaard zijn. Bewaar ze of annuleer.</p>`;
   if(f.type==='gevolg')h+=`<p class="melding" style="margin:12px 0 0">De gevolgen zijn een gesloten lijst. Alleen de expertgroep besluit over een wijziging.<br><label style="display:flex;gap:9px;margin-top:6px;font-weight:600"><input type="checkbox" data-f="akk" ${f.dr.akk?'checked':''}> De expertgroep heeft dit besloten</label>${f.fout.akk?`<span class="fout">${f.fout.akk}</span>`:''}</p>`;
   let half=[];const spoel=()=>{if(half.length){h+=`<div class="twee">${half.join('')}</div>`;half=[]}};
-  const kaartV=stroomJa(f.dr)&&scherm==='transacties',volgt=f.type==='bedreiging'?['sc','va','gr']:kaartV?['over','stap']:[];let vg='';
+  const kaartV=stroomJa(f.dr)&&scherm==='transacties',volgt=kaartV?['over','stap']:[];let vg='';
   fs.forEach(x=>{const c=veldHtml(x,f.dr,f.fout);if(volgt.includes(x.n)){vg+=c;if(x.n!==volgt.at(-1))return;spoel();h+=kaartV?`<details class="volgt"><summary>Voor de kaart: grens en stap</summary><p class="h">Een stap groepeert stromen op de kaart, bijvoorbeeld een verzoek en het antwoord. Mag leeg blijven.</p>${vg}</details>`:`<details class="volgt"><summary>Scenario, variant en grens</summary><p class="h">Deze volgen uit de plekken hierboven. Meestal hoef je hier niets te wijzigen.</p>${vg}</details>`;return}if(x.half)half.push(c);else{spoel();h+=c}});spoel();
   h+=veldHtml({n:'id',l:'ID',k:'text',h:nw?'':'Een nieuwe ID wijzigt ook alle verwijzingen.'},f.dr,f.fout);
   if(f.type==='partij'&&!nw&&scherm==='kaart'&&!bt&&volgorde().pas.includes(f.oud))h+=`<div class="v"><span class="n" style="font-weight:700">Plaats op de kaart</span><p class="h">Geldt alleen voor deze variant.</p><div class="rijtje" style="margin-top:4px"><button type="button" class="knop klein" data-a="schuifpa" data-v="-1">Naar links</button><button type="button" class="knop klein" data-a="schuifpa" data-v="1">Naar rechts</button>${pak(va)?.po?'<button type="button" class="knop klein" data-a="autopa">Automatisch</button>':''}</div></div>`;
