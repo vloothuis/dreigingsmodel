@@ -63,6 +63,7 @@ function gevolgenVanWeg(id){
   const n=RELS.reduce((a,r)=>a+db.rel[r].filter(p=>p.some(x=>weg.includes(x))).length,0)+db.bedreiging.reduce((a,t)=>a+['el','sc','va','gr','door'].reduce((b,k)=>b+(t[k]||[]).filter(x=>weg.includes(x)).length,0),0)+db.maatregel.filter(m=>m.dep===id||m.tv===id).length+[...Object.keys(db.bs),...Object.keys(db.rest)].filter(k=>k.split('/').includes(id)).length;
   return (s.length?`Ook ${s.length>1?`deze ${s.length} stromen verdwijnen`:'deze stroom verdwijnt'}: ${s.map(x=>x.id).join(', ')}. `:'')+(n?`${n} ${n>1?'koppelingen verdwijnen':'koppeling verdwijnt'} ook.`:'Er zijn geen koppelingen.');
 }
+const wegFout=f=>f.type==='gevolg'&&!f.dr.akk?'Bevestig eerst dat de expertgroep dit heeft besloten.':'';
 function verwijder(id){const t=typeVan(id);doe(`${id} is verwijderd.`,()=>{[...aanhang(id).map(x=>x.id),id].forEach(x=>{vervang(x,null);const y=typeVan(x);db[y]=db[y].filter(z=>z.id!==x)})})}
 function schuif(type,id,r,groep){const l=db[type],g=groep||l,i=g.findIndex(x=>x.id===id),j=i+r;if(j<0||j>=g.length)return;const a=l.indexOf(g[i]),b=l.indexOf(g[j]);doe('De volgorde is gewijzigd.',()=>{[l[a],l[b]]=[l[b],l[a]]})}
 
@@ -530,7 +531,7 @@ const A={
   chipweg(v,b){const n=b.dataset.n;F().dr[n]=F().dr[n].filter(x=>x!==v);F().vuil=true;tekenZij();$('#f_'+n)?.focus()},
   annuleer(){forms.pop();teken();if(F())focusForm()},
   wegvraag(){F().weg=true;tekenZij();$('[data-a=wegja]').scrollIntoView({block:'center'});$('[data-a=wegnee]').focus()},wegnee(){F().weg=false;tekenZij()},
-  wegja(){const f=F();if(f.type==='gevolg'&&!f.dr.akk){f.fout={akk:'Bevestig eerst dat de expertgroep dit heeft besloten.'};tekenZij();$('#zij').scrollTo(0,0);return}forms=[];verwijder(f.oud);teken()},
+  wegja(){const f=F(),w=wegFout(f);if(w){f.fout={akk:w};tekenZij();$('#zij').scrollTo(0,0);return}forms=[];verwijder(f.oud);teken()},
   schuifpa(v){const id=F().oud,l=volgorde().pas,i=l.indexOf(id),j=i+ +v;if(i<0||j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];doe('De plaats op de kaart is gewijzigd.',()=>{pak(va).po=l});teken()},
   autopa(){doe('De kaart kiest weer zelf de volgorde.',()=>{delete pak(va).po});teken()},
   schuifst(v){schuif('element',plek,+v,stromen());teken()},

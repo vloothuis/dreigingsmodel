@@ -435,6 +435,10 @@ const GIDS=[
  [
   "Samenwerken",
   "Werk niet tegelijk in hetzelfde bestand. Chrome en Edge waarschuwen als iemand anders het bestand heeft gewijzigd. Andere browsers maken steeds een nieuwe download.\n\nDe app legt niet vast wie iets besloot. Schrijf dat zelf in de toelichting."
+ ],
+ [
+  "Meewerken met een agent",
+  "Een agent is een programma, zoals Claude, dat voor jou in het model werkt. Dat kan op twee manieren.\n\n**Via het bestand.** Open het bestand in Chrome of Edge. De agent wijzigt het bestand op je computer. De app ziet dat binnen een paar seconden en laadt het opnieuw. Heb je zelf iets gewijzigd dat nog niet is opgeslagen? Dan kies je per verschil wat je overneemt. Elke overname kun je ongedaan maken.\n\n**Via de console.** Een agent die de browser bestuurt, gebruikt window.dreigingsmodel. Wat hij invoert, gaat door dezelfde controle als het formulier.\n\n**Automatisch opslaan.** In Chrome en Edge slaat de app zelf op, 2 seconden na een wijziging. Volgen en automatisch opslaan zet je uit onder Bestand.\n\nKijk altijd na wat een agent deed. De app weet niet wie een wijziging maakte."
  ]
 ];
 UITLEG.bedreiging.door=['Welke partij of persoon veroorzaakt dit, door opzet of een vergissing?','**Waarvoor:** zo zie je onder Raster, Per partij of persoon, alles wat dezelfde partij of persoon kan doen, in alle uitwisselingen samen.\n\nLaat dit leeg als het van buiten komt, zoals een storing op het netwerk.\n\nSchrijf de bedreiging zelf nog steeds vanuit de bronhouder: wat overkomt de bronhouder? Hoe iemand binnenkwam, hoort in een verhaal.'];

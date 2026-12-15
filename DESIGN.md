@@ -399,6 +399,102 @@ bedreigingen zijn daaruit afgeleid en herschreven vanuit B. Het is een concept; 
 expertgroep moet het nog beoordelen. Er is geen koppeling met de gids: wijzigt die,
 dan wijzigt het startmodel niet mee.
 
+## Meewerken met een agent
+
+Een agent, zoals Claude, kan op twee manieren meewerken. Beide werken zonder server
+en zonder verbinding naar buiten.
+
+### Gekoppeld bestand volgen
+
+In Chrome en Edge onthoudt de app het bestand dat je opende of opsloeg. De agent
+wijzigt dat bestand op schijf. De app ziet de wijziging en neemt die over.
+
+- **Kijken.** Zolang het tabblad zichtbaar is, kijkt de app elke 3 seconden naar de
+  datum en grootte van het bestand. Alleen als die anders zijn, leest hij de inhoud.
+  Is de inhoud gelijk aan wat de app het laatst las of schreef, dan gebeurt er niets.
+  Een verborgen tabblad kijkt niet; bij terugkomen kijkt het meteen.
+- **Controle.** De nieuwe inhoud gaat door `lees()`, met migraties en de volledige
+  controle. Lukt dat niet, bijvoorbeeld omdat het bestand half geschreven is, dan
+  probeert de app het de volgende keer opnieuw. Na drie mislukte pogingen op rij
+  meldt hij de fout één keer. Hij schrijft nooit terug naar aanleiding van een
+  wijziging van buiten.
+- **Geen eigen wijzigingen.** Heb je niets gewijzigd sinds het laatste lezen of
+  opslaan, dan vervangt de app het model. Dat is één stap die je ongedaan kunt
+  maken. Scherm en keuze blijven staan als ze nog bestaan. Een melding zegt dat het
+  bestand buiten de app is gewijzigd.
+- **Wel eigen wijzigingen.** Dan opent de app Actualiseren met het bestand als
+  ander model. Jij kiest per verschil. Kies je **Neem over**, dan geldt het bestand
+  als gelezen. Opslaan waarschuwt dan niet meer voor die wijziging. Kies je
+  Annuleer, dan vraagt de app niet opnieuw naar dezelfde inhoud. Opslaan waarschuwt
+  dan wel, net als bij een wijziging door een ander.
+- **Niet alles past.** Valt bij de controle iets weg, dan vervangt de app het model
+  niet stil. Hij toont eerst wat wegvalt en opent daarna Actualiseren. Is het
+  model in het bestand gelijk aan het open model, dan onthoudt de app alleen de
+  nieuwe inhoud.
+- **PDF.** Heeft een ander programma een PDF gewijzigd, dan neemt de app die niet
+  over. Hij meldt dat één keer. Open het bestand opnieuw om het te zien.
+- **Wachten.** Staat er een formulier open met wijzigingen, dan wacht de app tot je
+  het bewaart of annuleert. De app wacht ook zolang Actualiseren of een venster
+  open staat, en tijdens het opslaan.
+- **Uitzetten.** Onder Bestand staat "Wijzigingen in het bestand volgen". Dat staat
+  aan zodra er een gekoppeld bestand is.
+- Firefox en Safari kennen geen gekoppeld bestand. Daar werkt alleen de console.
+
+### Automatisch opslaan
+
+In Chrome en Edge slaat de app zelf op in het gekoppelde bestand.
+
+- **Wanneer.** 2 seconden nadat de laatste wijziging is bewaard. Een open formulier
+  met wijzigingen telt niet: de app wacht tot je het bewaart of annuleert. Tijdens
+  Actualiseren slaat de app ook niet op.
+- **Hoe.** Precies zoals Opslaan: eerst het bestand opnieuw lezen. Is het buiten de
+  app gewijzigd, dan schrijft de app niet. Dan volgt dezelfde weg als bij
+  "Gekoppeld bestand volgen": Actualiseren met het bestand als ander model.
+- **Fout.** Mislukt het schrijven, dan meldt de app dat één keer. Het model blijft
+  "Niet opgeslagen" en de herstelkopie blijft staan. De volgende wijziging probeert
+  het opnieuw.
+- **Toestemming.** Na Openen mag de browser alleen lezen. De app kan niet zelf om
+  schrijfrecht vragen; dat kan alleen na een klik of toets. Tot je één keer zelf
+  opslaat, meldt de app dat één keer.
+- **Na Annuleer in Actualiseren** schrijft de app niet automatisch over de
+  wijziging van buiten heen. Sla zelf op; de app waarschuwt dan zoals altijd.
+- **Uitzetten.** Onder Bestand staat "Automatisch opslaan". Het staat aan zodra er
+  een gekoppeld bestand is. De status bovenaan zegt "Automatisch opgeslagen".
+- Firefox en Safari kennen geen gekoppeld bestand. Daar blijft de herstelkopie de
+  vangnet; downloaden gebeurt alleen als jij dat vraagt.
+
+### Console voor een agent
+
+De app heeft een klein object `window.dreigingsmodel`. Een agent die de browser
+bestuurt, zoals Claude in Chrome, gebruikt het om mee te kijken en in te voeren.
+
+| Functie | Doet |
+| --- | --- |
+| `versie` | Datamodel versie. |
+| `model()` | Een kopie van het model als modeltekst (JSON). |
+| `waar()` | Scherm, gekozen bedreiging, maatregel en transactie, en het open formulier. |
+| `ga(scherm, id)` | Gaat naar een scherm en kiest daar een onderdeel. |
+| `zet(soort, velden)` | Maakt of wijzigt een onderdeel. |
+| `weg(soort, id)` | Verwijdert een onderdeel, met dezelfde regels als de knop. |
+| `controle()` | De punten van het scherm Controle als lijst. |
+
+- `zet` en `weg` gaan door dezelfde controle als het formulier. Elke aanroep is één
+  stap die je ongedaan kunt maken. Een fout komt terug als `{fout}`, met dezelfde
+  tekst als in het formulier.
+- `zet` zonder `id` maakt een nieuw onderdeel met het volgende nummer. Met een `id`
+  dat bestaat, wijzigt `zet` alleen de velden die je noemt. De velden heten zoals in
+  het formulier, ook koppelingen zoals `dekt`, `bevat` en `el`.
+- `zet` neemt alleen waarden aan die het formulier ook kan geven: tekst, een waarde
+  uit de keuzelijst, of een nummer dat in de keuzelijst staat. Daarna gaat het hele
+  model door `lees()`, net als bij Actualiseren. Past het niet, dan verandert er
+  niets.
+- Gevolgen zijn een gesloten lijst. De console wijzigt en verwijdert ze niet.
+  Beschikbaarheid, effect per bedreiging en restrisico zet de console niet.
+- De console schrijft zelf niets naar schijf. Staat automatisch opslaan aan, dan
+  slaat de app een wijziging via de console op zoals elke andere wijziging.
+- Staat er een formulier open met wijzigingen, dan weigeren `zet`, `weg` en `ga`.
+  Een open formulier zonder wijzigingen sluit de console eerst.
+
 ## Dreigingsmodel
 
 Het gaat om de gebruiker en om bronhouders die in het model staan. Grenzen:
@@ -439,6 +535,13 @@ dezelfde browser, en tussen gebruikers die een bestand delen.
 | L32 | T | Een stroom krijgt later een variant, en de bedreigingen erop blijven buiten die variant. | Bij bewaren van de stroom krijgen de bedreigingen op die stroom de nieuwe variant en het scenario erbij. |
 | L33 | T, D | Een maatregel bestaat via andere uit zichzelf. Dekking rekenen loopt dan eindeloos door. | Bewaren weigert een kring. Openen haalt kringen weg en meldt dat. Rekenen onthoudt wat al bezocht is. |
 | L34 | T | Bij het omzetten van een oud bestand gaat de keuze per variant verloren, en niemand ziet dat. | De omzetting zet variant, keuze en reden in de beschrijving, en meldt de omzetting bij openen. |
+| L35 | T | De app leest een half geschreven bestand. | `lees()` controleert alles. Een mislukte poging telt niet; de app probeert later opnieuw en schrijft nooit terug. |
+| L36 | T, R | Een wijziging van buiten overschrijft werk dat de gebruiker nog niet opsloeg. | Bij eigen wijzigingen gaat het via Actualiseren. Een open formulier blokkeert het overnemen. Overnemen is één stap die je ongedaan kunt maken. |
+| L37 | R | De gebruiker ziet niet dat een agent iets wijzigde. | Een melding bij elke overname. Actualiseren toont elk verschil. Elke console-aanroep is een eigen stap in Ongedaan maken. |
+| L38 | E, T | Een andere pagina of een script roept de console aan. | Een andere herkomst kan niet bij `window`. Elk `file://`-bestand heeft in Chrome een eigen herkomst. Een script dat al in de pagina draait, kon het model al wijzigen; de console geeft het niet meer macht. Op `github.io` kan een pagina van dezelfde eigenaar de app in een venster openen en de console gebruiken; zie L22. Invoer gaat door dezelfde controle en `esc` als het formulier (L1), en alleen met waarden die het formulier ook kan geven. Gevolgen wijzigt de console niet. |
+| L39 | D | Kijken naar een groot bestand vertraagt de app. | Eerst alleen datum en grootte. Geen kijken als het tabblad verborgen is. |
+| L40 | T | Automatisch opslaan schrijft een vergissing meteen naar het gedeelde bestand. | Ongedaan maken werkt daarna nog, en opslaan schrijft dan de herstelde versie. Uitzetten kan. Staat het bestand in versiebeheer, dan blijft een oudere versie terug te halen. |
+| L41 | T | Automatisch opslaan en een agent schrijven tegelijk. Eén wijziging gaat verloren. | Voor elk schrijven leest de app het bestand opnieuw en schrijft niet als het anders is. Er blijft een kort moment tussen lezen en schrijven, zoals bij gewoon Opslaan. |
 | L28 | T | Een expert wijzigt via een bedreiging een maatregel, en die verandert ook bij andere bedreigingen. | Het maatregelformulier toont bij Dekt bedreigingen alle bedreigingen waar hij bij hoort. Bewaren meldt de wijziging en is ongedaan te maken. |
 
 ## Testen
@@ -453,6 +556,9 @@ dezelfde browser, en tussen gebruikers die een bestand delen.
 - Opslag, met echte bestandsverwijzingen uit de privé-opslag van de browser op
   localhost (die werkt niet bij `file://`): opslaan, opslaan tijdens een wijziging, wijziging door een ander, mislukt schrijven, herstellen, wissen,
   volle opslag.
+- Meewerken met een agent, met een nagemaakt bestand: volgen (niets, overnemen,
+  Actualiseren, kapot bestand, open formulier, uitzetten), automatisch opslaan
+  (opslaan, wachten, wijziging van buiten, fout, uitzetten) en de console.
 - Alle schermen, ook met een leeg model.
 - Policy: een ingevoegd script draait niet.
 - Downloaden en openen zonder File System Access API.

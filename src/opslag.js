@@ -14,7 +14,7 @@ async function bezet(){try{return new Set((await navigator.locks.query()).held.m
 const concept=()=>forms.some(f=>f.vuil)||!!$('#neet')?.value.trim();
 const gewijzigd=()=>nu!==B.basis;
 /* Na elke wijziging, ook na ongedaan maken: status bijwerken en herstelkopie plannen */
-function naWijziging(){nu=naarTekst(db);tekenStatus();clearTimeout(kopieT);kopieT=setTimeout(schrijfKopie,300)}
+function naWijziging(){nu=naarTekst(db);tekenStatus();clearTimeout(kopieT);kopieT=setTimeout(schrijfKopie,300);planAuto()}
 function schrijfKopie(){
   clearTimeout(kopieT);kopieT=0;if(!B.id)return;
   try{if(gewijzigd())localStorage.setItem(KOPIE+B.id,JSON.stringify({tijd:new Date().toISOString(),bestand:B.bestand||B.bron,tekst:naarTekst(db,0)}));else localStorage.removeItem(KOPIE+B.id);kopieFout=false}
@@ -34,7 +34,7 @@ const wisKopie=id=>{try{localStorage.removeItem(KOPIE+id)}catch{}};
 /* Een model openen begint altijd schoon: geen ongedaan maken, formulieren of bestand van het vorige model. */
 function begin(m,{handle=null,bestand='',tekst=null,bron='',vorm='',nieuw=false}={}){
   if(kopieT)schrijfKopie();
-  db=m;B={id:nieuwKey(),handle,bestand,tekst,basis:null,down:null,bron,vorm};neemSlot(B.id);kopieFout=false;
+  db=m;B={id:nieuwKey(),handle,bestand,tekst,basis:null,down:null,bron,vorm,auto:false};neemSlot(B.id);kopieFout=false;volgReset();
   act=null;terugL=[];vooruit=[];forms=[];dr=null;raakAan=false;dw='uit';wie='';stap='';plek=bt=null;bm='';herkomst='kaart';verbind=null;neeL=null;heel=false;regT='bedreiging';zoek='';sc=va=undefined;$('#toast').hidden=true;
   tt='';kiesT=kiesM=kiesX=zoekT=zoekM=zoekX='';scherm=thuis();herstelKeuze();nu=naarTekst(db);if(nieuw)B.basis=nu;naWijziging();teken();
 }
@@ -72,15 +72,16 @@ async function openen(){
   let k;try{k=await kiesBestand()}catch(e){if(e.name!=='AbortError')await meld('Openen lukt niet',P('De browser kon het bestand niet lezen.'));return false}
   return laad(k.f,k.h);
 }
-/* Leest een PDF of JSON. Geeft niets als het niet lukt; de gebruiker weet dan al waarom. */
-async function leesBestand(f){
-  const nee=async w=>{await meld('Openen lukt niet',P(esc(w)));return null};
-  if(f.size>PDFGRENS.bytes)return nee('Het bestand is te groot. De grens is 25 MB voor een PDF en 5 MB voor een ander bestand.');
+/* Leest een PDF of JSON zonder iets te vragen. Geeft {fout} als het niet lukt. */
+async function leesStil(f){
+  if(f.size>PDFGRENS.bytes)return {fout:'Het bestand is te groot. De grens is 25 MB voor een PDF en 5 MB voor een ander bestand.'};
   let ruw,tekst,gaaf=true,pdf;
-  try{const b=new Uint8Array(await f.arrayBuffer());ruw=ruwVan(b);pdf=isPdf(ruw);if(!pdf&&f.size>GRENS.bytes)return nee('Het bestand is te groot. De grens is 5 MB.');if(!pdf)tekst=new TextDecoder().decode(b)}catch{return nee('De browser kon het bestand niet lezen.')}
-  if(pdf){let r;try{r=await leesPdf(ruw)}catch{r={fout:'De PDF is beschadigd.'}}if(r.fout)return nee(r.fout);({tekst,gaaf}=r)}
+  try{const b=new Uint8Array(await f.arrayBuffer());ruw=ruwVan(b);pdf=isPdf(ruw);if(!pdf&&f.size>GRENS.bytes)return {fout:'Het bestand is te groot. De grens is 5 MB.'};if(!pdf)tekst=new TextDecoder().decode(b)}catch{return {fout:'De browser kon het bestand niet lezen.'}}
+  if(pdf){let r;try{r=await leesPdf(ruw)}catch{r={fout:'De PDF is beschadigd.'}}if(r.fout)return {fout:r.fout};({tekst,gaaf}=r)}
   return {tekst,ruw,gaaf,pdf};
 }
+/* Geeft niets als het niet lukt; de gebruiker weet dan al waarom. */
+async function leesBestand(f){const q=await leesStil(f);if(q.fout){await meld('Openen lukt niet',P(esc(q.fout)));return null}return q}
 async function laad(f,h){
   const q=await leesBestand(f);if(!q)return false;const {tekst,ruw,gaaf,pdf}=q;
   const m=await controleer(tekst);if(!m)return false;
@@ -140,13 +141,13 @@ async function inhoud(vorm){
   return r?.db&&!r.weg.length&&naarTekst(r.db)===tekst?{tekst,bytes}:null;
 }
 const geenPdf=async()=>{const k=await vraag('Een PDF maken lukt niet',P('De app kan dit model niet uit een PDF teruglezen. Het is te groot, of een onderdeel is niet goed ingevuld. Sla het model op als JSON. Je werk is nog niet opgeslagen.'),[['json','Sla op als JSON'],['','Annuleer']]);bezig=false;return k==='json'?opslaanAls('json'):false};
-async function schrijf(h,vorm){
-  const id=B.id,i=await inhoud(vorm);if(!i)return geenPdf();
+async function schrijf(h,vorm,stil){
+  const id=B.id,i=await inhoud(vorm);if(!i)return stil?false:geenPdf();
   const {tekst,bytes}=i;let w;
   try{w=await h.createWritable();await w.write(bytes);await w.close()}
-  catch(e){try{await w?.abort()}catch{}return anders('Het schrijven is mislukt.')}
+  catch(e){try{await w?.abort()}catch{}return stil?false:anders('Het schrijven is mislukt.')}
   if(B.id!==id)return true;
-  Object.assign(B,{handle:h,bestand:h.name,tekst:ruwVan(bytes),vorm,basis:tekst,down:null,bron:''});naWijziging();schrijfKopie();return true;
+  Object.assign(B,{handle:h,bestand:h.name,tekst:ruwVan(bytes),vorm,basis:tekst,down:null,bron:'',auto:!!stil});naWijziging();schrijfKopie();return true;
 }
 async function opslaanAls(vast){
   if(bezig||!formulierKlaar())return false;
@@ -163,9 +164,9 @@ async function download(vorm){
 }
 
 /* --- Kop, status en startscherm --- */
-const statusTekst=()=>bezig?'Bezig met opslaan …':!gewijzigd()?(B.bestand?`Opgeslagen in ${B.bestand}`:'Nog geen wijzigingen'):B.down===nu?'Gedownload':B.bestand?`Niet opgeslagen in ${B.bestand}`:'Niet opgeslagen';
+const statusTekst=()=>bezig?'Bezig met opslaan …':!gewijzigd()?(B.bestand?`${B.auto?'Automatisch opgeslagen':'Opgeslagen'} in ${B.bestand}`:'Nog geen wijzigingen'):B.down===nu?'Gedownload':B.bestand?`Niet opgeslagen in ${B.bestand}`:'Niet opgeslagen';
 function bestandMenu(){const t=navigator.platform?.startsWith('Mac')?'⌘':'Ctrl+';
-  return `<details class="menu" id="menu"><summary>Bestand</summary><div>${[['opslaan',`Opslaan <kbd>${t}S</kbd>`],['opslaanals',heeftFS()?'Opslaan als …':'Download een kopie'],['hernoem','Naam wijzigen …'],['actualiseer','Actualiseren met ander model …'],['lijstuit','Lijst kopiëren voor spreadsheet …'],['lijstin','Lijst overnemen uit spreadsheet …'],['openen','Openen …'],['nieuwmodel','Nieuw model …'],['start','Naar het startscherm']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</div></details><div class="doc"><b>${esc(db.naam||'Model zonder naam')}</b><span id="status" role="status"></span></div>`}
+  return `<details class="menu" id="menu"><summary>Bestand</summary><div>${[['opslaan',`Opslaan <kbd>${t}S</kbd>`],['opslaanals',heeftFS()?'Opslaan als …':'Download een kopie'],['hernoem','Naam wijzigen …'],['actualiseer','Actualiseren met ander model …'],['lijstuit','Lijst kopiëren voor spreadsheet …'],['lijstin','Lijst overnemen uit spreadsheet …'],['openen','Openen …'],['nieuwmodel','Nieuw model …'],['start','Naar het startscherm']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}${volgMenu()}</div></details><div class="doc"><b>${esc(db.naam||'Model zonder naam')}</b><span id="status" role="status"></span></div>`}
 function tekenStatus(){const s=$('#status');if(!s)return;const t=statusTekst()+(kopieFout?'. Geen herstelkopie. Sla nu op.':'');if(s.textContent!==t)s.textContent=t;s.classList.toggle('let',kopieFout);document.title=(gewijzigd()&&B.down!==nu?'• ':'')+(db.naam||'Dreigingsmodel')}
 let kopL=[];
 async function naarStart(){schrijfKopie();if(B.id)vrij=B.id;B.id='';losLock?.();losLock=null;kopL=await kopieen();scherm='start';forms=[];terugL=[];vooruit=[];$('#toast').hidden=true;document.title='Dreigingsmodel';teken()}

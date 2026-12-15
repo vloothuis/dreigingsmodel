@@ -29,6 +29,31 @@ conceptgids [Generieke Functies](https://github.com/minvws/generiekefuncties-doc
 De bedreigingen en maatregelen zijn in eigen woorden opgeschreven. Het is een concept,
 geen officieel document, en nog niet beoordeeld.
 
+## Meewerken met een agent
+
+Een agent, zoals Claude, kan op twee manieren meewerken. Zie ook
+[DESIGN.md](DESIGN.md), "Meewerken met een agent".
+
+**Via het bestand.** Open het modelbestand in Chrome of Edge en sla het één keer op.
+Laat de agent daarna hetzelfde JSON-bestand op schijf wijzigen. De app kijkt elke
+3 seconden en laadt het bestand opnieuw. Heb je zelf niet-opgeslagen wijzigingen, dan
+opent Actualiseren. De app slaat je eigen wijzigingen na 2 seconden zelf op. Beide
+zet je uit onder Bestand.
+
+**Via de console.** Een agent die de browser bestuurt, gebruikt `window.dreigingsmodel`:
+
+```js
+const d = window.dreigingsmodel;
+d.model();                                   // het model als JSON-tekst
+d.zet('maatregel', {t: 'Nieuwe maatregel', f: 'voorkomen', dekt: ['T01']}); // {id} of {fout}
+d.zet('maatregel', {id: 'M07', x: 'Werkt niet als ...'});                  // alleen dit veld
+d.weg('maatregel', 'M07');
+d.ga('bedreigingen', 'T01'); d.waar(); d.controle();
+```
+
+De velden heten zoals in `SCH` in `src/model.js`. Elke aanroep is één stap in
+Ongedaan maken. De console slaat zelf niets op.
+
 ## De app wijzigen
 
 Het ontwerp en het dreigingsmodel van de app zelf staan in [DESIGN.md](DESIGN.md).

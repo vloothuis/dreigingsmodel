@@ -12,7 +12,7 @@ const test=async(n,fn)=>{const c=await b.newContext({viewport:{width:1440,height
 const wacht=async(p,s)=>{const t=Date.now();while(!await p.evaluate(`!!(${s})`)){if(Date.now()-t>5000)throw Error('wacht op '+s);await new Promise(r=>setTimeout(r,40))}};
 const knop=(p,n)=>p.getByRole('button',{name:n,exact:true}).click();
 /* kies-vensters vervangen door bestanden in de privé-opslag van de browser; de rest van de code is echt */
-const kiezer=p=>p.evaluate(`(async()=>{const d=await navigator.storage.getDirectory();window.tb=async(n,t)=>{const h=await d.getFileHandle(n,{create:true});if(t!==undefined){const w=await h.createWritable();await w.write(t);await w.close()}return h};window.lb=async n=>(await (await d.getFileHandle(n)).getFile()).text();window.doel='a.json';window.showOpenFilePicker=async()=>[await tb(doel)];window.showSaveFilePicker=async o=>{window.voorstel=o.suggestedName;return tb(doel)}})()`);
+const kiezer=p=>p.evaluate(`(async()=>{clearInterval(V.t);V.ms=1e9;const d=await navigator.storage.getDirectory();window.tb=async(n,t)=>{const h=await d.getFileHandle(n,{create:true});if(t!==undefined){const w=await h.createWritable();await w.write(t);await w.close()}return h};window.lb=async n=>(await (await d.getFileHandle(n)).getFile()).text();window.doel='a.json';window.showOpenFilePicker=async()=>[await tb(doel)];window.showSaveFilePicker=async o=>{window.voorstel=o.suggestedName;return tb(doel)}})()`);
 const naarKaart=async p=>{await p.waitForSelector('.tt,#kaart');await p.evaluate(`A.scherm('kaart')`);await p.waitForSelector('#kaart svg')};
 const voorbeeld=async p=>{await p.goto(url);await kiezer(p);await knop(p,'Bekijk het voorbeeld');await naarKaart(p)};
 const opslaan=p=>p.keyboard.press('Control+s');
@@ -235,4 +235,44 @@ await test('snelheid op de grens',async p=>{await p.goto(url);const r=await p.ev
   for(let i=0;i<np;i++)d.partij.push({id:'PA'+i,t:'p'+i,soort:''});for(let i=0;i<ns;i++){d.element.push({id:'E'+i,t:'e'+i,y:'proces'});d.rel.bijPa.push(['E'+i,'PA'+i%np])}
   for(let i=0;i<nf;i++){d.element.push({id:'F'+i,t:'f'+i,y:'datastroom'});d.rel.van.push(['F'+i,'E'+i*7%ns]);d.rel.naar.push(['F'+i,'E'+(i*7+1+i%5)%ns])}d.element.forEach(e=>{d.rel.inVar.push([e.id,'V1']);d.rel.inSc.push([e.id,'S1'])});
   for(let i=0;i<nt;i++)d.bedreiging.push({id:'T'+i,t:'t',el:['F'+i%nf],sc:['S1'],va:['V1'],gr:[]});const q=lees(naarTekst(d));if(q.fout||q.weg.length)throw Error(q.fout||q.weg[0]);const t=performance.now();begin(q.db);const k=performance.now()-t;const t2=performance.now();A.scherm('controle');A.scherm('dreiging');uit.push([np,ns,nf,nt,Math.round(k),Math.round(performance.now()-t2)])}return uit})()`);console.log('     partijen, systemen, stromen, bedreigingen, kaart ms, lijsten ms: '+JSON.stringify(r));return r.every(x=>x[4]<3000&&x[5]<3000)});
+/* Meewerken met een agent. Een nagemaakt bestand: nf is de inhoud, sn de geschreven teksten. De timers staan stil; de test kijkt zelf met volgNu en bewaarAutoNu. */
+const nep=async p=>{await voorbeeld(p);await p.evaluate(`(()=>{const t=naarTekst(db);window.nf=new File([t],'n.json',{lastModified:1});window.sn=[];
+  window.nh={name:'n.json',getFile:async()=>nf,queryPermission:async()=>'granted',createWritable:async()=>{let d='';return {write:async b=>{d+=new TextDecoder().decode(b)},close:async()=>{nf=new File([d],'n.json',{lastModified:nf.lastModified+1});sn.push(d)},abort:async()=>{}}}};
+  window.buiten=f=>{const j=JSON.parse(naarTekst(db));f(j.model,j);nf=new File([typeof f==='string'?f:JSON.stringify(j)],'n.json',{lastModified:nf.lastModified+1})};
+  window.kapot=()=>{nf=new File(['{"formaat":"dreigingsmodel","ver'],'n.json',{lastModified:nf.lastModified+1})};
+  Object.assign(B,{handle:nh,bestand:'n.json',tekst:ruwVan(new TextEncoder().encode(t)),basis:t,vorm:'json'});naWijziging();teken()})()`)};
+const eis=(n,c)=>{if(!c)throw Error(n)};
+await test('bestand volgen: niets, overnemen, ongedaan maken en Actualiseren',async p=>{await nep(p);await p.evaluate(`A.scherm('bedreigingen');kiesT='T02';teken()`);
+  eis('ongewijzigd',await p.evaluate(`(async()=>{nf=new File([await nf.text()],'n.json',{lastModified:5});await volgNu();return !terugL.length&&!gewijzigd()&&$('#toast').hidden})()`));
+  eis('overnemen',await p.evaluate(`(async()=>{buiten(m=>m.bedreiging[0].t='Verzonnen wijziging van buiten');await volgNu();return db.bedreiging[0].t==='Verzonnen wijziging van buiten'&&terugL.length===1&&statusTekst().startsWith('Opgeslagen in n.json')&&$('#toast').textContent.includes('Het bestand is buiten de app gewijzigd en opnieuw geladen.')&&scherm==='bedreigingen'&&kiesT==='T02'})()`));
+  eis('ongedaan',await p.evaluate(`(async()=>{A.undo();if(db.bedreiging[0].t==='Verzonnen wijziging van buiten'||!gewijzigd())return false;await volgNu();return terugL.length===0&&scherm!=='act'})()`));
+  eis('actualiseren',await p.evaluate(`(async()=>{A.redo();doe('eigen',()=>{db.bedreiging[1].h='Eigen werk'});buiten(m=>m.maatregel[0].t='Andere verzonnen maatregel');await volgNu();if(scherm!=='act'||!act.volg)return false;const a=act;await volgNu();return act===a})()`));
+  return p.evaluate(`(async()=>{await A.actja();await volgNu();return scherm!=='act'&&B.tekst===ruwVan(new TextEncoder().encode(await nf.text()))&&db.bedreiging[1].h==='Eigen werk'&&gewijzigd()})()`)});
+await test('bestand volgen: kapot bestand, open formulier en uitzetten',async p=>{await nep(p);const voor=await p.evaluate(`naarTekst(db)`);
+  eis('kapot',await p.evaluate(`(async()=>{for(let i=0;i<3;i++){kapot();await volgNu();if(i<2&&!$('#toast').hidden)return false}const m=$('#toast').textContent.includes('kan het niet lezen');$('#toast').hidden=true;kapot();await volgNu();return m&&$('#toast').hidden})()`));
+  eis('model onaangeroerd',await p.evaluate(`naarTekst(db)`)===voor);
+  eis('formulier',await p.evaluate(`(async()=>{A.wijzig('T01');F().vuil=true;buiten(m=>m.bedreiging[0].t='Verzonnen tekst');await volgNu();if(db.bedreiging[0].t==='Verzonnen tekst'||!F())return false;A.annuleer();await volgNu();return db.bedreiging[0].t==='Verzonnen tekst'})()`));
+  return p.evaluate(`(async()=>{A.volg();if($('[data-a=volg]').getAttribute('aria-checked')!=='false')return false;buiten(m=>m.bedreiging[0].t='Nog een verzonnen tekst');await volgNu();return db.bedreiging[0].t==='Verzonnen tekst'})()`)});
+await test('automatisch opslaan',async p=>{await nep(p);
+  eis('opslaan',await p.evaluate(`(async()=>{doe('a',()=>{db.bedreiging[0].h='Auto één'});if(!V.at)return false;const ok=await bewaarAutoNu();const n=terugL.length;await volgNu();return ok&&sn.length===1&&sn[0]===naarTekst(db)&&statusTekst().startsWith('Automatisch opgeslagen')&&terugL.length===n&&scherm!=='act'})()`));
+  eis('formulier',await p.evaluate(`(async()=>{doe('b',()=>{db.bedreiging[0].h='Auto twee'});A.wijzig('T01');F().vuil=true;const ok=await bewaarAutoNu();forms=[];teken();return !ok&&sn.length===1})()`));
+  eis('buiten gewijzigd',await p.evaluate(`(async()=>{buiten(m=>m.maatregel[0].t='Verzonnen andere maatregel');const ok=await bewaarAutoNu();return !ok&&sn.length===1&&scherm==='act'&&!!act.volg})()`));
+  await p.evaluate(`(async()=>{A.actnee();sn.length=0;B.tekst=ruwVan(new TextEncoder().encode(await nf.text()))})()`);
+  eis('fout',await p.evaluate(`(async()=>{nh.createWritable=async()=>{throw Error('vol')};$('#toast').hidden=true;const ok=await bewaarAutoNu();const m=$('#toast').textContent.includes('Automatisch opslaan is mislukt');$('#toast').hidden=true;await bewaarAutoNu();return !ok&&m&&$('#toast').hidden&&!sn.length&&statusTekst().startsWith('Niet opgeslagen')})()`));
+  await wacht(p,`!kopieT&&Object.keys(localStorage).length===1`);
+  return p.evaluate(`(async()=>{nh.createWritable=async()=>({write:async()=>{},close:async()=>sn.push('x'),abort:async()=>{}});A.autoop();doe('c',()=>{db.bedreiging[0].h='Auto drie'});return !V.at&&!(await bewaarAutoNu())&&!sn.length&&$('[data-a=autoop]').getAttribute('aria-checked')==='false'})()`)});
+await test('console voor een agent',async p=>{await voorbeeld(p);return p.evaluate(`(()=>{const d=window.dreigingsmodel,eis=(n,c)=>{if(!c)throw Error(n)};
+  eis('bevroren',Object.isFrozen(d)&&d.versie===VERSIE);const n=terugL.length;
+  const a=d.zet('maatregel',{t:'Verzonnen controle bij de bronhouder',f:'voorkomen',dekt:['T01']});eis('maak '+JSON.stringify(a),a.id&&pak(a.id).t==='Verzonnen controle bij de bronhouder'&&R('dekt',a.id).includes('T01')&&terugL.length===n+1);
+  const b=d.zet('maatregel',{id:a.id,x:'Werkt niet als de verzonnen bron uitvalt'});eis('wijzig',b.id===a.id&&pak(a.id).x.startsWith('Werkt niet')&&pak(a.id).t.startsWith('Verzonnen')&&R('dekt',a.id).includes('T01')&&terugL.length===n+2);
+  eis('leeg',d.zet('bedreiging',{t:''}).fout?.includes('Vul dit in'));eis('keuze',d.zet('maatregel',{t:'x',f:'raar'}).fout?.includes('Kies uit'));eis('bestaat niet',d.zet('maatregel',{t:'x',dekt:['T999']}).fout);
+  eis('veld',d.zet('maatregel',{t:'x',zz:1}).fout);eis('gevolg',d.zet('gevolg',{id:'G01',t:'x'}).fout&&d.weg('gevolg','G01').fout);
+  const c=d.zet('maatregel',{t:'Verzonnen deel',bevat:[a.id]});eis('deel',c.id);const k=d.zet('maatregel',{id:a.id,bevat:[c.id]});eis('kring '+k.fout,k.fout?.includes('bestaat zelf al uit'));
+  eis('stappen',terugL.length===n+3);A.undo();eis('ongedaan',!pak(c.id)&&terugL.length===n+2);
+  eis('weg',d.weg('maatregel',a.id).id===a.id&&!pak(a.id)&&!db.rel.dekt.some(q=>q[0]===a.id));A.undo();eis('terug',!!pak(a.id));
+  A.wijzig('T01');F().vuil=true;eis('formulier',d.zet('maatregel',{t:'x'}).fout?.includes('formulier')&&d.weg('maatregel',a.id).fout&&d.ga('kaart').fout&&!!pak(a.id));forms=[];
+  const r=lees(d.model());eis('model',!r.fout&&!r.weg.length&&naarTekst(r.db)===d.model());
+  eis('ga',d.ga('bedreigingen','T01').scherm==='bedreigingen'&&d.waar().bedreiging==='T01'&&d.ga('kaart','T01').bedreiging==='T01'&&bt==='T01'&&d.ga('nergens').fout&&d.ga('kaart','X9').fout);
+  const g=d.controle();eis('controle',Array.isArray(g)&&g.every(x=>typeof x.kop==='string'&&x.items.every(i=>typeof i==='string')));
+  eis('stroom',d.zet('element',{y:'datastroom',t:'Verzonnen stroom'}).id?.startsWith('F'));return true})()`)});
 await b.close();srv.close();console.log(fout?`${fout} mislukt`:'Alles goed');process.exit(fout?1:0);

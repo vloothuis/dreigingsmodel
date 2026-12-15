@@ -124,8 +124,10 @@ async function pasToe(){
   const proef=lees(naarTekst(r));
   if(proef.fout||proef.weg.length){await meld('Overnemen lukt niet',P('Het resultaat is geen geldig model. Er is niets veranderd.')+`<ul class="wegl">${(proef.fout?[proef.fout]:proef.weg.slice(0,20)).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);return}
   if(db!==oudDb)return;
-  const n=hoeveel(D);act=null;scherm=thuis();
-  doe(n?`Overgenomen: ${n}.`:'Er is niets veranderd.',()=>{db=r;weg.forEach(i=>{if(!typeVan(i))return;[...aanhang(i).map(x=>x.id),i].forEach(x=>{const y=typeVan(x);if(!y)return;vervang(x,null);db[y]=db[y].filter(z=>z.id!==x)})})});teken();
+  const n=hoeveel(D),volg=act.volg;act=null;scherm=thuis();
+  doe(n?`Overgenomen: ${n}.`:'Er is niets veranderd.',()=>{db=r;weg.forEach(i=>{if(!typeVan(i))return;[...aanhang(i).map(x=>x.id),i].forEach(x=>{const y=typeVan(x);if(!y)return;vervang(x,null);db[y]=db[y].filter(z=>z.id!==x)})})});
+  /* van een gevolgd bestand: dat bestand geldt nu als gelezen */
+  if(volg&&B.handle===volg.h){B.tekst=volg.ruw;B.basis=volg.basis;B.auto=false;naWijziging()}teken();
 }
 function hoeveel(D){const {mee}=gaatMee(D),n=mee.size,v=D.anders.reduce((s,i)=>s+i.v.filter(q=>keuzeV(i,q)!=='a').length,0),w=teWissen(D).length;
   return [n&&`${n} ${n>1?'nieuwe onderdelen':'nieuw onderdeel'}`,v&&`${v} ${v>1?'gewijzigde velden':'gewijzigd veld'}`,w&&`${w} ${w>1?'verwijderingen':'verwijdering'}`].filter(Boolean).join(', ')}
