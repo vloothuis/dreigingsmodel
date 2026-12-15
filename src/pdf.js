@@ -90,22 +90,22 @@ function veldTekst(t,f,x){
 function pdfInhoud(D){
   D.nieuw();D.kop.push({t:'Over dit model',diep:1,p:0,y:D.h-D.r});
   D.tekst(db.naam||'Model zonder naam',{g:24,vet:1});D.ruimte(6);
-  D.tekst('Dreigingsmodel, opgeslagen op '+new Date().toLocaleString('nl-NL',{dateStyle:'long',timeStyle:'short'}));D.ruimte(10);
+  D.tekst('Dreigingsmodel, opgeslagen op '+new Date().toLocaleString('nl-NL',{dateStyle:'long',timeStyle:'short'}));D.tekst(`Datamodel versie ${VERSIE}`);D.ruimte(10);
   D.tekst('Deze PDF is te lezen en te bewerken',{g:12,vet:1});
   D.tekst('Het hele model zit als bijlage in dit bestand. Wie de PDF heeft, heeft dus ook alle gegevens. Open de PDF in de app Dreigingsmodel om verder te werken. De bijlage is leidend: een wijziging of opmerking in deze tekst verandert het model niet.',{g:10.5});D.ruimte(10);
   D.tekst('Inhoud van het model',{g:12,vet:1});TYPEN.filter(t=>db[t].length).forEach(t=>D.tekst(`${db[t].length} ${(db[t].length===1?SCH[t].l:SCH[t].lp).toLowerCase()}`));D.ruimte(10);
   D.tekst('Hoe lees je de kaarten?',{g:12,vet:1});
   D.tekst('Elke kolom is een systeem of persoon. Elke pijl is een bericht. De nummers geven de volgorde. Een stippellijn is de overgang naar een andere partij. Onder een pijl en in een blok staan de bedreigingen op die plek.');
   db.scenario.forEach(s=>varVan(s.id).forEach(v=>in_(s.id,v.id,()=>{
-    const fs=alleStromen(),ts=db.bedreiging.filter(t=>past(t)),ps=pakVan(v.id),titel=`${s.t}: ${v.t}`;
+    const fs=alleStromen(),ts=db.bedreiging.filter(t=>past(t)),titel=`${s.t}: ${v.t}`;
     D.nieuw();D.kopje(titel,1);
     if(v.b)D.tekst(v.b);if(s.b)D.tekst(s.b);D.ruimte(6);
     velden('scenario').filter(f=>f.k==='text'&&f.n!=='t'&&s[f.n]).forEach(f=>D.veld(f.l,s[f.n]));
     if(fs.length){D.kopje('Transacties',2);D.tabel([['Nr.',.05],['Transactie',.32],['Van',.2],['Naar',.2],['Bedreigingen',.23]],fs.map((f,i)=>[String(i+1),f.id+' '+korter(tit(f),160),...eind(f).map(e=>korter(pak(e)?.t)),ts.filter(t=>t.el.includes(f.id)).map(t=>t.id).join(', ')]))}
     if(ts.length){D.kopje('Bedreigingen en maatregelen',2);D.tabel([['Bedreiging',.5],['Maatregelen',.5]],ts.map(t=>[`${t.id} ${korter(naam(t))}`,mt(t).map(m=>`${m.id} ${korter(m.t)}`).join('\n')||'Nog geen maatregel']))}
-    ps.forEach(p=>{D.kopje(`Pakket ${p.id} ${korter(p.t)}${p.gekozen?' (gekozen)':''}`,2);if(p.b)D.tekst(p.b);if(p.kw)D.veld('Waarom gekozen?',p.kw);mistDep(p.id).forEach(x=>D.tekst(x));
-      D.tabel([['Bedreiging',.28],['Maatregelen in dit pakket',.24],['Wat kan de bronhouder nog overkomen?',.28],['Besluit',.2]],ts.map(t=>{const r=rest(p.id,t.id);return [`${t.id} ${korter(naam(t))}`,pm(p.id,t).map(m=>m.id).join(', ')||'Geen',r.t||'',[BESLUIT[r.b||'open'],r.n].filter(Boolean).join('. ')]}))});
     pdfKaart(D,titel)})));
+  const rs=Object.keys(db.rest).sort();if(rs.length){D.nieuw(595,842);D.kopje('Wat blijft over',1);D.tekst('Per maatregel en bedreiging: wat de bronhouder nog kan overkomen, en het besluit daarover.');
+    D.tabel([['Maatregel',.22],['Bedreiging',.22],['Wat kan de bronhouder nog overkomen?',.34],['Besluit',.22]],rs.map(k=>{const [m,t]=k.split('/'),r=db.rest[k];return [`${m} ${korter(pak(m)?.t)}`,`${t} ${korter(naam(pak(t)))}`,r.t||'',[BESLUIT[r.b||'open'],r.n].filter(Boolean).join('. ')]}))}
   TYPEN.filter(t=>db[t].length).forEach((t,i)=>{D.nieuw(595,842);D.kopje('Alle '+SCH[t].lp.toLowerCase(),1);
     db[t].forEach(x=>{D.kopje(`${x.id} ${korter(naam(x),200)}`,3);velden(t).forEach(f=>{const s=veldTekst(t,f,x);if(s&&!(f.n==='t'&&s===naam(x)))D.veld(f.l,s)})})});
 }
@@ -121,7 +121,7 @@ function maakPdf(){
   const top=kind(-1);
   bij(`<</Type/Catalog/Pages 2 0 R/Lang(nl-NL)/ViewerPreferences<</DisplayDocTitle true>>/PageMode/UseOutlines/Outlines 8 0 R/Names<</EmbeddedFiles<</Names[${hex(bn)} 7 0 R]>>>>/AF[7 0 R]>>`);
   bij(`<</Type/Pages/Count ${N}/Kids[${D.p.map((_,i)=>nP(i)+' 0 R').join(' ')}]>>`);
-  bij(`<</Title ${utf16(titel)}/Creator ${utf16('Dreigingsmodel')}/Producer ${utf16('Dreigingsmodel')}>>`);
+  bij(`<</Title ${utf16(titel)}/Subject ${utf16('Datamodel versie '+VERSIE)}/Datamodelversie ${VERSIE}/Creator ${utf16('Dreigingsmodel')}/Producer ${utf16('Dreigingsmodel')}>>`);
   ['Helvetica','Helvetica-Bold'].forEach(f=>bij(`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`));
   bij(`<</Type/EmbeddedFile/Subtype/application#2Fjson/Params<</Size ${json.length}>>/Length ${json.length}>>\nstream\n${json}\nendstream`);
   bij(`<</Type/Filespec/F ${hex(bn)}/UF ${utf16(bn)}/EF<</F 6 0 R/UF 6 0 R>>/AFRelationship/Source/Desc ${utf16('Het model. Open deze PDF in de app Dreigingsmodel.')}>>`);

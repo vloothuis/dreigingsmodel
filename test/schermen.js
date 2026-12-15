@@ -22,8 +22,8 @@ step('unlink',()=>{c('[data-a=los][data-n=leidt]');return !R('leidt','T01').leng
 step('rename id updates refs',()=>{a('wijzig','T01');set('id','T77');save();return bt==='T77'&&L('dekt','T77').length===1});
 step('invalid + duplicate id',()=>{a('wijzig','T77');set('id','X1');save();const r=!!F().fout.id;a('annuleer');return r});
 step('dirty guard',()=>{a('wijzig','T77');set('t','anders');a('scherm','register');const r=scherm==='kaart'&&F().stop;a('annuleer');return r&&pak('T77').t==='B verstrekt iets'});
-step('every type: create, edit, delete in register',()=>{a('scherm','register');for(const t of TYPEN){const n=db[t].length;a('regt',t);a('nieuw',t);if(t==='element')set('y','proces');if(t==='pakket')set('va','V1');set('t','Test '+t);if(t==='gevolg'){set('e','integriteit');const k=document.querySelector('[data-f=akk]');k.checked=true;k.dispatchEvent(new Event('input',{bubbles:true}))}save();if(F())throw Error(t+' '+JSON.stringify(F().fout));const id=db[t].at(-1).id;a('wijzig',id);set('t','Gewijzigd');if(t==='gevolg'){const k=document.querySelector('[data-f=akk]');k.checked=true;k.dispatchEvent(new Event('input',{bubbles:true}))}save();if(pak(id).t!=='Gewijzigd')throw Error(t+' edit');a('wijzig',id);if(t==='gevolg'){const k=document.querySelector('[data-f=akk]');k.checked=true;k.dispatchEvent(new Event('input',{bubbles:true}))}a('wegvraag');a('wegja');if(db[t].length!==n)throw Error(t+' delete')}return true});
-step('package, context, availability',()=>{a('regt','context');a('nieuw','context');set('t','MSZ');save();a('regt','pakket');a('nieuw','pakket');set('t','Pak');set('va','V1');set('bevat','M01');save();a('regt','bs');chg('[data-bsc="M01/C01"]','uitgerold');return R('bevat','P01')[0]==='M01'&&db.bs['M01/C01'].s==='uitgerold'});
+step('every type: create, edit, delete in register',()=>{a('scherm','register');for(const t of TYPEN){const n=db[t].length;a('regt',t);a('nieuw',t);if(t==='element')set('y','proces');set('t','Test '+t);if(t==='gevolg'){set('e','integriteit');const k=document.querySelector('[data-f=akk]');k.checked=true;k.dispatchEvent(new Event('input',{bubbles:true}))}save();if(F())throw Error(t+' '+JSON.stringify(F().fout));const id=db[t].at(-1).id;a('wijzig',id);set('t','Gewijzigd');if(t==='gevolg'){const k=document.querySelector('[data-f=akk]');k.checked=true;k.dispatchEvent(new Event('input',{bubbles:true}))}save();if(pak(id).t!=='Gewijzigd')throw Error(t+' edit');a('wijzig',id);if(t==='gevolg'){const k=document.querySelector('[data-f=akk]');k.checked=true;k.dispatchEvent(new Event('input',{bubbles:true}))}a('wegvraag');a('wegja');if(db[t].length!==n)throw Error(t+' delete')}return true});
+step('composite measure, context, availability',()=>{a('regt','context');a('nieuw','context');set('t','MSZ');save();a('regt','maatregel');a('nieuw','maatregel');set('t','Samen');set('bevat','M01');save();const id=db.maatregel.at(-1).id;a('regt','bs');chg('[data-bsc="M01/C01"]','uitgerold');return R('bevat',id)[0]==='M01'&&dektAlles(id).includes('T77')&&db.bs['M01/C01'].s==='uitgerold'});
 step('measure form keeps availability',()=>{a('wijzig','M01');const r=F().dr.bs.C01.s==='uitgerold';chg('[data-bs=C01]','bestaat_niet');save();return r&&db.bs['M01/C01'].s==='bestaat_niet'});
 step('delete system cascades flows',()=>{a('scherm','kaart');if(bt)a('terug');if(plek!=='E1')a('plek','E1');a('wijzig','E1');a('wegvraag');a('wegja');return !pak('F1')&&!pak('F2')&&!pak('E1')&&!pak('T77').el.length});
 step('controle view',()=>{a('scherm','controle');return gaten().length>2});
@@ -36,16 +36,29 @@ step('no stream behind a box, in any example or step',()=>{let n=0;for(const v o
 step('party order by hand and back',()=>{va='V3';sc='S1';teken();const o=volgorde().pas.join();A.wijzig(volgorde().pas[0]);a('schuifpa','1');const w=volgorde().pas.join()!==o;a('autopa');a('annuleer');return w&&volgorde().pas.join()===o});
 step('platform variant',()=>{chg('#sc','S1');chg('#vasel','V7');return document.querySelectorAll('#kaart .plek').length===11&&scope().length===3&&scope().every(t=>t.id!=='T03')});
 step('dashed only where a stream passes a party',()=>{const n={};for(const v of db.variant){va=v.id;sc=R('varSc',va)[0];stap='';plek=null;teken();n[va]=document.querySelectorAll('#kaart .langs').length+(document.querySelector('#legenda').hidden?'':'L')}const g=JSON.stringify(n);if(g!=='{"V-1":"0","V1":"0","V2":"0","V3":"2L","V4":"0","V5":"0","V6":"4L","V7":"0"}')throw Error(g);return true});
-step('packages: choose, copy, residual, stale',()=>{
- chg('#sc','S1');chg('#vasel','V1');a('scherm','pakket');if(document.querySelectorAll('.vgl thead th').length!==2)throw Error('kolommen');
- a('kies','P01');if(gekozen('V1').id!=='P01')throw Error('kies');a('kies','P06');if(gekozen('V1').id!=='P06'||pak('P01').gekozen)throw Error('een per variant');
- c('[data-a=btpk][data-v=T03][data-n=P06]');if(bt!=='T03'||kijk()!=='P06')throw Error('bowtie');
- chg('#r_t','B verstrekt nog steeds iets');chg('#r_b','extra');if(rest('P06','T03').b!=='extra')throw Error('rest');
- a('inpk','M14');if(!oudeRest('P06','T03')||!document.querySelector('.rest .melding'))throw Error('oud');a('kloptnog');if(oudeRest('P06','T03'))throw Error('kloptnog');
- a('terug');if(scherm!=='pakket')throw Error('terug');a('kopie','P06');const id=F().oud;if(rest(id,'T03').b!=='open'||pak(id).gekozen)throw Error('kopie');a('annuleer');
- a('pv','ov');if(!document.querySelector('.pks').textContent.includes('B verstrekt nog steeds iets'))throw Error('overzicht');
- vervang('P06','P66');pak('P06').id='P66';if(rest('P66','T03').b!=='extra')throw Error('hernoem');return true});
-step('package needs a variant; delete cleans residuals',()=>{a('scherm','register');a('regt','pakket');a('nieuw','pakket');set('t','x');save();const e=!!F().fout.va;a('annuleer');verwijder('P66');teken();return e&&!Object.keys(db.rest).some(k=>k.startsWith('P66'))});
+step('composite: nested parts cover the threats of all descendants',()=>{
+ a('scherm','maatregelen');A.mtkies('MP02');set('bevat','MP06');save();if(F()&&F().fout.bevat)throw Error('bewaren');A.mtkies('MP01');set('bevat','MP02');save();
+ if(!R('bevat','MP01').includes('MP02')||!delen('MP01').includes('MP06')||!delen('MP01').includes('M14'))throw Error('delen');
+ const T=dektAlles('M14');if(!T.length||!T.every(t=>dektAlles('MP01').includes(t)&&dekkers(t).some(m=>m.id==='MP01')))throw Error('dekking');
+ if(dekkers(T[0]).findIndex(m=>!samen(m.id))<dekkers(T[0]).findLastIndex(m=>samen(m.id)))throw Error('samengesteld eerst');
+ if(!document.querySelector('#zij').textContent.includes('Onderdeel van'))throw Error('onderdeel van');A.mtkies('MP02');if(!document.querySelector('#zij').textContent.includes('MP01'))throw Error('hoort bij');return true});
+step('composite: a cycle is refused on save',()=>{
+ A.mtkies('MP06');F().dr.bevat.push('MP01');save();const e1=F()?.fout.bevat||'';a('annuleer');
+ A.mtkies('MP06');F().dr.bevat.push('MP06');save();const e2=F()?.fout.bevat||'';a('annuleer');
+ if(!/zichzelf/.test(e1)||!/zichzelf/.test(e2)||R('bevat','MP06').includes('MP01'))throw Error(e1+'|'+e2);
+ A.mtkies('MP06');const o=[...document.querySelectorAll('#f_bevat option')].map(x=>x.value);a('annuleer');return !o.includes('MP01')&&!o.includes('MP02')&&!o.includes('MP06')});
+step('composite: residual per measure, stale warning, bowtie selector',()=>{
+ const t=dektAlles('MP01').find(t=>binnen('MP01',t).some(x=>delen('MP02').includes(x)));if(!t)throw Error('geen bedreiging');
+ A.bt(t);if(!document.querySelector('#bmsel'))throw Error('keuze');const o=[...document.querySelectorAll('#bmsel option')].map(x=>x.value);if(o[0]!==''||!o.includes('MP01')||!o.includes('MP06'))throw Error('opties '+o);
+ if(document.querySelector('#r_t'))throw Error('alle');chg('#bmsel','MP01');if(bmVan(pak(t))!=='MP01'||!document.querySelector('#r_t'))throw Error('kies');
+ if(document.querySelectorAll('#tie .poort[stroke-dasharray]').length!==mt(pak(t)).length-binnen('MP01',t).length)throw Error('stippel');
+ chg('#r_t','De bronhouder verstrekt nog iets verzonnens');chg('#r_b','extra');const r=rest('MP01',t);if(r.b!=='extra'||JSON.stringify(r.sig)!==JSON.stringify(binnen('MP01',t)))throw Error('rest');
+ const y=delen('MP01').find(x=>!R('dekt',x).includes(t));doe('x',()=>db.rel.dekt.push([y,t]));teken();if(!oudeRest('MP01',t)||!document.querySelector('.rest .melding'))throw Error('oud');
+ if(!gaten().some(g=>g[2]==='btm'&&g[1].some(x=>x.id==='MP01/'+t)))throw Error('controle');a('kloptnog');if(oudeRest('MP01',t))throw Error('kloptnog');
+ const x=delen('MP01')[0],ander=db.maatregel.find(m=>m.id!=='MP01'&&!delen('MP01').includes(m.id)).id;doe('x',()=>pak(x).dep=ander);if(!gaten().some(g=>g[0].startsWith('Samengestelde maatregel mist')&&g[1].some(y=>y.id==='MP01')))throw Error('mist');
+ A.terug();A.wijzig(t);a('scherm','bedreigingen');A.ttkies(t);if(!document.querySelector('[data-a=btm][data-n=MP01]'))throw Error('formulier');c('[data-a=btm][data-n=MP01]');if(bt!==t||bmVan(pak(t))!=='MP01')throw Error('open bowtie');
+ vervang('MP01','MP66');pak('MP01').id='MP66';return rest('MP66',t).b==='extra'});
+step('delete measure cleans residuals',()=>{A.terug();verwijder('MP66');teken();return !Object.keys(db.rest).some(k=>k.startsWith('MP66'))&&!db.rel.bevat.some(q=>q.includes('MP66'))});
 step('threat view: matrix, focus, toggle place, undo',()=>{
  zaai('vb')===0;a('scherm','dreiging');chg('#sc','S1');chg('#vasel','V5');
  const t=db.bedreiging.find(x=>x.id==='T27');if(document.querySelectorAll('.raster tbody tr').length!==db.bedreiging.filter(x=>past(x)).length)throw Error('rijen');
@@ -65,6 +78,6 @@ step('party view: every exchange, no change of choice',()=>{
  chg('#wie','rol:raadpleger');c('.cel[data-v=T03][data-n="S1/V5"]');if(dr!=='T03'||va!=='V5')throw Error('cel');a('drterug');if(dw!=='partij')throw Error('terug');
  c('.strook .bol');if(scherm!=='kaart'||!plek)throw Error('bol');a('scherm','dreiging');a('dw','uit');return true});
 step('person: place on map, own threats',()=>{a('scherm','kaart');chg('#sc','S1');chg('#vasel','V5');a('nieuwpers');set('t','Beheerder');save();if(db.element.filter(mens).length!==2||document.querySelectorAll('.pop').length!==2)throw Error('poppetje');a('undo');a('scherm','dreiging');a('dw','partij');chg('#wie','el:E20');const ok=document.querySelectorAll('.strook tbody tr').length===4&&document.body.textContent.includes('T34');a('dw','uit');return ok});
-step('all screens render',()=>{for(const q of ['vb','reg','leeg']){a('scherm','register');zaai(q);for(const z of ['kaart','dreiging','pakket','controle','register'])a('scherm',z);for(const v of ['vgl','ov']){a('scherm','pakket');a('pv',v)}for(const t of db.bedreiging)for(const k of ['0','alle','P05','P01','']){pk=k;A.bt(t.id)}A.terug()}return true});
+step('all screens render',()=>{for(const q of ['vb','reg','leeg']){a('scherm','register');zaai(q);for(const z of ['kaart','dreiging','maatregelen','controle','register'])a('scherm',z);for(const t of db.bedreiging)for(const k of ['','MP05','MP01',...dekkers(t.id).map(m=>m.id)]){bm=k;A.bt(t.id)}A.terug()}return true});
 
 return out;

@@ -1,6 +1,6 @@
 {
   "formaat": "dreigingsmodel",
-  "versie": 1,
+  "versie": 2,
   "naam": "Startmodel lokalisatie en autorisatie (concept)",
   "model": {
     "scenario": [
@@ -2022,6 +2022,26 @@
           "voorziening"
         ],
         "dep": ""
+      },
+      {
+        "id": "MP01",
+        "t": "Zoals in de conceptgids, bij de verwijsindex",
+        "b": "Voorstel om over te praten. Nog niet gekozen.\n\nWas een pakket voor variant V2 (Via de verwijsindex (indexed pull))."
+      },
+      {
+        "id": "MP02",
+        "t": "Gids met controle en telling door de bronhouder",
+        "b": "Voorstel om over te praten. Nog niet gekozen.\n\nWas een pakket voor variant V2 (Via de verwijsindex (indexed pull))."
+      },
+      {
+        "id": "MP03",
+        "t": "Zoals in de conceptgids, bij klaarzetten",
+        "b": "Voorstel om over te praten. Nog niet gekozen.\n\nWas een pakket voor variant V4 (Klaarzetten voor één ontvanger (notified pull))."
+      },
+      {
+        "id": "MP04",
+        "t": "Gids met controle van het adres",
+        "b": "Voorstel om over te praten. Nog niet gekozen.\n\nWas een pakket voor variant V4 (Klaarzetten voor één ontvanger (notified pull))."
       }
     ],
     "premortem": [
@@ -2087,40 +2107,6 @@
         "id": "G08",
         "t": "Patiënt kan niet zien wie gegevens opvroeg",
         "e": "verantwoording"
-      }
-    ],
-    "pakket": [
-      {
-        "id": "P01",
-        "t": "Zoals in de conceptgids",
-        "va": [
-          "V2"
-        ],
-        "b": "Voorstel om over te praten. Nog niet gekozen."
-      },
-      {
-        "id": "P02",
-        "t": "Gids met controle en telling door de bronhouder",
-        "va": [
-          "V2"
-        ],
-        "b": "Voorstel om over te praten. Nog niet gekozen."
-      },
-      {
-        "id": "P03",
-        "t": "Zoals in de conceptgids",
-        "va": [
-          "V4"
-        ],
-        "b": "Voorstel om over te praten. Nog niet gekozen."
-      },
-      {
-        "id": "P04",
-        "t": "Gids met controle van het adres",
-        "va": [
-          "V4"
-        ],
-        "b": "Voorstel om over te praten. Nog niet gekozen."
       }
     ],
     "context": [
@@ -2494,107 +2480,107 @@
       ],
       "bevat": [
         [
-          "P01",
+          "MP01",
           "M01"
         ],
         [
-          "P01",
+          "MP01",
           "M03"
         ],
         [
-          "P01",
+          "MP01",
           "M04"
         ],
         [
-          "P01",
+          "MP01",
           "M05"
         ],
         [
-          "P01",
+          "MP01",
           "M08"
         ],
         [
-          "P01",
+          "MP01",
           "M16"
         ],
         [
-          "P02",
+          "MP02",
           "M01"
         ],
         [
-          "P02",
+          "MP02",
           "M03"
         ],
         [
-          "P02",
+          "MP02",
           "M04"
         ],
         [
-          "P02",
+          "MP02",
           "M05"
         ],
         [
-          "P02",
+          "MP02",
           "M08"
         ],
         [
-          "P02",
+          "MP02",
           "M16"
         ],
         [
-          "P02",
+          "MP02",
           "M02"
         ],
         [
-          "P02",
+          "MP02",
           "M06"
         ],
         [
-          "P02",
+          "MP02",
           "M07"
         ],
         [
-          "P02",
+          "MP02",
           "M09"
         ],
         [
-          "P02",
+          "MP02",
           "M17"
         ],
         [
-          "P03",
+          "MP03",
           "M01"
         ],
         [
-          "P03",
+          "MP03",
           "M10"
         ],
         [
-          "P03",
+          "MP03",
           "M08"
         ],
         [
-          "P04",
+          "MP04",
           "M01"
         ],
         [
-          "P04",
+          "MP04",
           "M10"
         ],
         [
-          "P04",
+          "MP04",
           "M08"
         ],
         [
-          "P04",
+          "MP04",
           "M12"
         ],
         [
-          "P04",
+          "MP04",
           "M13"
         ],
         [
-          "P04",
+          "MP04",
           "M07"
         ]
       ],

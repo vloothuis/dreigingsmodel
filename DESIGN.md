@@ -6,7 +6,7 @@ geen server nodig.
 ## Begrippen
 
 - **Model**: alle gegevens samen, zoals scenario's, stromen, bedreigingen,
-  maatregelen, pakketten en restrisico's.
+  maatregelen en restrisico's.
 - **Modelbestand**: het model als JSON-bestand op de computer of een gedeelde
   schijf. Dit is de enige echte versie.
 - **Herstelkopie**: een kopie in de browser van werk dat nog niet in het
@@ -41,7 +41,7 @@ leeg model bevat alleen de gesloten lijst met gevolgen (G01–G08).
 De naam eindigt op `.dreigingsmodel.json`, of op `.dreigingsmodel.pdf` (zie hieronder).
 
 ```json
-{"formaat": "dreigingsmodel", "versie": 1, "naam": "…", "model": {}}
+{"formaat": "dreigingsmodel", "versie": 2, "naam": "…", "model": {}}
 ```
 
 - `model` heeft ID's zoals T03 en M01.
@@ -49,13 +49,32 @@ De naam eindigt op `.dreigingsmodel.json`, of op `.dreigingsmodel.pdf` (zie hier
   versies goed te vergelijken, bijvoorbeeld in Git.
 - Een bestand met een hogere `versie` opent niet. De app zegt waarom.
 
+### Versies en migraties
+
+- **Wat `versie` betekent.** Het nummer hoort bij het formaat van het datamodel: welke
+  soorten, velden en sleutels er zijn. Het is geen versie van de app. Een nieuwe app
+  met hetzelfde formaat houdt hetzelfde nummer.
+- **De regel.** Wijzig je het formaat, verhoog dan `VERSIE` in `src/bestand.js`. Voeg
+  een stap toe aan `MIGRATIES` voor de oude versie. Stap N zet een bestand van versie N
+  om naar N+1 en geeft meldingen terug. Een test faalt als er een stap ontbreekt.
+- **Openen.** Een ouder bestand zet de app om, stap voor stap tot de huidige versie.
+  Dat gebeurt voor de controle bij het openen. Geeft een stap een melding, dan toont
+  de app die vooraf. De gebruiker kiest: openen of annuleren. Het bestand zelf
+  verandert pas bij Opslaan. Een nieuwer bestand opent niet.
+- **Opslaan.** Een bestand krijgt altijd de huidige versie.
+- **Zichtbaar.** Het scherm Uitleg noemt de versie. De PDF noemt hem op de eerste
+  bladzijde en in de documentgegevens (`/Subject` en `/Datamodelversie`). De bijlage
+  heeft het veld `versie`.
+- **Versie 2.** Pakketten zijn vervangen door samengestelde maatregelen. Zie hieronder.
+
 ### PDF als modelbestand
 
 Bij Opslaan als kiest de gebruiker PDF of JSON. Een PDF is voor iedereen te lezen
 en in de app weer te bewerken.
 
-- **Leesbaar deel.** Kaart per variant, tabel met transacties, bedreigingen,
-  pakketten met restrisico, en daarna elk ingevuld veld van elk onderdeel.
+- **Leesbaar deel.** Kaart per variant, tabel met transacties en bedreigingen, een tabel
+  met wat er overblijft per maatregel en bedreiging, en daarna elk ingevuld veld van elk
+  onderdeel.
 - **Gegevens.** Dezelfde JSON-tekst als hierboven, als bijlage in de PDF
   (`EmbeddedFile`, naam `model.dreigingsmodel.json`). De bijlage is leidend.
   De app leest nooit iets terug uit de leesbare tekst.
@@ -84,7 +103,7 @@ De app vertrouwt een bestand niet. Hij bouwt een nieuw model op en neemt alleen
 over wat past:
 
 - **Bekend.** Alleen bekende soorten, velden en relaties. Ook `vb` (voorbeeld),
-  `gekozen` (pakket), `po` (volgorde van partijen op de kaart), `bs`
+  `po` (volgorde van partijen op de kaart), `bs`
   (beschikbaarheid) en `rest` (restrisico's) horen bij het bestand.
 - **ID's.** Elke ID past bij zijn soort, met alleen letters, cijfers en streepjes,
   en bestaat één keer in het hele model. Dat geldt ook voor ID's in verwijzingen.
@@ -93,8 +112,8 @@ over wat past:
   verschillende systemen die bestaan. Anders valt de stroom weg.
 - **Relaties.** Beide kanten bestaan en hebben de juiste soort. Een relatie komt
   niet dubbel voor. Een systeem hoort bij hooguit één partij.
-- **Pakketten.** Een pakket hoort bij hooguit één variant. Per variant is er
-  hooguit één gekozen.
+- **Samengestelde maatregelen.** Een maatregel kan niet, ook niet via andere, uit
+  zichzelf bestaan. De app haalt de koppeling weg die de kring sluit, en meldt dat.
 - **Verwijzingen in een bedreiging** (plek, variant, scenario, grens) mogen naar
   iets wijzen dat niet bestaat. Ze blijven staan en Controle toont ze.
 
@@ -222,7 +241,8 @@ links een lijst, rechts de details.
   Daarom gaat een wijziging hier meteen in, en is ze ongedaan te maken.
 - **Maatregelen:** rechts staat het formulier van de maatregel. Bij **Dekt
   bedreigingen** staat per bedreiging het effect. Je koppelt een bestaande bedreiging,
-  of maakt een nieuwe. **In pakketten** staat er ook bij.
+  of maakt een nieuwe. Daaronder staat **Bestaat uit**, met de maatregelen waar deze
+  in zit (**Onderdeel van**).
 
 ### Volgorde bij invoer: transactie, bedreiging, maatregel
 
@@ -264,15 +284,40 @@ De teksten in het register zelf verandert de app niet.
 - De bowtie en de Controle gebruiken het effect, niet de functie.
 - Het effect is een soort, geen score. Er komt geen sterkte of percentage.
 
-### Pakketten en het effect
+### Samengestelde maatregelen in plaats van pakketten
 
-- Een **pakket** is een keuze uit maatregelen voor één variant. De koppeling
-  maatregel-bedreiging geldt los van pakketten.
-- Het effect van een pakket op een bedreiging volgt daaruit: de maatregelen uit het
-  pakket die de bedreiging dekken, elk met hun effect. Wat er dan nog kan gebeuren,
-  staat bij **Wat blijft over?** per pakket en bedreiging, met een besluit.
-- Het formulier van een bedreiging toont dit per pakket. Wat blijft over vul je
-  in de bowtie in.
+Pakketten verdwijnen. Een maatregel kan nu bestaan uit andere maatregelen. Die kunnen
+zelf ook weer uit maatregelen bestaan.
+
+- **Bestaat uit** (`bevat`, paar `[geheel, onderdeel]`): een veld van de maatregel.
+  Een maatregel zonder onderdelen is direct inzetbaar. Een maatregel met onderdelen
+  heet samengesteld. Een maatregel kan niet, ook niet via andere, uit zichzelf
+  bestaan. De app weigert zo'n kring bij bewaren en bij openen.
+- **Dekking:** een samengestelde maatregel dekt wat hij zelf dekt, plus wat zijn
+  onderdelen dekken. Het effect op een bedreiging komt van de onderdelen.
+- **Geen varianten, geen keuze.** Een samengestelde maatregel is alleen een groep.
+  Vergelijken per variant en "gekozen" vervallen, net als het scherm Pakketten.
+- **Formulier.** Bij een maatregel staat **Bestaat uit**: onderdelen met een knop Weg,
+  een keuzelijst en **Nieuwe maatregel**. De keuzelijst toont geen maatregel die al
+  boven deze staat. Daaronder staat waar de maatregel via onderdelen ook tegen helpt,
+  en waar hij **Onderdeel van** is.
+- **Bowtie.** Bovenaan kies je **Alle maatregelen** of één maatregel die de bedreiging
+  dekt; samengestelde staan eerst. Kies je er een, dan zijn de maatregelen die er niet
+  in zitten gestippeld, en vul je eronder in wat er overblijft.
+- **Formulier van een bedreiging.** Onderaan staat per maatregel die de bedreiging dekt
+  wat er overblijft, met het besluit en een knop naar de bowtie.
+- **Controle.** Nieuw: een samengestelde maatregel waarin een onderdeel ontbreekt waar
+  een ander van afhangt (`dep`). En: wat overblijft moet opnieuw bekeken worden, omdat
+  de dekking veranderde of de maatregel de bedreiging niet meer dekt.
+- **Wat blijft over** staat per maatregel en bedreiging, voor elke maatregel die de
+  bedreiging dekt: direct of via onderdelen. Sleutel in `rest`:
+  `maatregel/bedreiging`. `sig` is de lijst van maatregelen die de bedreiging dekken
+  binnen die maatregel; verandert die, dan vraagt de app of de tekst nog klopt.
+- **Oude bestanden** (versie 1) zet de app bij openen om. Elk pakket wordt een
+  samengestelde maatregel met ID `M` + pakket-ID, zoals `MP01`. De variant, de keuze
+  en de reden komen in de beschrijving. Restrisico's gaan mee. De app meldt de
+  omzetting. Dit is stap 1 in `MIGRATIES`. Nieuwe bestanden krijgen versie 2; een oude
+  app opent die niet.
 
 ### Lijst voor een spreadsheet
 
@@ -371,7 +416,7 @@ dezelfde browser, en tussen gebruikers die een bestand delen.
 | L7 | T, D | Het opslaan mislukt halverwege of de browser stopt. | Vervangen pas als alles geschreven is. De herstelkopie verdwijnt pas daarna. Waarschuwing bij sluiten, en vooraf bij Opslaan als. |
 | L8 | T | Een bestand is deels ongeldig en verliest bij opslaan ongemerkt gegevens. | Lijst vooraf met wat wegvalt; opslaan is een eigen handeling. |
 | L9 | D | Een groot of vreemd bestand laat de browser vastlopen. | Grenzen op de grootte van het bestand, het aantal items, het aantal systemen en stromen per variant en de lengte van tekst. De grenzen staan in `GRENS` in `src/bestand.js`: 5 MB, 2000 items per soort, 200 stromen en 100 systemen per variant, 30 partijen en 20.000 tekens per veld. Op die grens tekent de kaart binnen een seconde. |
-| L10 | R | Niet te zien wie een pakket koos of een restrisico accepteerde. | Geen maatregel. Het scherm Uitleg zegt dit. Leg besluiten apart vast. |
+| L10 | R | Niet te zien wie een restrisico accepteerde. | Geen maatregel. Het scherm Uitleg zegt dit. Leg besluiten apart vast. |
 | L11 | T | Iemand deelt een aangepaste versie van de app. | De app hoort van een vertrouwde plek te komen. `bouw.py` geeft steeds hetzelfde bestand, zodat je de hash kunt vergelijken. |
 | L12 | I | Inhoud van een echt model zit in de app of de openbare repo. | Het voorbeeld is verzonnen en het startmodel komt uit een openbare gids. `.gitignore` sluit modelbestanden uit. Staat er lokaal een register, dan zoekt een test in de app naar teksten daaruit. |
 | L14 | I | Iemand deelt de PDF en weet niet dat het hele model erin zit, ook wat later uit beeld is gehaald. | De eerste bladzijde en het venster Opslaan als zeggen dit. De bijlage bevat alleen het huidige model, geen geschiedenis. |
@@ -392,12 +437,19 @@ dezelfde browser, en tussen gebruikers die een bestand delen.
 | L30 | I, T | Een bestand bevat een effect met een onbekende waarde of bij iets dat niet bestaat. | De controle bij openen laat zulke effecten weg en meldt dat. |
 | L31 | T | Een transactie zonder kaart lijkt af, terwijl er nog geen variant of scenario bij hoort. Bedreigingen erop tellen dan in geen enkele variant mee. | Het scherm Transacties zegt "Nog niet op de kaart". Het scherm Controle noemt zulke stromen. |
 | L32 | T | Een stroom krijgt later een variant, en de bedreigingen erop blijven buiten die variant. | Bij bewaren van de stroom krijgen de bedreigingen op die stroom de nieuwe variant en het scenario erbij. |
+| L33 | T, D | Een maatregel bestaat via andere uit zichzelf. Dekking rekenen loopt dan eindeloos door. | Bewaren weigert een kring. Openen haalt kringen weg en meldt dat. Rekenen onthoudt wat al bezocht is. |
+| L34 | T | Bij het omzetten van een oud bestand gaat de keuze per variant verloren, en niemand ziet dat. | De omzetting zet variant, keuze en reden in de beschrijving, en meldt de omzetting bij openen. |
 | L28 | T | Een expert wijzigt via een bedreiging een maatregel, en die verandert ook bij andere bedreigingen. | Het maatregelformulier toont bij Dekt bedreigingen alle bedreigingen waar hij bij hoort. Bewaren meldt de wijziging en is ongedaan te maken. |
 
 ## Testen
 
 - Model: openen en weer opslaan geeft dezelfde tekst; kapotte en kwaadaardige
-  bestanden; een hogere versie.
+  bestanden; een hogere versie; een kring in Bestaat uit.
+- Versies: een bestand van versie 1 gaat door alle migraties; elke oude versie heeft
+  een stap; de PDF noemt de versie.
+- Samengestelde maatregelen: dekking via onderdelen, een kring weigeren bij bewaren,
+  wat overblijft per maatregel, de melding als de dekking verandert, de keuze in de
+  bowtie.
 - Opslag, met echte bestandsverwijzingen uit de privé-opslag van de browser op
   localhost (die werkt niet bij `file://`): opslaan, opslaan tijdens een wijziging, wijziging door een ander, mislukt schrijven, herstellen, wissen,
   volle opslag.

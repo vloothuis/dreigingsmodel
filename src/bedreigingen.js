@@ -34,7 +34,7 @@ const kode=y=>y.fs[0].code||knip(y.n,24);
 function rijen(soort){
   const L=ttTypen(),nu=forms[0]?.oud,knop=(a,id,kop,tekst,klein,aan)=>`<button data-a="${a}" data-v="${esc(id)}" aria-current="${aan}"><b>${esc(kop)}</b><span>${esc(tekst)}<small>${esc(klein)}</small></span></button>`;
   const l=soort==='bedreigingen'?ttLijst(L).map(t=>{const k=L.filter(y=>t.el.some(e=>y.ids.has(e))).map(kode),n=mt(t).length;return knop('ttkies',t.id,t.id,knip(plat(t.k||t.t),90),`${k.length?k.join(', '):'Geen transactie'} · ${n?aantal(n,'maatregel','maatregelen'):'geen maatregel'}`,nu===t.id)})
-   :soort==='maatregelen'?mtLijst().map(m=>{const d=R('dekt',m.id);return knop('mtkies',m.id,m.id,knip(plat(m.t),90),`${FUNCTIES[m.f]||'Functie nog invullen'} · ${d.length?'dekt '+d.join(', '):'dekt nog niets'}`,nu===m.id)})
+   :soort==='maatregelen'?mtLijst().map(m=>{const d=dektAlles(m.id),z=R('bevat',m.id).length;return knop('mtkies',m.id,m.id,knip(plat(m.t),90),`${z?`Samengesteld uit ${z}`:FUNCTIES[m.f]||'Functie nog invullen'} · ${d.length?'dekt '+d.join(', '):'dekt nog niets'}`,nu===m.id)})
    :txLijst(L).map(y=>{const n=ttVan(y).length;return knop('txkies',y.k,y.fs[0].code||'',y.fs[0].code?y.fs[0].t:y.n,`${aantal(y.fs.length,'stroom','stromen')} · ${n?aantal(n,'bedreiging','bedreigingen'):'nog geen bedreiging'}`,!F()&&kiesX===y.k)});
   const w={bedreigingen:['bedreiging','bedreigingen'],maatregelen:['maatregel','maatregelen'],transacties:['transactie','transacties']}[soort];
   return `<p class="h" id="ttaantal">${aantal(l.length,...w)}</p><div id="ttrijen">${l.join('')||'<p class="h">Niets gevonden.</p>'}</div>`;
@@ -73,13 +73,22 @@ function maatVeld(dr){
   ${dr.dekt.map(id=>{const m=pak(id);if(!m)return kwijt(id,'dekt');const ook=R('dekt',id).filter(x=>x!==F().oud);
     return `<div class="mt"><b>${esc(id)}</b><div><p>${esc(m.t)}</p>${effKeus(m,id,dr.eff?.[id],'deze bedreiging')}${m.x?`<small>Let op: ${esc(m.x)}</small>`:''}${ook.length?`<small>Hoort ook bij ${esc(ook.join(', '))}.</small>`:''}
     <div class="rijtje"><button type="button" class="knop klein" data-a="subw" data-v="${esc(id)}" data-n="dekt" aria-label="Wijzig ${esc(id)}">Wijzig</button><button type="button" class="link" data-a="chipweg" data-n="dekt" data-v="${esc(id)}" aria-label="Haal ${esc(id)} weg bij deze bedreiging">Haal weg</button></div></div></div>`}).join('')||'<p class="geen">Nog geen maatregel.</p>'}
-  <div class="selnew"><select id="f_dekt" data-f="dekt" data-add="1" aria-label="Koppel een maatregel die er al is"><option value="">${rest.length?'Koppel een maatregel die er al is …':'Geen andere maatregelen'}</option>${rest.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} ${esc(kort(m.t))}</option>`).join('')}</select><button type="button" class="knop klein" data-a="sub" data-v="maatregel" data-n="dekt">Nieuwe maatregel</button></div>${pakVeld(dr,me)}</fieldset>`;
+  <div class="selnew"><select id="f_dekt" data-f="dekt" data-add="1" aria-label="Koppel een maatregel die er al is"><option value="">${rest.length?'Koppel een maatregel die er al is …':'Geen andere maatregelen'}</option>${rest.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} ${esc(kort(m.t))}</option>`).join('')}</select><button type="button" class="knop klein" data-a="sub" data-v="maatregel" data-n="dekt">Nieuwe maatregel</button></div>${restVeld(dr,me)}</fieldset>`;
 }
-/* per pakket: welke maatregelen van het pakket dekken deze bedreiging, en wat blijft over */
-function pakVeld(dr,id){
-  const ps=db.pakket.filter(p=>dr.va.includes(p.va?.[0]));if(!ps.length)return '';
-  return `<div class="pkb"><h3>In pakketten</h3><p class="h">Een pakket is een keuze uit maatregelen voor één variant. Wat er met een pakket nog kan gebeuren, vul je in de bowtie in.</p>${ps.map(p=>{const M=dr.dekt.filter(m=>R('bevat',p.id).includes(m)).map(pak).filter(Boolean),r=rest(p.id,id);
-    return `<div class="pkr"><b>${esc(p.id)} ${esc(p.t)}${p.gekozen?' <em class="deels">gekozen</em>':''}</b><small>${esc(pak(p.va[0])?.t||'')}</small><p>${M.length?M.map(m=>`${esc(m.id)}: ${esc((FUNCTIES[dr.eff?.[m.id]||m.f]||'effect nog invullen').toLowerCase())}`).join(' · '):'<span class="rood">Geen maatregel uit dit pakket dekt deze bedreiging.</span>'}</p><p>Wat blijft over: ${r.t?esc(knip(r.t,140)):'nog niet ingevuld'}. ${besl(r)}</p></div>`}).join('')}</div>`;
+/* per maatregel die deze bedreiging dekt, direct of via onderdelen: wat blijft over. Invullen gebeurt in de bowtie. */
+function restVeld(dr,id){
+  if(!F().oud)return '';const D=db.maatregel.filter(m=>[m.id,...delen(m.id)].some(x=>dr.dekt.includes(x))),M=[...D.filter(m=>samen(m.id)),...D.filter(m=>!samen(m.id))];if(!M.length)return '';
+  return `<div class="pkb"><h3>Wat blijft over?</h3><p class="h">Per maatregel die deze bedreiging dekt, ook via onderdelen. Je vult dit in bij de bowtie.</p>${M.map(m=>{const r=rest(m.id,id),z=samen(m.id)?[m.id,...delen(m.id)].filter(x=>dr.dekt.includes(x)):[];
+    return `<div class="pkr"><b>${esc(m.id)} ${esc(kort(m.t))}${samen(m.id)?' <em class="deels">samengesteld</em>':''}</b>${z.length?`<small>Dekt via ${esc(z.join(', '))}</small>`:''}<p>${r.t?esc(knip(r.t,140)):'Nog niet ingevuld.'} ${besl(r)}</p><button type="button" class="link" data-a="btm" data-v="${esc(id)}" data-n="${esc(m.id)}">Open bowtie</button></div>`}).join('')}</div>`;
+}
+/* veld Bestaat uit in het formulier van een maatregel, met de maatregelen waar deze in zit */
+function delenVeld(dr,fo){
+  const me=F().oud,hoger=me?new Set(db.maatregel.filter(m=>delen(m.id).includes(me)).map(m=>m.id)):new Set,rest_=db.maatregel.filter(m=>m.id!==me&&!dr.bevat.includes(m.id)&&!hoger.has(m.id)),boven=me?L('bevat',me):[],via=me?dektAlles(me).filter(t=>!R('dekt',me).includes(t)):[];
+  return `<fieldset class="mtv"><legend>Bestaat uit</legend>${iKnop('maatregel','bevat','Bestaat uit')}<p class="h" id="f_bevat_h">${esc(hulp('maatregel','bevat'))}</p>
+  ${dr.bevat.length?`<div class="chips">${dr.bevat.map(x=>{const y=pak(x);return `<div class="chip ${y?'':'kwijt'}"><span><b>${esc(x)}</b> ${y?esc(kort(y.t)):'bestaat niet'}</span><button type="button" class="link" data-a="chipweg" data-n="bevat" data-v="${esc(x)}" aria-label="${esc(x)} weghalen">Weg</button></div>`}).join('')}</div>`:'<p class="geen">Geen onderdelen. Deze maatregel is direct inzetbaar.</p>'}
+  ${fo.bevat?`<p class="fout" id="f_bevat_e">${fo.bevat}</p>`:''}<div class="selnew"><select id="f_bevat" data-f="bevat" data-add="1" class="${fo.bevat?'mis':''}" aria-label="Voeg een maatregel toe die er al is" aria-describedby="${fo.bevat?'f_bevat_e':'f_bevat_h'}"><option value="">${rest_.length?'Voeg een maatregel toe die er al is …':'Geen andere maatregelen'}</option>${rest_.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} ${esc(kort(m.t))}</option>`).join('')}</select><button type="button" class="knop klein" data-a="sub" data-v="maatregel" data-n="bevat">Nieuwe maatregel</button></div>
+  ${via.length?`<p class="h">Helpt via de onderdelen ook tegen: ${esc(via.join(', '))}.</p>`:''}
+  <p class="h"><b>Onderdeel van:</b> ${boven.length?boven.map(x=>`${esc(x)} ${esc(kort(pak(x)?.t||''))}`).join(', '):'geen andere maatregel'}.</p></fieldset>`;
 }
 /* veld Dekt bedreigingen in het formulier van een maatregel */
 function dreigVeld(dr){
@@ -144,7 +153,7 @@ function lijstTekst(alles){
   const L=ttTypen(),fo=db.focus||[],ty=alles?L:fo.map(k=>L.find(y=>y.k===k)).filter(Boolean),r=[LIJST.kop];
   const zet=(n,t)=>{const ms=t?mt(t):[];if(!ms.length)r.push([n,t?.id,t?.t,'','']);ms.forEach(m=>r.push([n,t.id,t.t,m.id,m.t]))};
   ty.forEach(y=>{const ts=ttVan(y);ts.length?ts.forEach(t=>zet(y.n,t)):zet(y.n)});
-  if(alles){ttLos().forEach(t=>zet('',t));db.maatregel.filter(m=>!R('dekt',m.id).length).forEach(m=>r.push(['','','',m.id,m.t]))}
+  if(alles){ttLos().forEach(t=>zet('',t));db.maatregel.filter(m=>!dektAlles(m.id).length).forEach(m=>r.push(['','','',m.id,m.t]))}
   return r.map(x=>x.map(celUit).join('\t')).join('\n');
 }
 function rijenVan(s){

@@ -22,7 +22,7 @@ await test('schermen met testmodellen',async p=>{const modellen=JSON.parse(fs.re
   const uit=await p.evaluate(`(modellen=>{let start;const zaai=q=>{begin(JSON.parse(JSON.stringify(modellen[q])),{nieuw:true});start=JSON.stringify(db);return 0};zaai('vb');${fs.readFileSync(path.join(hier,'schermen.js'),'utf8')}})(${JSON.stringify(modellen)})`);
   const mis=uit.filter(x=>!x.startsWith('ok'));console.log(`     ${uit.length-mis.length} van ${uit.length} goed`);mis.forEach(x=>console.log('     '+x));return uit.length>30&&!mis.length});
 await test('voorbeeld: alle schermen, elk formulier heeft uitleg',async p=>{await voorbeeld(p);
-  for(const s of ['dreiging','pakket','register','controle','uitleg','kaart'])await p.click(`nav [data-v=${s}]`);
+  for(const s of ['dreiging','maatregelen','register','controle','uitleg','kaart'])await p.click(`nav [data-v=${s}]`);
   const z=await p.evaluate(`TYPEN.flatMap(t=>{forms=[];open(t,db[t][0]?.id);const f=velden(t).filter(x=>!x.als||x.als(F().dr));return [...f.map(x=>x.n),'id'].filter(n=>!UITLEG[t]?.[n]||!(UITLEG[t][n][0]||UITLEG[t][n][1])).map(n=>t+'.'+n)})`);if(z.length)throw Error('zonder uitleg: '+z);
   await p.evaluate(`forms=[];A.wijzig('T01')`);await p.locator('#zij .i').first().click();await p.waitForSelector('#hulp:popover-open');await p.keyboard.press('Escape');return await p.locator('#hulp:popover-open').count()===0});
 await test('heen en terug geeft dezelfde tekst',async p=>{await p.goto(url);return p.evaluate(`(()=>{const a=naarTekst(lees(VOORBEELD).db);return a===naarTekst(lees(a).db)&&lees(a).weg.length===0})()`)});
@@ -30,24 +30,39 @@ if(fs.existsSync(reg))await test('register opent zonder verlies, en staat niet i
   const M=JSON.parse(t).model,A=JSON.parse(r.z).model;for(const k of Object.keys(M.rel))if(JSON.stringify(M.rel[k])!==JSON.stringify(A.rel[k]))throw Error(k);
   for(const ty of Object.keys(A))if(Array.isArray(A[ty]))A[ty].forEach((x,i)=>{for(const [k,v] of Object.entries(M[ty][i]))if(String(v)!==String(x[k]??''))throw Error(x.id+' '+k)});
   /* uitwisselingen mogen uit het startmodel komen; dat is openbaar. Bedreigingen, verhalen en maatregelen uit het register nooit. */
-  const bron=fs.readFileSync(app,'utf8')+fs.readFileSync(path.join(hier,'modellen.json'),'utf8')+fs.readFileSync(path.join(hier,'schermen.js'),'utf8'),lek=[],open_=fs.readFileSync(new URL('../src/startmodel.dreigingsmodel.json',import.meta.url),'utf8'),mag=(ty,s)=>['scenario','variant','partij','element','grens'].includes(ty)&&open_.includes(s);Object.entries(M).forEach(([ty,l])=>{if(Array.isArray(l)&&ty!=='gevolg')l.forEach(x=>Object.entries(x).forEach(([k,v])=>{if(typeof v==='string')v.split(/[.\n]/).map(s=>s.trim()).filter(s=>s.length>24).forEach(s=>{if(bron.includes(s)&&!mag(ty,s))lek.push(s)})}))});if(lek.length)throw Error('in de app: '+lek);});
+  const bron=fs.readFileSync(app,'utf8')+fs.readFileSync(path.join(hier,'modellen.json'),'utf8')+fs.readFileSync(path.join(hier,'schermen.js'),'utf8'),lek=[],open_=fs.readFileSync(new URL('../src/startmodel.dreigingsmodel.json',import.meta.url),'utf8'),mag=(ty,s)=>['scenario','variant','partij','element','grens'].includes(ty)&&open_.includes(s);Object.entries(M).forEach(([ty,l])=>{if(Array.isArray(l)&&ty!=='gevolg')l.forEach(x=>Object.entries(x).forEach(([k,v])=>{if(typeof v==='string')v.split(/[.\n]/).map(s=>s.trim()).filter(s=>s.length>24&&!/^(Was een pakket voor|Waarom gekozen:)/.test(s)).forEach(s=>{if(bron.includes(s)&&!mag(ty,s))lek.push(s)})}))});if(lek.length)throw Error('in de app: '+lek);});
 await test('kapotte en kwaadaardige bestanden',async p=>{await p.goto(url);return p.evaluate(`(()=>{
   const m=f=>{const j=JSON.parse(VOORBEELD);f(j.model,j);return lees(JSON.stringify(j))},eis=(n,c)=>{if(!c)throw Error(n)},X='<img src=x onerror=alert(1)>';
-  for(const t of ['','{','null','[]','{"formaat":"x"}'])eis(t,lees(t).fout);eis('versie',m((_,j)=>j.versie=2).fout?.includes('nieuwere'));
+  for(const t of ['','{','null','[]','{"formaat":"x"}'])eis(t,lees(t).fout);eis('versie',m((_,j)=>j.versie=VERSIE+1).fout?.includes('nieuwere'));
   eis('id',m(d=>d.bedreiging[0].id=X).weg.length);eis('dubbel',m(d=>d.maatregel[0].id='C01').weg.length);eis('dubbel2',m(d=>d.maatregel[1].id='M01').weg.some(x=>x.includes('twee keer')));
   let r=m(d=>d.element[0].y='constructor');eis('proto',!r.db.element.some(e=>e.y==='constructor')&&r.weg.length);
   r=m(d=>Object.values(d.rest)[0].b=X);eis('besluit',!JSON.stringify(r.db.rest).includes('img'));
   r=m(d=>d.rel.van=d.rel.van.slice(1));eis('begin',r.weg.some(x=>x.startsWith('Stroom ')));
   r=m(d=>d.rel.naar[0][1]=d.rel.van[3][0]);eis('naar stroom',r.weg.length);
   r=m(d=>{delete d.bedreiging[0].el;delete d.bedreiging[0].va;d.bedreiging[1].t=undefined});eis('leeg',!r.fout&&r.db.bedreiging[0].el.length===0&&r.db.bedreiging[1].t==='');
-  r=m(d=>d.pakket[1].gekozen=true);eis('keuze',r.db.pakket.filter(p=>p.gekozen).length===1);
+  r=m(d=>d.pakket=[{id:'P01',t:'x'}]);eis('pakket in versie 2',r.weg.some(x=>x.includes('pakket'))&&r.db.maatregel.length===JSON.parse(VOORBEELD).model.maatregel.length);
+  r=m(d=>{d.rel.bevat.push(['M01','M01'],['M02','M03'],['M03','M02'])});eis('kring',r.weg.filter(x=>x.includes('uit zichzelf')).length===2&&!r.db.rel.bevat.some(q=>q[0]==='M01'&&q[1]==='M01'));
   r=m(d=>d.bedreiging[0].el.push('F999'));eis('verwijzing blijft',r.db.bedreiging[0].el.includes('F999')&&!r.weg.length);
   r=m(d=>{d.bedreiging[0].el.push(X);d.variant[0].po=[X];d.x=1;d.bedreiging[0].zz=1;d.rel.raar=[]});eis('onbekend',r.weg.length===5||r.weg.length===4);
   r=m(d=>d.rel.dekt.push(d.rel.dekt[0],['__proto__','T01'],[1,2,3],null));eis('rel',r.weg.length===4);
-  for(const k of ['bedreiging','element','rel','bs','rest','pakket'])for(const v of [null,1,'x',[null,1,[]],{a:1}]){const r=m(d=>d[k]=v);if(r.db){begin(r.db);for(const s of ['kaart','dreiging','pakket','register','controle'])A.scherm(s)}}
+  for(const k of ['bedreiging','element','rel','bs','rest','maatregel'])for(const v of [null,1,'x',[null,1,[]],{a:1}]){const r=m(d=>d[k]=v);if(r.db){begin(r.db);for(const s of ['kaart','dreiging','maatregelen','register','controle'])A.scherm(s)}}
   r=m(d=>{for(const t of TYPEN)d[t].forEach(x=>{x.t=X;x.b=X;x.k=X;if(x.stap)x.stap=X})});begin(r.db);let n=0;
-  for(const s of ['kaart','dreiging','pakket','register','controle']){A.scherm(s);n+=document.querySelectorAll('#app img,#top img').length}for(const t of TYPEN)for(const x of db[t]){A.scherm('register');A.wijzig(x.id);A.wegvraag();n+=document.querySelectorAll('#app img').length}
+  for(const s of ['kaart','dreiging','maatregelen','register','controle']){A.scherm(s);n+=document.querySelectorAll('#app img,#top img').length}for(const t of TYPEN)for(const x of db[t]){A.scherm('register');A.wijzig(x.id);A.wegvraag();n+=document.querySelectorAll('#app img').length}
   A.scherm('kaart');A.bt('T01');A.scherm('dreiging');A.dr('T01');A.scherm('dreiging');A.dw('partij');n+=document.querySelectorAll('img').length;eis('img '+n,n===0);return true})()`)});
+await test('oud bestand (versie 1): pakketten worden samengestelde maatregelen, en elke versie heeft een migratie',async p=>{await p.goto(url);return p.evaluate(`(()=>{
+  const eis=(n,c)=>{if(!c)throw Error(n)};
+  for(let v=1;v<VERSIE;v++)eis('migratie voor versie '+v,typeof MIGRATIES[v]==='function');eis('geen losse migratie',Object.keys(MIGRATIES).every(k=>+k>=1&&+k<VERSIE));
+  const v1={formaat:'dreigingsmodel',versie:1,naam:'Proef',model:{variant:[{id:'V1',t:'Proefroute'}],bedreiging:[{id:'T01',t:'De bronhouder verstrekt iets verzonnens'}],maatregel:[{id:'M01',t:'Eerste proef'},{id:'M02',t:'Tweede proef'},{id:'MP01',t:'Bezet'}],
+    pakket:[{id:'P01',t:'Proefpakket',va:['V1'],gekozen:true,kw:'Omdat het kan',b:'Idee'},{id:'P02',t:'Leeg pakket'}],rel:{dekt:[['M01','T01'],['M02','T01']],bevat:[['P01','M01'],['P01','M02']]},rest:{'P01/T01':{t:'Er blijft iets over',b:'extra',sig:['M01','M02']}}}};
+  const r=lees(JSON.stringify(v1));eis('fout',!r.fout);eis('melding',r.oud&&r.weg.length===1&&/samengestelde maatregel/.test(r.weg[0])&&r.weg[0].includes('P01 heet nu MP01x'));
+  const m=r.db.maatregel.find(x=>x.id==='MP01x');eis('id',!!m&&m.t==='Proefpakket'&&r.db.maatregel.some(x=>x.id==='MP02')&&pak('MP01')===undefined);
+  eis('beschrijving',m.b.includes('Idee')&&m.b.includes('V1 (Proefroute)')&&m.b.includes('Was gekozen.')&&m.b.includes('Omdat het kan'));
+  eis('bevat',JSON.stringify(r.db.rel.bevat)==='[["MP01x","M01"],["MP01x","M02"]]');
+  eis('rest',r.db.rest['MP01x/T01']?.b==='extra'&&JSON.stringify(r.db.rest['MP01x/T01'].sig)==='["M01","M02"]');
+  const j=JSON.parse(naarTekst(r.db));eis('versie',j.versie===VERSIE&&!j.model.pakket&&!lees(naarTekst(r.db)).weg.length&&!lees(naarTekst(r.db)).oud);
+  begin(r.db);eis('dekking',dekkers('T01')[0].id==='MP01x'&&!oudeRest('MP01x','T01'));
+  const z=lees(JSON.stringify({...v1,model:{maatregel:[{id:'M01',t:'x'}]}}));eis('zonder pakket geen melding',!z.weg.length&&z.oud);
+  A.scherm('uitleg');eis('versie in uitleg',$('#dmversie').textContent.includes('Datamodel versie '+VERSIE));return true})()`)});
 await test('policy blokkeert een ingevoegd script en verbindingen',async p=>{await p.goto(url);return p.evaluate(`(async()=>{window.x1=0;const s=document.createElement('script');s.textContent='window.x1=1';document.body.append(s);const d=document.createElement('div');d.innerHTML='<img src=x onerror="window.x1=2">';document.body.append(d);await new Promise(r=>setTimeout(r,200));let net=false;try{await fetch('/');net=true}catch{}return window.x1===0&&!net})()`)});
 await test('opslaan als, opslaan, openen',async p=>{await voorbeeld(p);await opslaan(p);await knop(p,'JSON');await wacht(p,`statusTekst().startsWith('Opgeslagen in a.json')`);
   await wijzig(p,'Nieuw één');if(!await p.evaluate(`statusTekst().startsWith('Niet opgeslagen')`))return false;await opslaan(p);await wacht(p,`statusTekst().startsWith('Opgeslagen')`);
@@ -67,7 +82,7 @@ await test('mislukt schrijven, geen recht en een wijziging tijdens het opslaan',
   await p.evaluate(`H.requestPermission=async()=>'granted';H.createWritable=async()=>{const w=await echt();return {write:t=>w.write(t),close:()=>new Promise(r=>window.door=()=>w.close().then(r)),abort(){}}}`);
   await opslaan(p);await wacht(p,`window.door`);await wijzig(p,'x2');await p.evaluate(`door()`);await wacht(p,`!bezig`);return p.evaluate(`lb('a.json').then(t=>t.includes('x1')&&!t.includes('x2')&&gewijzigd()&&B.tekst===ruwVan(new TextEncoder().encode(t)))`)});
 await test('open formulier en los tekstveld',async p=>{await open(p);await p.evaluate(`A.wijzig('T01')`);await p.fill('#f_k','Nog niet bewaard');await opslaan(p);await p.waitForSelector('#form .melding');if(await p.evaluate(`bezig||!concept()`))return false;await p.evaluate(`A.annuleer()`);
-  await p.evaluate(`A.btpk('T01',{dataset:{n:'P01'}})`);await p.fill('#r_t','Net getypt');await opslaan(p);await wacht(p,`statusTekst().startsWith('Opgeslagen')&&db.rest['P01/T01'].t==='Net getypt'`);return p.evaluate(`lb('a.json').then(t=>t.includes('Net getypt'))`)});
+  const mm=await p.evaluate(`dekkers('T01')[0].id`);await p.evaluate(`A.btm('T01',{dataset:{n:'${mm}'}})`);await p.fill('#r_t','Net getypt');await opslaan(p);await wacht(p,`statusTekst().startsWith('Opgeslagen')&&db.rest['${mm}/T01'].t==='Net getypt'`);return p.evaluate(`lb('a.json').then(t=>t.includes('Net getypt'))`)});
 await test('herstellen na sluiten, niet vanuit een ander tabblad',async(p,c)=>{await voorbeeld(p);await wijzig(p,'bewaar mij');await wacht(p,`Object.keys(localStorage).length===1`);
   const q=await c.newPage();await q.goto(url);await q.waitForSelector('.start');if(await q.locator('.kop:not(.begin) li').count())throw Error('zichtbaar in ander tabblad');
   await p.close({runBeforeUnload:false});await q.reload();await q.waitForSelector('.kop:not(.begin) li');await knop(q,'Herstel');await wacht(q,`scherm==='transacties'`);if(!await q.evaluate(`db.bedreiging[0].h==='bewaar mij'&&gewijzigd()&&!B.handle&&Object.keys(localStorage).length===1`))return false;
@@ -89,6 +104,7 @@ await test('pdf: opmerkingen van een ander blijven staan',async p=>{await voorbe
 await test('pdf: bijlagen lezen en weigeren',async p=>{await voorbeeld(p);const r=await p.evaluate(`(async()=>{
   const goed=ruwVan(maakPdf()),uit=[],eis=(n,w)=>{if(!w)uit.push(n)},model=(await leesPdf(goed)).tekst,zip=async s=>{const b=s instanceof Uint8Array?s:new TextEncoder().encode(s);return ruwVan(new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()))};
   const obj=(nr,s,x='',n=s.length)=>nr+' 0 obj\\n<</Type /EmbeddedFile'+x+' /Length '+n+'>>\\nstream\\n'+s+'\\nendstream\\nendobj\\n',kop='%PDF-1.7\\n',ander=model.replace('"naam": "','"naam": "X'),ruw=s=>ruwVan(new TextEncoder().encode(s));
+  eis('versie in pdf',goed.includes(hex('Datamodel versie '+VERSIE))&&goed.includes('/Datamodelversie '+VERSIE)&&JSON.parse((await leesPdf(goed)).tekst).versie===VERSIE);
   eis('gaaf',(await leesPdf(goed)).gaaf&&!(await leesPdf(goed+' ')).gaaf&&!(await leesPdf(goed.replace('Tj','Tk'))).gaaf);
   const z=await zip(model),fl=' /Filter /FlateDecode';
   eis('ingepakt',(await leesPdf(kop+obj(6,z,fl))).tekst===model);eis('lijst',(await leesPdf(kop+obj(6,z,' /Filter [ /FlateDecode ]'))).tekst===model);eis('extra teken',(await leesPdf(kop+obj(6,z+'\\n',fl))).tekst===model);
@@ -102,7 +118,7 @@ await test('pdf: bijlagen lezen en weigeren',async p=>{await voorbeeld(p);const 
   db.bedreiging[0].t='w'.repeat(20000);db.bedreiging[0].b='a b\\n'.repeat(5000);eis('lange tekst',(await inhoud('pdf'))!==null);db.bedreiging[0].t='w'.repeat(20001);eis('niet terug te lezen',(await inhoud('pdf'))===null);return uit})()`);if(r.length)throw Error(r.join(', '));return true});
 await test('startmodel: past, codes, geen kleuren voor goed of fout',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await naarKaart(p);return p.evaluate(`(()=>{const r=lees(STARTMODEL),t=new Set(r.db.element.map(e=>e.code));return !r.weg.length&&['ITI-67','ITI-68','ITI-78','GF-LOC-1','GF-LOC-4','GF-LOC-5','GF-PSD-1','ITI-130-NL'].every(c=>t.has(c))&&!/\\b(artikel|EHDS|AVG|Wabvpz)\\b/i.test(STARTMODEL)&&$('#kaart').textContent.includes('GF-')&&r.db.bedreiging.every(t=>t.el.length&&R('leidt',t.id).length&&mt(t).length)})()`)});
 await test('bedreiging vanuit een persoon, op transacties in twee uitwisselingen',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.evaluate(`scherm='dreiging';dw='partij';wie='el:E1';teken()`);await knop(p,'Nieuwe bedreiging vanuit deze persoon');
-  await p.fill('#f_t','B verstrekt iets.');const vink=async(e,k)=>{await p.evaluate(`document.querySelector('[data-pk="${k}"]').closest('details').open=true`);await p.check(`[data-plek="${e}"][data-pk="${k}"]`)};
+  await p.fill('#f_t','B verstrekt iets.');const vink=async(e,k)=>{await p.evaluate(`document.querySelector('[data-uw="${k}"]').closest('details').open=true`);await p.check(`[data-plek="${e}"][data-uw="${k}"]`)};
   const [f2,f3]=await p.evaluate(`['V2','V3'].map(v=>db.element.find(e=>e.code==='ITI-68'&&R('inVar',e.id).includes(v)).id)`);await vink(f2,'S2/V2');await vink(f3,'S3/V3');await knop(p,'Bewaar');
   const r=await p.evaluate(`(()=>{const t=db.bedreiging.at(-1);return JSON.stringify([t.door,t.el.length,t.sc,t.va,t.gr.length>0,partijBeeld().includes(t.id)])})()`);if(r!=='[["E1"],2,["S2","S3"],["V2","V3"],true,true]')throw Error(r);return p.evaluate(`(A.terug?A.terug():0,true)`)});
 /* Actualiseren */
@@ -145,7 +161,7 @@ await test('actualiseren: verwijderen, en op de grens snel genoeg',async p=>{awa
 /* Bedreigingen */
 const rijen=p=>p.locator('#ttrijen button').count();
 await test('bedreigingen: opent met de lijst, nieuwe bedreiging met transactie en maatregelen',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
-  if((await p.locator('header nav button').allTextContents()).join()!=='Transacties,Bedreigingen,Maatregelen,Kaart,Raster,Pakketten,Alles,Controle,Uitleg')throw Error('tabs');
+  if((await p.locator('header nav button').allTextContents()).join()!=='Transacties,Bedreigingen,Maatregelen,Kaart,Raster,Alles,Controle,Uitleg')throw Error('tabs');
   if(await rijen(p)!==await p.evaluate(`db.bedreiging.length`))throw Error('niet alle bedreigingen');
   await knop(p,'Nieuwe bedreiging');await p.fill('#f_t','B geeft een token aan <img src=x onerror=window.kwaad=1>');await p.locator('[data-ttk="GF-AUTN-4"]').check();
   await p.locator('#ttrijen button').first().click();if(!await p.getByRole('alert').count()||await p.inputValue('#f_t')==='')throw Error('tekst niet beschermd');
@@ -174,7 +190,7 @@ await test('effect per koppeling: kiezen, bewaren, bowtie en bestand',async p=>{
   if(!await p.evaluate(`(()=>{const q=JSON.parse(naarTekst(db));q.model.eff['M01/T999']={f:'x'};q.model.eff['${m}/${t}']={f:'raar'};const r=lees(JSON.stringify(q));return r.weg.length===2&&!r.db.eff['${m}/${t}']})()`))throw Error('controle');
   if(!await p.evaluate(`(()=>{db.rel.dekt=db.rel.dekt.filter(x=>x.join('/')!=='${m}/${t}');return !JSON.parse(naarTekst(db)).model.eff})()`))throw Error('los effect bewaard');
   await knop(p,'Ongedaan');return p.evaluate(`naarTekst(db)===naarTekst(lees(STARTMODEL).db)`)});
-await test('maatregelen: lijst, effect per bedreiging, nieuwe bedreiging en pakketten',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
+await test('maatregelen: lijst, effect per bedreiging, nieuwe bedreiging en onderdelen',async p=>{await p.goto(url);await knop(p,'Begin hiermee');await p.waitForSelector('.tt');await p.evaluate(`A.scherm('bedreigingen')`);await p.waitForSelector('.tt #form');
   await p.evaluate(`A.scherm('maatregelen')`);await p.waitForSelector('.tt #form');if(await rijen(p)!==await p.evaluate(`db.maatregel.length`)||await p.evaluate(`F().type`)!=='maatregel')throw Error('lijst');
   const m=await p.evaluate(`F().oud`),t=await p.evaluate(`F().dr.dekt[0]`);await p.selectOption(`[data-eff="${t}"]`,'herstellen');
   await knop(p,'Nieuwe bedreiging');await p.fill('#f_t','B krijgt iets nieuws');await knop(p,'Bewaar');
@@ -208,7 +224,7 @@ await test('transacties: lijst heen en terug, aanvullen en fouten melden',async 
     q=leesLijst(lijstTekst(true).replace(/\\n/g,'\\r\\n'));eis('regeleinden',naarTekst(q.ander)===voor);
     db.bedreiging[0].t='=IMPORTXML("http://x","y")\\nregel twee\\tmet tab';const f=lijstTekst(true);eis('formule',!/(^|\\t|\\n)"?=/.test(f.replace(/\\nregel/g,''))&&f.includes("'=IMPORTXML"));q=leesLijst(f);eis('lastige tekst terug',q.ander.bedreiging[0].t===db.bedreiging[0].t&&!q.mis.length);db=lees(voor).db;
     q=leesLijst(K+'GF-AUTN-4\\t\\tB geeft iets weg\\t\\tB controleert iets\\nGF-AUTN-4\\t\\tB geeft iets weg\\tM01\\t\\nONZIN-1\\t\\tB mist iets\\t\\t\\nITI-67\\t\\t\\t\\tlosse maatregel\\n\\tT999\\t\\t\\t\\n\\tT01\\tEerste tekst\\t\\t\\n\\tT01\\tTweede tekst\\t\\t\\n');
-    const a=q.ander,t=a.bedreiging.find(t=>t.t==='B geeft iets weg');eis('nieuw',a.bedreiging.length===26&&a.maatregel.length===19&&t.el.length===6&&a.rel.dekt.filter(x=>x[1]===t.id).length===2);eis('eerste telt',a.bedreiging[0].t==='Eerste tekst');eis('vier meldingen',q.mis.length===4&&/Rij 4/.test(q.mis[0])&&/Rij 5/.test(q.mis[1])&&/Rij 6/.test(q.mis[2])&&/Rij 8/.test(q.mis[3]));
+    const a=q.ander,t=a.bedreiging.find(t=>t.t==='B geeft iets weg');eis('nieuw',a.bedreiging.length===26&&a.maatregel.length===23&&t.el.length===6&&a.rel.dekt.filter(x=>x[1]===t.id).length===2);eis('eerste telt',a.bedreiging[0].t==='Eerste tekst');eis('vier meldingen',q.mis.length===4&&/Rij 4/.test(q.mis[0])&&/Rij 5/.test(q.mis[1])&&/Rij 6/.test(q.mis[2])&&/Rij 8/.test(q.mis[3]));
     eis('eigen model blijft',naarTekst(db)===voor);eis('zonder kop',!!leesLijst('a\\tb').fout);eis('te veel',!!leesLijst(K+'x\\n'.repeat(6000)).fout);eis('open aanhalingsteken',!!leesLijst('"'.repeat(1e5)).fout);
     eis('komma',leesLijst('Transactie;Wat overkomt B?\\nITI-67;B ziet iets').ander.bedreiging.length===25);const t0=performance.now();leesLijst(K+Array.from({length:1900},(_,i)=>'ITI-67\\t\\tB mist '+i+'\\t\\tB doet '+i).join('\\n'));eis('snel',performance.now()-t0<3000);return uit})()`);if(r.length)throw Error(r.join(', '));
   const lijst=await p.evaluate(`lijstTekst(true)`);await p.evaluate(`void A.lijstin()`);await p.fill('#vraag_l',lijst.replace(/(\tT01\t)[^\t]*/g,'$1B verstrekt iets volledig anders zonder overlap')+'\nITI-67 Documenten zoeken\t\tB ziet iets nieuws\t\tB kijkt na');await knop(p,'Bekijk de verschillen');await p.waitForSelector('.act');

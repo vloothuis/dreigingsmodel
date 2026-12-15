@@ -1,6 +1,6 @@
 {
   "formaat": "dreigingsmodel",
-  "versie": 1,
+  "versie": 2,
   "naam": "Voorbeeld: gegevens opvragen",
   "model": {
     "scenario": [
@@ -1266,6 +1266,18 @@
           "bronhouder"
         ],
         "vb": 1
+      },
+      {
+        "id": "MP01",
+        "t": "Controle vooraf",
+        "b": "Was een pakket voor variant V1 (Rechtstreeks).\n\nWas gekozen.\n\nWaarom gekozen: Voorbeeld: B wil onterechte verzoeken tegenhouden, niet alleen achteraf zien.",
+        "vb": 1
+      },
+      {
+        "id": "MP02",
+        "t": "Zicht achteraf",
+        "b": "Was een pakket voor variant V1 (Rechtstreeks).",
+        "vb": 1
       }
     ],
     "premortem": [
@@ -1342,26 +1354,6 @@
         "id": "G08",
         "t": "Patiënt kan niet zien wie gegevens opvroeg",
         "e": "verantwoording"
-      }
-    ],
-    "pakket": [
-      {
-        "id": "P01",
-        "t": "Controle vooraf",
-        "va": [
-          "V1"
-        ],
-        "kw": "Voorbeeld: B wil onterechte verzoeken tegenhouden, niet alleen achteraf zien.",
-        "gekozen": true,
-        "vb": 1
-      },
-      {
-        "id": "P02",
-        "t": "Zicht achteraf",
-        "va": [
-          "V1"
-        ],
-        "vb": 1
       }
     ],
     "context": [
@@ -1533,31 +1525,31 @@
       ],
       "bevat": [
         [
-          "P01",
+          "MP01",
           "M01"
         ],
         [
-          "P01",
+          "MP01",
           "M02"
         ],
         [
-          "P01",
+          "MP01",
           "M05"
         ],
         [
-          "P02",
+          "MP02",
           "M03"
         ],
         [
-          "P02",
+          "MP02",
           "M04"
         ],
         [
-          "P02",
+          "MP02",
           "M05"
         ],
         [
-          "P02",
+          "MP02",
           "M06"
         ]
       ],
@@ -3192,7 +3184,7 @@
       }
     },
     "rest": {
-      "P01/T01": {
+      "MP01/T01": {
         "t": "B verstrekt nog steeds gegevens van patiënten met wie A echt een behandelrelatie heeft.",
         "b": "geaccepteerd",
         "n": "Voorbeeld: het gaat om een klein deel van de patiënten.",
@@ -3201,7 +3193,7 @@
           "M02"
         ]
       },
-      "P01/T16": {
+      "MP01/T16": {
         "t": "B ziet niet dat iemand het opvragen over meerdere uitwisselingen verdeelt.",
         "b": "extra"
       }

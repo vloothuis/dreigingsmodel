@@ -55,7 +55,7 @@ const UITLEG={
   ],
   "dekt": [
    "Welke maatregelen helpen tegen deze bedreiging?",
-   "Koppel een maatregel ook als hij maar een deel oplost. Wat er overblijft, leg je vast als restrisico bij een pakket."
+   "Koppel een maatregel ook als hij maar een deel oplost. Wat er overblijft, leg je per maatregel vast in de bowtie."
   ],
   "terug": [
    "Welke verhalen laten zien hoe dit kan beginnen?",
@@ -120,8 +120,8 @@ const UITLEG={
    "Koppel alleen bedreigingen waarbij je kunt uitleggen wat de maatregel verandert."
   ],
   "bevat": [
-   "In welke pakketten zit deze maatregel?",
-   "Een pakket is een voorstel: een set maatregelen die je samen invoert. Een maatregel kan in meer pakketten zitten."
+   "Uit welke maatregelen bestaat deze maatregel? Laat leeg als hij direct inzetbaar is.",
+   "**Waarvoor:** zo groepeer je maatregelen die je samen invoert. Een maatregel met onderdelen heet samengesteld. Een onderdeel kan zelf ook weer onderdelen hebben.\n\nEen samengestelde maatregel helpt tegen alles waar hij zelf of zijn onderdelen tegen helpen. Het effect per bedreiging komt van de onderdelen.\n\nEen maatregel kan niet uit zichzelf bestaan, ook niet via andere maatregelen. De app weigert dat.\n\n**Voorbeeld:** Controle vooraf bestaat uit een controle van het adres en een controle van de ontvanger."
   ],
   "bs": [
    "Waar bestaat deze maatregel al?",
@@ -129,32 +129,6 @@ const UITLEG={
   ],
   "b": [
    "Hoe werkt de maatregel? Schrijf wat iemand nodig heeft om die te beoordelen.",
-   ""
-  ],
-  "id": [
-   "",
-   "De ID is de vaste, korte code van dit onderdeel. Je ziet die terug op de kaart en in alle lijsten.\n\nWijzig je de ID, dan wijzigen alle verwijzingen in dit model mee. Verwijzingen buiten dit bestand niet."
-  ]
- },
- "pakket": {
-  "t": [
-   "Geef het voorstel een naam die zegt wat het anders maakt.",
-   "Een pakket is één optie voor een variant. Maak er een paar, vergelijk ze, en kies er aan het eind één.\n\n**Voorbeeld:** Controle bij de bron."
-  ],
-  "va": [
-   "Voor welke variant is dit een optie?",
-   "**Waarvoor:** pakketten van dezelfde variant staan naast elkaar in de vergelijking. Een pakket hoort bij één variant."
-  ],
-  "bevat": [
-   "Welke maatregelen voer je samen in?",
-   "Wijzig je dit later, dan vraagt de app om de restrisico's van dit pakket opnieuw te bekijken."
-  ],
-  "kw": [
-   "Waarom is dit pakket gekozen?",
-   "**Waarvoor:** later moet iemand anders kunnen begrijpen waarom dit pakket is gekozen en de andere niet.\n\nNoem wat de doorslag gaf, en wie het besloot."
-  ],
-  "b": [
-   "Wat is het idee achter dit pakket?",
    ""
   ],
   "id": [
@@ -233,7 +207,7 @@ const UITLEG={
   ],
   "varSc": [
    "Op welke manieren kan deze uitwisseling gebouwd worden?",
-   "Elke variant heeft een eigen kaart en eigen pakketten."
+   "Elke variant heeft een eigen kaart."
   ],
   "id": [
    "",
@@ -243,7 +217,7 @@ const UITLEG={
  "variant": {
   "t": [
    "Hoe wordt de uitwisseling technisch gebouwd?",
-   "**Voorbeeld:** rechtstreeks tussen twee systemen, of via een landelijk schakelpunt.\n\nElke variant heeft een eigen kaart en eigen pakketten. Teken twee manieren nooit door elkaar; maak dan twee varianten."
+   "**Voorbeeld:** rechtstreeks tussen twee systemen, of via een landelijk schakelpunt.\n\nElke variant heeft een eigen kaart. Teken twee manieren nooit door elkaar; maak dan twee varianten."
   ],
   "inVar": [
    "Welke systemen, stromen en grenzen horen bij deze variant?",
@@ -393,11 +367,11 @@ const UITLEG={
  "rest": {
   "t": [
    "Beschrijf het vanuit de bronhouder.",
-   "**Waarvoor:** geen pakket lost alles op. Hier staat in gewone woorden wat er overblijft, zodat iemand er een besluit over kan nemen.\n\nKijk bij de maatregelen naar \"Wanneer werkt deze maatregel niet?\". Daar komt het restrisico vaak vandaan.\n\n**Voorbeeld:** De bronhouder verstrekt nog steeds gegevens als de behandelrelatie zelf onterecht is vastgelegd."
+   "**Waarvoor:** geen maatregel lost alles op. Hier staat in gewone woorden wat er overblijft, zodat iemand er een besluit over kan nemen.\n\nKijk bij de maatregelen naar \"Wanneer werkt deze maatregel niet?\". Daar komt het restrisico vaak vandaan.\n\n**Voorbeeld:** De bronhouder verstrekt nog steeds gegevens als de behandelrelatie zelf onterecht is vastgelegd."
   ],
   "b": [
    "",
-   "**Geaccepteerd:** we weten dit en leven ermee.\n\n**Extra maatregel nodig:** dit blijft een open punt. Pas het pakket aan of kies een ander pakket.\n\nEr is geen score. Het gaat om een besluit, niet om een cijfer."
+   "**Geaccepteerd:** we weten dit en leven ermee.\n\n**Extra maatregel nodig:** dit blijft een open punt. Pas de maatregel aan of voeg een onderdeel toe.\n\nEr is geen score. Het gaat om een besluit, niet om een cijfer."
   ],
   "n": [
    "",
@@ -412,7 +386,7 @@ const GIDS=[
  ],
  [
   "Hoe werk je ermee?",
-  "**1.** Maak een scenario en een variant. Een variant is één manier om de uitwisseling te bouwen.\n\n**2.** Teken op de kaart welke systemen en personen meedoen, en welke stromen er tussen lopen. Het nummer is de volgorde.\n\n**3.** Klik op een plek en beschrijf wat de bronhouder daar kan overkomen.\n\n**4.** Open een bedreiging. In de bowtie koppel je maatregelen, verhalen en gevolgen.\n\n**5.** Maak een paar pakketten van maatregelen, zet ze naast elkaar en kies er één per variant.\n\n**6.** Beschrijf per bedreiging wat er overblijft, en leg het besluit vast."
+  "**1.** Maak een scenario en een variant. Een variant is één manier om de uitwisseling te bouwen.\n\n**2.** Teken op de kaart welke systemen en personen meedoen, en welke stromen er tussen lopen. Het nummer is de volgorde.\n\n**3.** Klik op een plek en beschrijf wat de bronhouder daar kan overkomen.\n\n**4.** Open een bedreiging. In de bowtie koppel je maatregelen, verhalen en gevolgen.\n\n**5.** Voer je maatregelen samen in? Maak dan een samengestelde maatregel die uit die maatregelen bestaat.\n\n**6.** Beschrijf in de bowtie per maatregel wat er overblijft, en leg het besluit vast."
  ],
  [
   "Wie zijn de raadpleger en de bronhouder?",
@@ -424,11 +398,11 @@ const GIDS=[
  ],
  [
   "Bedreigingen",
-  "Hier begin je. Links staan alle bedreigingen. Kies er een, of kies Nieuwe bedreiging. Rechts staan alle velden.\n\n**Transacties:** vink aan bij welke transacties de bedreiging speelt, bijvoorbeeld het ophalen van documenten. Verzoek en antwoord horen bij dezelfde transactie. Staat de transactie er niet bij, kies dan Nieuwe transactie.\n\n**Maatregelen:** koppel een maatregel die er al is, of maak een nieuwe. Kies per maatregel het effect op deze bedreiging: voorkomen, detecteren, beperken of herstellen. Met Wijzig zie je alle velden van de maatregel.\n\n**Pakketten:** onderaan zie je per pakket welke maatregelen deze bedreiging dekken, en wat er nog overblijft.\n\n**Nu aan de beurt:** dit zijn de transacties die de groep nu bespreekt. Het zegt niets over hoe erg iets is. Kies links een transactie en zet hem erbij."
+  "Hier begin je. Links staan alle bedreigingen. Kies er een, of kies Nieuwe bedreiging. Rechts staan alle velden.\n\n**Transacties:** vink aan bij welke transacties de bedreiging speelt, bijvoorbeeld het ophalen van documenten. Verzoek en antwoord horen bij dezelfde transactie. Staat de transactie er niet bij, kies dan Nieuwe transactie.\n\n**Maatregelen:** koppel een maatregel die er al is, of maak een nieuwe. Kies per maatregel het effect op deze bedreiging: voorkomen, detecteren, beperken of herstellen. Met Wijzig zie je alle velden van de maatregel.\n\n**Wat blijft over:** onderaan zie je per maatregel wat er nog overblijft. Dat vul je in bij de bowtie.\n\n**Nu aan de beurt:** dit zijn de transacties die de groep nu bespreekt. Het zegt niets over hoe erg iets is. Kies links een transactie en zet hem erbij."
  ],
  [
   "Transacties en Maatregelen",
-  "Je kunt ook bij een transactie of een maatregel beginnen.\n\n**Transacties:** kies links een transactie. Rechts staan de stromen en de bedreigingen. Koppel een bedreiging, of haal er een weg. Koppelen geldt voor alle stromen en patronen van de transactie.\n\n**Maatregelen:** kies links een maatregel. Rechts staan alle velden, de bedreigingen met het effect per bedreiging, en de pakketten.\n\n**Effect:** leeg betekent: zoals de functie van de maatregel. Het effect is een soort, geen score."
+  "Je kunt ook bij een transactie of een maatregel beginnen.\n\n**Transacties:** kies links een transactie. Rechts staan de stromen en de bedreigingen. Koppel een bedreiging, of haal er een weg. Koppelen geldt voor alle stromen en patronen van de transactie.\n\n**Maatregelen:** kies links een maatregel. Rechts staan alle velden, de bedreigingen met het effect per bedreiging, en de onderdelen.\n\n**Effect:** leeg betekent: zoals de functie van de maatregel. Het effect is een soort, geen score."
  ],
  [
   "Samen werken in een spreadsheet",
@@ -447,8 +421,8 @@ const GIDS=[
   "Bij een pre-mortem doe je alsof het al is misgegaan. Je vertelt terug hoe dat kwam. Zo vind je bedreigingen die een vaste lijst mist.\n\nHoe een aanvaller binnenkwam, staat in het verhaal en niet in de bedreiging."
  ],
  [
-  "Pakketten en restrisico",
-  "Een pakket is een voorstel: een set maatregelen die je samen invoert. Maak er een paar, vergelijk ze en kies er één per variant.\n\nHet restrisico is wat de bronhouder met dat pakket nog kan overkomen."
+  "Samengestelde maatregelen en restrisico",
+  "Een maatregel kan bestaan uit andere maatregelen. Die heet dan samengesteld. Zo groepeer je maatregelen die je samen invoert. Een samengestelde maatregel helpt tegen alles waar zijn onderdelen tegen helpen.\n\nHet restrisico is wat de bronhouder met een maatregel nog kan overkomen. Je legt het vast in de bowtie, per maatregel en bedreiging. Kies daar bovenaan de maatregel. Dat kan een samengestelde maatregel zijn, of een losse."
  ],
  [
   "Waarom staan er geen scores?",
@@ -475,5 +449,5 @@ function toonUitleg(v,b){
   h.showPopover();const r=b.getBoundingClientRect(),w=h.offsetWidth,H=h.offsetHeight,links=($('#zij')?.contains(b)?$('#zij').getBoundingClientRect().left:r.left)-w-12,naast=links>=12,x=naast?links:Math.max(12,Math.min(r.right-w,innerWidth-w-12)),onder=r.bottom+8+H<innerHeight-8;
   h.style.left=x+'px';h.style.top=Math.max(12,naast?Math.min(r.top-12,innerHeight-H-12):onder?r.bottom+8:r.top-H-8)+'px';h.querySelector('button').focus({preventScroll:true});
 }
-const uitlegScherm=()=>`<div class="vlak2 breed"><main class="uitl"><h2>Uitleg</h2>${GIDS.map(([k,t])=>`<section><h3>${esc(k)}</h3>${opmaak(t)}</section>`).join('')}</main></div>`;
+const uitlegScherm=()=>`<div class="vlak2 breed"><main class="uitl"><h2>Uitleg</h2>${GIDS.map(([k,t])=>`<section><h3>${esc(k)}</h3>${opmaak(t)}</section>`).join('')}<p class="noot" id="dmversie">Datamodel versie ${VERSIE}. Een bestand met een oudere versie zet de app bij openen om.</p></main></div>`;
 UITLEG.maatregel.el=['Bij welke transacties werkt deze maatregel?','**Waarvoor:** zo zie je per transactie welke maatregelen er gelden. Een vinkje zet de maatregel op alle stromen van die transactie.\n\n**Voorbeeld:** de controle van het token geldt bij elk tokenverzoek.'];

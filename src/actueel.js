@@ -1,7 +1,7 @@
 /* Actualiseren: het open model vergelijken met een ander model en per verschil kiezen. Het open model (db) verandert pas bij toepassen. */
 /* ander: het andere model · verwant: gelijke nummers zijn hetzelfde onderdeel · los en vast: keuzes van de gebruiker over koppelingen · kies: keuze per verschil */
 let act=null;
-const EERST=['scenario','variant','partij','grens','element','gevolg','bedreiging','maatregel','premortem','pakket','context'];
+const EERST=['scenario','variant','partij','grens','element','gevolg','bedreiging','maatregel','premortem','context'];
 const PLEKVELD=['el','sc','va','gr'];
 const klein=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const actTitel=(t,x)=>t==='element'?klein(tit(x)):t==='bedreiging'?klein(x.t):klein(x.t);
@@ -51,7 +51,6 @@ function verschillen(){
       if(f.k==='multi'){voeg(f.n,f.l,opRij(x[f.n]||[]),opRij(y[f.n]||[]),{k:f.k,f,lijst:1});continue}
       voeg(f.n,f.l,String(x[f.n]??''),f.k==='ref'?(id.get(y[f.n])||y[f.n]||''):String(y[f.n]??''),{k:f.k,f});
     }
-    if(t==='pakket')voeg('gekozen','Gekozen pakket',!!x.gekozen,!!y.gekozen,{k:'janee'});
     if(t==='variant')voeg('po','Volgorde van de partijen',x.po||[],naarR(y.po),{k:'codes'});
     return l};
   TYPEN.forEach(t=>a[t].forEach(x=>{const y=perId(b[t]).get(terug_.get(x.id));if(!y){uit.alleen.push({t,x});return}const v=veldV(t,x,y);if(v.length)uit.anders.push({t,x,y,s:y.id,v});else uit.gelijk++}));
@@ -67,7 +66,7 @@ function verschillen(){
 const leegA=v=>v===''||v===false||Array.isArray(v)&&!v.length||!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.values(v).every(q=>!q.length);
 const kN=n=>'n:'+n.t+':'+(n.sl||n.y.id),kV=(i,v)=>'v:'+i.t+':'+i.s+':'+v.n,kW=w=>'w:'+w.x.id;
 const keuzeN=n=>act.kies[kN(n)]??(n.t!=='gevolg'),keuzeV=(i,v)=>act.kies[kV(i,v)]??(leegA(v.a)?'b':'a');
-/* Welke nieuwe onderdelen gaan echt mee? Een stroom niet zonder begin en eind, een restrisico niet zonder pakket en bedreiging. */
+/* Welke nieuwe onderdelen gaan echt mee? Een stroom niet zonder begin en eind, een restrisico niet zonder maatregel en bedreiging. */
 function gaatMee(D){
   const er=new Set(TYPEN.flatMap(t=>db[t].map(x=>x.id))),mist=new Map(),mee=new Set(D.nieuw.filter(keuzeN).map(n=>n.id));
   const heeft=i=>er.has(i)||mee.has(i);
@@ -86,7 +85,7 @@ function voegSamen(D){
       if(!mee.has(i))return;const x=JSON.parse(JSON.stringify(y));x.id=i;velden(t).forEach(f=>{if(f.k==='codes')x[f.n]=naarR(x[f.n]);if(f.k==='ref'&&x[f.n])x[f.n]=D.id.get(x[f.n])||x[f.n]});if(x.po)x.po=naarR(x.po);
       r[t].splice(++na,0,x);if(na===0&&r[t].length>1&&!b[t].some(q=>D.paar.has(q.id))){r[t].push(r[t].shift());na=r[t].length-1}});
   }
-  const er=new Set(TYPEN.flatMap(t=>r[t].map(x=>x.id))),oud=new Set(TYPEN.flatMap(t=>db[t].map(x=>x.id))),plat=new Map(TYPEN.flatMap(t=>r[t].map(x=>[x.id,x]))),rp=id=>plat.get(id);
+  const er=new Set(TYPEN.flatMap(t=>r[t].map(x=>x.id))),plat=new Map(TYPEN.flatMap(t=>r[t].map(x=>[x.id,x]))),rp=id=>plat.get(id);
   /* velden van bestaande onderdelen */
   for(const i of D.anders)for(const v of i.v){const k=keuzeV(i,v);if(k==='a')continue;
     if(i.t==='model'){r.naam=v.b;continue}
@@ -94,7 +93,6 @@ function voegSamen(D){
     const x=rp(i.x.id),meng=(al,va_,vb_)=>{const w=k==='s'?[...al,...vb_.filter(q=>!al.includes(q))]:[...al.filter(q=>!va_.includes(q)||vb_.includes(q)),...vb_.filter(q=>!al.includes(q))];return w.filter(q=>er.has(q)||al.includes(q))};
     if(v.k==='plek')PLEKVELD.forEach(p=>x[p]=meng(x[p]||[],v.a[p],v.b[p]));
     else if(v.k==='multi')x[v.n]=k==='s'?[...new Set([...v.a,...v.b])]:v.b;
-    else if(v.n==='gekozen'){if(v.b)r.pakket.forEach(p=>{if(p.va[0]===x.va[0])delete p.gekozen});if(v.b)x.gekozen=true;else delete x.gekozen}
     else if(v.n==='po'){const l=v.b.filter(q=>er.has(q));if(l.length)x.po=l;else delete x.po}
     else if(v.k==='rel'){const al=r.rel[v.n].filter(p=>p[0]===x.id).map(p=>p[1]),nw=v.lijst?meng(al,v.a,v.b):v.b.filter(q=>er.has(q));if(!v.lijst&&!nw.length&&v.b.length)continue;r.rel[v.n]=[...r.rel[v.n].filter(p=>p[0]!==x.id),...nw.map(q=>[x.id,q])]}
     else if(v.k==='codes')x[v.n]=v.lijst?meng(x[v.n]||[],v.a,v.b):v.b.filter(q=>er.has(q));
@@ -107,7 +105,6 @@ function voegSamen(D){
   TYPEN.forEach(t=>b[t].forEach(y=>{const x=rp(D.id.get(y.id));if(!x)return;const nw=mee.has(x.id);velden(t).forEach(f=>{
     if(f.k==='codes'){if(nw)x[f.n]=(x[f.n]||[]).filter(q=>er.has(q));else if(f.max!==1)naarR(y[f.n]).filter(q=>mee.has(q)&&nwB.has(q)&&!(x[f.n]||[]).includes(q)).forEach(q=>x[f.n]=[...(x[f.n]||[]),q])}
     if(f.k==='ref'&&nw&&x[f.n]&&!er.has(x[f.n]))x[f.n]=''});if(nw&&x.po){x.po=x.po.filter(q=>er.has(q));if(!x.po.length)delete x.po}}));
-  const ja=new Set(r.pakket.filter(p=>p.gekozen&&oud.has(p.id)).map(p=>p.va[0]));r.pakket.forEach(p=>{if(p.gekozen&&!oud.has(p.id)){if(!p.va[0]||ja.has(p.va[0]))delete p.gekozen;else ja.add(p.va[0])}});
   D.nieuw.filter(n=>n.delen&&mee.has(n.id)).forEach(n=>{const o=JSON.parse(JSON.stringify(n.y));if(o.sig)o.sig=naarR(o.sig).filter(q=>er.has(q));r[n.t][n.id]=o});
   return r;
 }
@@ -147,7 +144,7 @@ function actNaam(D){const m=new Map();TYPEN.forEach(t=>act.ander[t].forEach(y=>m
   return id=>{const e=pak(id),q=m.get(id);return e?`${id} ${korter(naam(e),70)}`:q?`${id} ${korter(nm(...q),70)}${q[2]?'':' (nieuw)'}`:`${id} (bestaat niet)`}}
 function actWaarde(v,w,nm){
   if(v.k==='plek'){const alleenEl=!zelfde(v.a.el,v.b.el);return (alleenEl?w.el:PLEKVELD.slice(1).flatMap(p=>w[p])).map(nm)}
-  if(v.k==='janee')return w?'Ja':'Nee';if(v.k==='besluit')return BESLUIT[w]||'';if(v.k==='functie')return FUNCTIES[w]||'';if(v.k==='status')return STATUS[w]||'';
+  if(v.k==='besluit')return BESLUIT[w]||'';if(v.k==='functie')return FUNCTIES[w]||'';if(v.k==='status')return STATUS[w]||'';
   if(v.k==='rel'||v.k==='codes')return w.map(nm);if(v.k==='ref')return w?nm(w):'';if(v.k==='multi')return w.map(q=>v.f.o[q]);if(v.k==='enum')return v.f.o[w]||'';return w}
 function actVeld(i,v,nm){
   const k=keuzeV(i,v),n=esc(kV(i,v)),A_=actWaarde(v,v.a,nm),B_=actWaarde(v,v.b,nm),L=Array.isArray(A_);let [ha,hb]=L?[0,0]:markeer(String(A_),String(B_));

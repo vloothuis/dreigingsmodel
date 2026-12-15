@@ -35,7 +35,7 @@ const wisKopie=id=>{try{localStorage.removeItem(KOPIE+id)}catch{}};
 function begin(m,{handle=null,bestand='',tekst=null,bron='',vorm='',nieuw=false}={}){
   if(kopieT)schrijfKopie();
   db=m;B={id:nieuwKey(),handle,bestand,tekst,basis:null,down:null,bron,vorm};neemSlot(B.id);kopieFout=false;
-  act=null;terugL=[];vooruit=[];forms=[];dr=null;raakAan=false;dw='uit';wie='';stap='';plek=bt=null;pk='';pv='vgl';herkomst='kaart';verbind=null;neeL=null;heel=false;regT='bedreiging';zoek='';sc=va=undefined;$('#toast').hidden=true;
+  act=null;terugL=[];vooruit=[];forms=[];dr=null;raakAan=false;dw='uit';wie='';stap='';plek=bt=null;bm='';herkomst='kaart';verbind=null;neeL=null;heel=false;regT='bedreiging';zoek='';sc=va=undefined;$('#toast').hidden=true;
   tt='';kiesT=kiesM=kiesX=zoekT=zoekM=zoekX='';scherm=thuis();herstelKeuze();nu=naarTekst(db);if(nieuw)B.basis=nu;naWijziging();teken();
 }
 
@@ -47,7 +47,7 @@ const meld=(t,h)=>vraag(t,h,[['ok','Sluit']]);
 const P=s=>`<p>${s}</p>`;
 
 function formulierKlaar(){
-  const a=document.activeElement;if(a?.matches?.('[data-rest],[data-kw]'))a.blur();
+  const a=document.activeElement;if(a?.matches?.('[data-rest]'))a.blur();
   if($('#neet')?.value.trim()){$('#neet').focus();toastKort('Leg eerst de uitleg vast.');return false}
   if(!mag()){toastKort('Bewaar eerst het formulier, of annuleer.');return false}
   return true;
@@ -91,7 +91,7 @@ async function laad(f,h){
 async function controleer(tekst,ander){
   let r;try{r=lees(tekst)}catch{r={fout:'Het bestand is beschadigd.'}}
   if(r.fout){await meld('Dit bestand opent niet',P(esc(r.fout)));return null}
-  if(r.weg.length){const n=r.weg.length,k=await vraag('Niet alles uit het bestand past',P(`${n===1?'Dit onderdeel valt':`Deze ${n} onderdelen vallen`} weg als je het bestand opent. ${ander?'Het bestand zelf verandert niet.':'Het bestand zelf verandert pas als je opslaat.'}`)+`<ul class="wegl">${r.weg.slice(0,200).map(x=>`<li>${esc(x)}</li>`).join('')}${n>200?`<li>En nog ${n-200} andere.</li>`:''}</ul>`,[['','Annuleer'],['ja','Open zonder deze onderdelen']]);if(k!=='ja')return null}
+  if(r.weg.length){const n=r.weg.length,k=await vraag(r.oud?'Dit bestand wordt omgezet':'Niet alles uit het bestand past',P(r.oud?`Dit bestand heeft een ouder datamodel. De app zet het om naar datamodel versie ${VERSIE}. Lees hieronder wat er verandert.`:`${n===1?'Dit onderdeel valt':`Deze ${n} onderdelen vallen`} weg als je het bestand opent.`)+P(ander?'Het bestand zelf verandert niet.':'Het bestand zelf verandert pas als je opslaat.')+`<ul class="wegl">${r.weg.slice(0,200).map(x=>`<li>${esc(x)}</li>`).join('')}${n>200?`<li>En nog ${n-200} andere.</li>`:''}</ul>`,[['','Annuleer'],['ja',r.oud?'Open het omgezette model':'Open zonder deze onderdelen']]);if(k!=='ja')return null}
   return r;
 }
 async function nieuwModel(){
