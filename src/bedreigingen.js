@@ -1,6 +1,6 @@
 /* Bedreigingen: het eerste scherm. Links de bedreigingen, rechts het formulier met transacties en maatregelen. Zie DESIGN.md. */
 let tt='',kiesT='',zoekT='';
-const thuis=()=>db.bedreiging.length||db.element.some(stroomJa)?'transactie':'kaart';
+const thuis=()=>db.bedreiging.length||db.element.some(stroomJa)?'bedreigingen':'kaart';
 
 /* Alle stromen met dezelfde code horen bij één transactietype; zonder code telt de titel. */
 function ttTypen(){
@@ -24,26 +24,36 @@ function ttVerschil(t){const z=db.bedreiging.filter(x=>x.id!==t.id&&gelijkT(x.t,
   const v=velden('bedreiging').filter(f=>f.k==='enum'&&z.some(x=>(x[f.n]||'')!==(t[f.n]||''))).map(f=>`${f.l}: ${(f.o[t[f.n]]||'niet ingevuld').toLowerCase()}`);
   return `Zelfde tekst als ${z.map(x=>x.id).join(', ')}. ${v.length?`Verschil: ${v.join('; ')}.`:'Er is geen ander verschil ingevuld.'}`}
 
-/* --- Het scherm --- */
-function ttLijst(L){
-  const q=zoekT.toLowerCase(),y=L.find(z=>z.k===tt);
-  return (tt===' los'?ttLos():y?ttVan(y):db.bedreiging).filter(t=>!q||(t.id+' '+t.t+' '+(t.k||'')).toLowerCase().includes(q));
+/* --- Drie ingangen: bedreigingen, transacties en maatregelen. Links een lijst, rechts de details. --- */
+let kiesM='',kiesX='',zoekM='',zoekX='';
+const zoekIn=(q,s)=>!q||s.toLowerCase().includes(q.toLowerCase());
+function ttLijst(L){const y=L.find(z=>z.k===tt);return (tt===' los'?ttLos():y?ttVan(y):db.bedreiging).filter(t=>zoekIn(zoekT,t.id+' '+t.t+' '+(t.k||'')))}
+const mtLijst=()=>db.maatregel.filter(m=>zoekIn(zoekM,m.id+' '+m.t));
+const txLijst=L=>L.filter(y=>zoekIn(zoekX,y.k+' '+y.n));
+const kode=y=>y.fs[0].code||knip(y.n,24);
+function rijen(soort){
+  const L=ttTypen(),nu=forms[0]?.oud,knop=(a,id,kop,tekst,klein,aan)=>`<button data-a="${a}" data-v="${esc(id)}" aria-current="${aan}"><b>${esc(kop)}</b><span>${esc(tekst)}<small>${esc(klein)}</small></span></button>`;
+  const l=soort==='bedreigingen'?ttLijst(L).map(t=>{const k=L.filter(y=>t.el.some(e=>y.ids.has(e))).map(kode),n=mt(t).length;return knop('ttkies',t.id,t.id,knip(plat(t.k||t.t),90),`${k.length?k.join(', '):'Geen transactie'} · ${n?aantal(n,'maatregel','maatregelen'):'geen maatregel'}`,nu===t.id)})
+   :soort==='maatregelen'?mtLijst().map(m=>{const d=R('dekt',m.id);return knop('mtkies',m.id,m.id,knip(plat(m.t),90),`${FUNCTIES[m.f]||'Functie nog invullen'} · ${d.length?'dekt '+d.join(', '):'dekt nog niets'}`,nu===m.id)})
+   :txLijst(L).map(y=>{const n=ttVan(y).length;return knop('txkies',y.k,y.fs[0].code||'',y.fs[0].code?y.fs[0].t:y.n,`${aantal(y.fs.length,'stroom','stromen')} · ${n?aantal(n,'bedreiging','bedreigingen'):'nog geen bedreiging'}`,!F()&&kiesX===y.k)});
+  const w={bedreigingen:['bedreiging','bedreigingen'],maatregelen:['maatregel','maatregelen'],transacties:['transactie','transacties']}[soort];
+  return `<p class="h" id="ttaantal">${aantal(l.length,...w)}</p><div id="ttrijen">${l.join('')||'<p class="h">Niets gevonden.</p>'}</div>`;
 }
-function ttRijen(L){
-  const nu=forms[0]?.oud,ts=ttLijst(L);
-  const rij=t=>{const k=L.filter(y=>t.el.some(e=>y.ids.has(e))).map(y=>y.fs[0].code||knip(y.n,24)),n=mt(t).length;
-    return `<button data-a="ttkies" data-v="${esc(t.id)}" aria-current="${nu===t.id}"><b>${esc(t.id)}</b><span>${esc(knip(plat(t.k||t.t),90))}${vbT(t)}<small>${k.length?esc(k.join(', ')):'Geen transactie'} · ${n?aantal(n,'maatregel','maatregelen'):'geen maatregel'}</small></span></button>`};
-  return `<p class="h" id="ttaantal">${aantal(ts.length,'bedreiging','bedreigingen')}</p><div id="ttrijen">${ts.map(rij).join('')||'<p class="h">Geen bedreigingen gevonden.</p>'}</div>`;
-}
-const ttVervers=()=>{const x=document.createElement('div');x.innerHTML=ttRijen(ttTypen());$('#ttaantal').replaceWith(x.firstElementChild);$('#ttrijen').replaceWith(x.lastElementChild)};
-function ttScherm(){
-  const L=ttTypen();if(tt&&tt!==' los'&&!L.some(y=>y.k===tt))tt='';
-  if(!F()){const k=pak(kiesT)&&typeVan(kiesT)==='bedreiging'?kiesT:ttLijst(L)[0]?.id||db.bedreiging[0]?.id;if(k)open('bedreiging',k)}
-  const fo=(db.focus||[]).map(k=>L.find(y=>y.k===k)).filter(Boolean);
-  const opt=y=>`<option value="${esc(y.k)}" ${tt===y.k?'selected':''}>${esc(knip(y.n,60))}</option>`;
-  const kies=`<label class="n" for="ttfil">Transactie</label><select id="ttfil"><option value="">Alle transacties</option>${fo.length?`<optgroup label="Nu aan de beurt">${fo.map(opt).join('')}</optgroup><optgroup label="Andere">${L.filter(y=>!fo.includes(y)).map(opt).join('')}</optgroup>`:L.map(opt).join('')}<option value=" los" ${tt===' los'?'selected':''}>Niet bij een transactie</option></select>`;
-  return `<div class="vlak2 breed"><div class="reg ttr"><nav class="typen tl" aria-label="Bedreigingen"><button class="knop hoofd" data-a="ttnieuw">Nieuwe bedreiging</button>
-  <div class="tlf">${kies}${tt&&tt!==' los'?`<button class="knop klein" data-a="ttfocus" data-v="${esc(tt)}" aria-pressed="${(db.focus||[]).includes(tt)}">Nu aan de beurt</button>`:''}<label class="n" for="zoekt">Zoek</label><input type="search" id="zoekt" value="${esc(zoekT)}"></div>${ttRijen(L)}</nav><main class="tt" id="zij">${F()?'':'<h2>Nog geen bedreigingen</h2><p>Kies Nieuwe bedreiging om te beginnen.</p>'}</main></div></div>`;
+const ttVervers=()=>{const x=document.createElement('div');x.innerHTML=rijen(scherm);$('#ttaantal').replaceWith(x.firstElementChild);$('#ttrijen').replaceWith(x.lastElementChild)};
+const zoekVeld=(v,lab)=>`<label class="n" for="zoekt">${lab}</label><input type="search" id="zoekt" value="${esc(v)}">`;
+function lijstScherm(){
+  const L=ttTypen(),s=scherm;let boven='',leeg='';
+  if(s==='bedreigingen'){if(tt&&tt!==' los'&&!L.some(y=>y.k===tt))tt='';
+    if(!F()){const k=pak(kiesT)&&typeVan(kiesT)==='bedreiging'?kiesT:ttLijst(L)[0]?.id||db.bedreiging[0]?.id;if(k)open('bedreiging',k)}
+    const fo=(db.focus||[]).map(k=>L.find(y=>y.k===k)).filter(Boolean),opt=y=>`<option value="${esc(y.k)}" ${tt===y.k?'selected':''}>${esc(knip(y.n,60))}</option>`;
+    boven=`<button class="knop hoofd" data-a="ttnieuw">Nieuwe bedreiging</button><div class="tlf"><label class="n" for="ttfil">Transactie</label><select id="ttfil"><option value="">Alle transacties</option>${fo.length?`<optgroup label="Nu aan de beurt">${fo.map(opt).join('')}</optgroup><optgroup label="Andere">${L.filter(y=>!fo.includes(y)).map(opt).join('')}</optgroup>`:L.map(opt).join('')}<option value=" los" ${tt===' los'?'selected':''}>Niet bij een transactie</option></select>${zoekVeld(zoekT,'Zoek')}</div>`;
+    leeg='<h2>Nog geen bedreigingen</h2><p>Kies Nieuwe bedreiging om te beginnen.</p>'}
+  else if(s==='maatregelen'){
+    if(!F()){const k=pak(kiesM)&&typeVan(kiesM)==='maatregel'?kiesM:mtLijst()[0]?.id||db.maatregel[0]?.id;if(k)open('maatregel',k)}
+    boven=`<button class="knop hoofd" data-a="mtnieuw">Nieuwe maatregel</button><div class="tlf">${zoekVeld(zoekM,'Zoek')}</div>`;leeg='<h2>Nog geen maatregelen</h2><p>Kies Nieuwe maatregel om te beginnen.</p>'}
+  else{if(!L.some(y=>y.k===kiesX))kiesX=(db.focus||[]).find(k=>L.some(y=>y.k===k))||L[0]?.k||'';
+    boven=`<p class="h tluit">Een transactie is een groep stromen met dezelfde code, zoals ITI-67. Een nieuwe maak je op de kaart, of vanuit een bedreiging.</p><div class="tlf">${zoekVeld(zoekX,'Zoek')}</div>`}
+  return `<div class="vlak2 breed"><div class="reg ttr"><nav class="typen tl tl-${s}" aria-label="Lijst">${boven}${rijen(s)}</nav><main class="tt" id="zij">${F()?'':leeg}</main></div></div>`;
 }
 /* veld Transacties in het formulier van een bedreiging */
 function ttVeld(dr){
@@ -53,26 +63,59 @@ function ttVeld(dr){
   <div class="rijtje"><button type="button" class="knop klein" data-a="sub" data-v="element" data-n="el">Nieuwe transactie</button></div>
   <details class="precies"><summary>Precieze plekken per patroon</summary>${plekVeld(dr)}</details></fieldset>`;
 }
+/* een keuzelijst voor het effect van maatregel m op bedreiging t; w is de huidige keuze */
+const effKeus=(m,sleutel,w,naam_)=>`<label class="eff"><span>Effect op ${esc(naam_)}</span><select data-eff="${esc(sleutel)}"><option value="">Zoals de functie${m.f?` (${esc(FUNCTIES[m.f].toLowerCase())})`:''}</option>${Object.entries(FUNCTIES).map(([k,l])=>`<option value="${k}" ${w===k?'selected':''}>${l}</option>`).join('')}</select></label>`;
+const kwijt=(id,n)=>`<div class="mt kwijt"><b>${esc(id)}</b> bestaat niet <button type="button" class="link" data-a="chipweg" data-n="${n}" data-v="${esc(id)}">Haal weg</button></div>`;
 /* veld Maatregelen in het formulier van een bedreiging */
 function maatVeld(dr){
-  const rest=db.maatregel.filter(m=>!dr.dekt.includes(m.id));
-  return `<fieldset class="mtv"><legend>Wat helpt ertegen?</legend><p class="h">${esc(hulp('maatregel','t')||'Wat kan B controleren of begrenzen dat de ander niet zelf kan invullen?')}</p>
-  ${dr.dekt.map(id=>{const m=pak(id);if(!m)return `<div class="mt kwijt"><b>${esc(id)}</b> bestaat niet <button type="button" class="link" data-a="chipweg" data-n="dekt" data-v="${esc(id)}">Haal weg</button></div>`;
-    const ook=R('dekt',id).filter(x=>x!==F().oud);
-    return `<div class="mt"><b>${esc(id)}</b><div><p>${esc(m.t)}</p>${m.f?`<small>Functie: ${esc(FUNCTIES[m.f]||m.f)}</small>`:''}${m.x?`<small>Let op: ${esc(m.x)}</small>`:''}${ook.length?`<small>Hoort ook bij ${esc(ook.join(', '))}.</small>`:''}
+  const rest=db.maatregel.filter(m=>!dr.dekt.includes(m.id)),me=F().oud||dr.id;
+  return `<fieldset class="mtv"><legend>Wat helpt ertegen?</legend><p class="h">Kies per maatregel het effect op deze bedreiging: voorkomen, detecteren, beperken of herstellen.</p>
+  ${dr.dekt.map(id=>{const m=pak(id);if(!m)return kwijt(id,'dekt');const ook=R('dekt',id).filter(x=>x!==F().oud);
+    return `<div class="mt"><b>${esc(id)}</b><div><p>${esc(m.t)}</p>${effKeus(m,id,dr.eff?.[id],'deze bedreiging')}${m.x?`<small>Let op: ${esc(m.x)}</small>`:''}${ook.length?`<small>Hoort ook bij ${esc(ook.join(', '))}.</small>`:''}
     <div class="rijtje"><button type="button" class="knop klein" data-a="subw" data-v="${esc(id)}" data-n="dekt" aria-label="Wijzig ${esc(id)}">Wijzig</button><button type="button" class="link" data-a="chipweg" data-n="dekt" data-v="${esc(id)}" aria-label="Haal ${esc(id)} weg bij deze bedreiging">Haal weg</button></div></div></div>`}).join('')||'<p class="geen">Nog geen maatregel.</p>'}
-  <div class="selnew"><select id="f_dekt" data-f="dekt" data-add="1" aria-label="Koppel een maatregel die er al is"><option value="">${rest.length?'Koppel een maatregel die er al is …':'Geen andere maatregelen'}</option>${rest.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} ${esc(kort(m.t))}</option>`).join('')}</select><button type="button" class="knop klein" data-a="sub" data-v="maatregel" data-n="dekt">Nieuwe maatregel</button></div></fieldset>`;
+  <div class="selnew"><select id="f_dekt" data-f="dekt" data-add="1" aria-label="Koppel een maatregel die er al is"><option value="">${rest.length?'Koppel een maatregel die er al is …':'Geen andere maatregelen'}</option>${rest.map(m=>`<option value="${esc(m.id)}">${esc(m.id)} ${esc(kort(m.t))}</option>`).join('')}</select><button type="button" class="knop klein" data-a="sub" data-v="maatregel" data-n="dekt">Nieuwe maatregel</button></div>${pakVeld(dr,me)}</fieldset>`;
 }
+/* per pakket: welke maatregelen van het pakket dekken deze bedreiging, en wat blijft over */
+function pakVeld(dr,id){
+  const ps=db.pakket.filter(p=>dr.va.includes(p.va?.[0]));if(!ps.length)return '';
+  return `<div class="pkb"><h3>In pakketten</h3><p class="h">Een pakket is een keuze uit maatregelen voor één variant. Wat er met een pakket nog kan gebeuren, vul je in de bowtie in.</p>${ps.map(p=>{const M=dr.dekt.filter(m=>R('bevat',p.id).includes(m)).map(pak).filter(Boolean),r=rest(p.id,id);
+    return `<div class="pkr"><b>${esc(p.id)} ${esc(p.t)}${p.gekozen?' <em class="deels">gekozen</em>':''}</b><small>${esc(pak(p.va[0])?.t||'')}</small><p>${M.length?M.map(m=>`${esc(m.id)}: ${esc((FUNCTIES[dr.eff?.[m.id]||m.f]||'effect nog invullen').toLowerCase())}`).join(' · '):'<span class="rood">Geen maatregel uit dit pakket dekt deze bedreiging.</span>'}</p><p>Wat blijft over: ${r.t?esc(knip(r.t,140)):'nog niet ingevuld'}. ${besl(r)}</p></div>`}).join('')}</div>`;
+}
+/* veld Dekt bedreigingen in het formulier van een maatregel */
+function dreigVeld(dr){
+  const m=pak(F().oud)||dr,rest=db.bedreiging.filter(t=>!dr.dekt.includes(t.id));
+  return `<fieldset class="mtv"><legend>Tegen welke bedreigingen helpt dit?</legend><p class="h">Kies per bedreiging het effect. Leeg betekent: zoals de functie hierboven.</p>
+  ${dr.dekt.map(id=>{const t=pak(id);if(!t)return kwijt(id,'dekt');return `<div class="mt"><b>${esc(id)}</b><div><p>${esc(t.t)}</p>${effKeus({...m,f:dr.f},id,dr.eff?.[id],id)}<div class="rijtje"><button type="button" class="knop klein" data-a="subw" data-v="${esc(id)}" data-n="dekt" aria-label="Wijzig ${esc(id)}">Wijzig</button><button type="button" class="link" data-a="chipweg" data-n="dekt" data-v="${esc(id)}" aria-label="Haal ${esc(id)} weg bij deze maatregel">Haal weg</button></div></div></div>`}).join('')||'<p class="geen">Nog geen bedreiging.</p>'}
+  <div class="selnew"><select id="f_dekt" data-f="dekt" data-add="1" aria-label="Koppel een bedreiging die er al is"><option value="">${rest.length?'Koppel een bedreiging die er al is …':'Geen andere bedreigingen'}</option>${rest.map(t=>`<option value="${esc(t.id)}">${esc(t.id)} ${esc(kort(naam(t)))}</option>`).join('')}</select><button type="button" class="knop klein" data-a="sub" data-v="bedreiging" data-n="dekt">Nieuwe bedreiging</button></div></fieldset>`;
+}
+/* rechts in het scherm Transacties */
+function txBeeld(){
+  const y=ttTypen().find(z=>z.k===kiesX);if(!y)return '<h2>Nog geen transacties</h2><p>Teken eerst een uitwisseling op de kaart.</p>';
+  const ts=ttVan(y),rest=db.bedreiging.filter(t=>!ts.includes(t)),nu_=(db.focus||[]).includes(y.k),pa=e=>pak(R('bijPa',e)[0])?.t||pak(e)?.t||'?';
+  return `<h2 tabindex="-1">${esc(y.n)}</h2><div class="rijtje"><button class="knop klein" data-a="ttfocus" data-v="${esc(y.k)}" aria-pressed="${nu_}">Nu aan de beurt</button></div>
+  <h3>Stromen</h3><ul class="txs">${y.fs.map(f=>{const [a,b]=eind(f),v=R('inVar',f.id).map(pak).filter(Boolean).map(x=>x.t);return `<li><b>${esc(f.id)}</b><div>${esc(tit(f))}<small>Van ${esc(pa(a))} naar ${esc(pa(b))}${v.length?` · ${esc(v.join(', '))}`:' · nog geen patroon'}</small></div><button class="knop klein" data-a="wijzig" data-v="${esc(f.id)}" aria-label="Wijzig ${esc(f.id)}">Wijzig</button></li>`}).join('')}</ul>
+  <h3>Wat kan B hier overkomen?</h3><p class="h">Koppelen zet de bedreiging op alle stromen van deze transactie, in alle patronen. Het effect van een maatregel wijzig je bij de bedreiging.</p>
+  ${ts.map(t=>{const s=ttStand(t,y),M=mt(t);return `<article class="txt"><h4><span>${esc(t.id)}</span> ${esc(t.t)}${s===1?' <em class="deels">deels</em>':''}</h4>${M.length?`<ul>${M.map(m=>`<li><b>${esc(m.id)}</b><div>${esc(m.t)}<small>Effect: ${esc((FUNCTIES[ef(m,t)]||'nog invullen').toLowerCase())}</small></div></li>`).join('')}</ul>`:'<p class="geen">Nog geen maatregel.</p>'}
+  <div class="rijtje"><button class="knop klein" data-a="ttopen" data-v="${esc(t.id)}" aria-label="Open ${esc(t.id)}">Open</button><button class="link" data-a="txweg" data-v="${esc(t.id)}" aria-label="Haal ${esc(t.id)} weg bij deze transactie">Haal weg</button></div></article>`}).join('')||'<p class="geen">Nog geen bedreiging.</p>'}
+  <div class="selnew"><select id="txkop" aria-label="Koppel een bedreiging die er al is"><option value="">${rest.length?'Koppel een bedreiging die er al is …':'Geen andere bedreigingen'}</option>${rest.map(t=>`<option value="${esc(t.id)}">${esc(t.id)} ${esc(kort(naam(t)))}</option>`).join('')}</select><button class="knop klein" data-a="txnieuw">Nieuwe bedreiging</button></div>`;
+}
+const kies_=(soort,v)=>{if(F()?.oud===v&&forms.length===1||!mag())return;forms=[];if(soort==='t')kiesT=v;else kiesM=v;teken();$('#zij').scrollTo(0,0);focusForm()};
 Object.assign(A,{
-  ttkies(v){if(F()?.oud===v&&forms.length===1||!mag())return;forms=[];kiesT=v;teken();$('#zij').scrollTo(0,0);focusForm()},
+  ttkies(v){kies_('t',v)},mtkies(v){kies_('m',v)},
+  txkies(v){if(!mag())return;forms=[];kiesX=v;teken();$('#zij').scrollTo(0,0);$('#zij h2')?.focus({preventScroll:true})},
   ttnieuw(){if(!mag())return;forms=[];const y=ttTypen().find(z=>z.k===tt);open('bedreiging',null);if(y)ttPlaats(F().dr,y);teken();focusForm()},
+  mtnieuw(){if(!mag())return;forms=[];open('maatregel',null);teken();focusForm()},
+  txnieuw(){if(!mag())return;forms=[];scherm='bedreigingen';tt=kiesX;A.ttnieuw()},
+  ttopen(v){if(!mag())return;forms=[];scherm='bedreigingen';kiesT=v;teken();focusForm()},
+  txweg(v){const y=ttTypen().find(z=>z.k===kiesX);doe(`${v} staat niet meer bij ${y.k}.`,()=>{const t=pak(v);y.fs.forEach(f=>{if(t.el.includes(f.id))plekZet(t,'/',f.id,false)})});teken()},
   subw(v,b){open(typeVan(v),v,{},{voor:b.dataset.n});teken();focusForm()},
   ttfocus(v){const ja=(db.focus||[]).includes(v);doe(ja?'Niet meer aan de beurt.':'Staat nu bij Nu aan de beurt.',()=>{db.focus=ja?db.focus.filter(k=>k!==v):[...(db.focus||[]),v]});teken();$('[data-a=ttfocus]')?.focus()},
   lijstuit(){sluitMenu();return lijstUit()},lijstin(){sluitMenu();return lijstIn()}
 });
-document.addEventListener('input',e=>{if(e.target.id!=='zoekt')return;zoekT=e.target.value;ttVervers()});
+document.addEventListener('input',e=>{if(e.target.id!=='zoekt')return;const v=e.target.value;if(scherm==='maatregelen')zoekM=v;else if(scherm==='transacties')zoekX=v;else zoekT=v;ttVervers()});
 document.addEventListener('change',e=>{const x=e.target;
   if(x.id==='ttfil'){tt=x.value;teken();$('#ttfil').focus();return}
+  if(x.id==='txkop'&&x.value){const y=ttTypen().find(z=>z.k===kiesX),v=x.value;doe(`${v} staat nu bij ${y.k}.`,()=>ttPlaats(pak(v),y));teken();$('#txkop')?.focus();return}
   if(!x.dataset.ttk||!F())return;const y=ttTypen().find(z=>z.k===x.dataset.ttk),d=F().dr;
   if(x.checked)ttPlaats(d,y);else y.fs.forEach(f=>{if(d.el.includes(f.id))plekZet(d,'/',f.id,false)});
   F().vuil=true;tekenZij();[...document.querySelectorAll('[data-ttk]')].find(z=>z.dataset.ttk===y.k)?.focus({preventScroll:true})});

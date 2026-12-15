@@ -30,7 +30,7 @@ const kort=s=>{s=String(s||'');return s.length>52?s.slice(0,50).trim()+'…':s};
 const veld=f=>({n:f[0],l:f[1],k:f[2],...(f[3]||{})});
 const velden=t=>SCH[t].f.map(veld);
 
-const leegModel=()=>{const db={naam:'',focus:[],rel:Object.fromEntries(RELS.map(x=>[x,[]])),bs:{},rest:{}};TYPEN.forEach(t=>db[t]=[]);db.gevolg=GEVOLGEN.map(g=>({...g,b:''}));return db};
+const leegModel=()=>{const db={naam:'',focus:[],rel:Object.fromEntries(RELS.map(x=>[x,[]])),bs:{},rest:{},eff:{}};TYPEN.forEach(t=>db[t]=[]);db.gevolg=GEVOLGEN.map(g=>({...g,b:''}));return db};
 /* Een index per lijst. Hij geldt zolang de lijst dezelfde is en even lang; elke wijziging maakt een nieuwe lijst of voegt toe. */
 const ix=new WeakMap();
 function index(l,maak){let i=ix.get(l);if(!i||i.n!==l.length)ix.set(l,i={n:l.length,m:maak(l)});return i.m}

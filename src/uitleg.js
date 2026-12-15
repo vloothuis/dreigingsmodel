@@ -424,7 +424,11 @@ const GIDS=[
  ],
  [
   "Bedreigingen",
-  "Hier begin je. Links staan alle bedreigingen. Kies er een, of kies Nieuwe bedreiging. Rechts staan alle velden.\n\n**Transacties:** vink aan bij welke transacties de bedreiging speelt, bijvoorbeeld het ophalen van documenten. Verzoek en antwoord horen bij dezelfde transactie. Staat de transactie er niet bij, kies dan Nieuwe transactie.\n\n**Maatregelen:** koppel een maatregel die er al is, of maak een nieuwe. Met Wijzig zie je alle velden van de maatregel.\n\n**Nu aan de beurt:** dit zijn de transacties die de groep nu bespreekt. Het zegt niets over hoe erg iets is. Kies links een transactie en zet hem erbij."
+  "Hier begin je. Links staan alle bedreigingen. Kies er een, of kies Nieuwe bedreiging. Rechts staan alle velden.\n\n**Transacties:** vink aan bij welke transacties de bedreiging speelt, bijvoorbeeld het ophalen van documenten. Verzoek en antwoord horen bij dezelfde transactie. Staat de transactie er niet bij, kies dan Nieuwe transactie.\n\n**Maatregelen:** koppel een maatregel die er al is, of maak een nieuwe. Kies per maatregel het effect op deze bedreiging: voorkomen, detecteren, beperken of herstellen. Met Wijzig zie je alle velden van de maatregel.\n\n**Pakketten:** onderaan zie je per pakket welke maatregelen deze bedreiging dekken, en wat er nog overblijft.\n\n**Nu aan de beurt:** dit zijn de transacties die de groep nu bespreekt. Het zegt niets over hoe erg iets is. Kies links een transactie en zet hem erbij."
+ ],
+ [
+  "Transacties en Maatregelen",
+  "Je kunt ook bij een transactie of een maatregel beginnen.\n\n**Transacties:** kies links een transactie. Rechts staan de stromen en de bedreigingen. Koppel een bedreiging, of haal er een weg. Koppelen geldt voor alle stromen en patronen van de transactie.\n\n**Maatregelen:** kies links een maatregel. Rechts staan alle velden, de bedreigingen met het effect per bedreiging, en de pakketten.\n\n**Effect:** leeg betekent: zoals de functie van de maatregel. Het effect is een soort, geen score."
  ],
  [
   "Samen werken in een spreadsheet",

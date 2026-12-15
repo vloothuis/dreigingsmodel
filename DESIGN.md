@@ -209,6 +209,42 @@ uitgebreide weergave meer.
   over de agenda, geen oordeel over hoe erg iets is.
 - Het vroegere scherm Bedreigingen (per uitwisseling en per partij) heet nu Raster.
 
+### Transacties en Maatregelen: twee andere ingangen
+
+Naast Bedreigingen zijn er de schermen Transacties en Maatregelen, met dezelfde opbouw:
+links een lijst, rechts de details.
+
+- **Transacties:** rechts staan de stromen van het type, met **Wijzig** per stroom.
+  Daaronder de bedreigingen bij dit type, elk met zijn maatregelen en hun effect.
+  **Koppel** zet een bestaande bedreiging op alle stromen van het type. **Haal weg**
+  haalt haar van alle stromen. **Nieuwe bedreiging** opent het scherm Bedreigingen met
+  dit type al aangevinkt. Een transactietype is geen eigen onderdeel van het model.
+  Daarom gaat een wijziging hier meteen in, en is ze ongedaan te maken.
+- **Maatregelen:** rechts staat het formulier van de maatregel. Bij **Dekt
+  bedreigingen** staat per bedreiging het effect. Je koppelt een bestaande bedreiging,
+  of maakt een nieuwe. **In pakketten** staat er ook bij.
+
+### Effect van een maatregel op een bedreiging
+
+- Een maatregel heeft een **functie**: voorkomen, detecteren, beperken of herstellen.
+  Eén maatregel kan bij de ene bedreiging iets voorkomen en bij de andere alleen
+  iets detecteren. Daarom heeft elke koppeling een eigen **effect**, met dezelfde
+  keuzes. Leeg betekent: zoals de functie van de maatregel.
+- Het model bewaart dit als `eff`, met de sleutel `maatregel/bedreiging`, zoals
+  `bs` en `rest`. Een effect zonder koppeling bewaart de app niet.
+- De bowtie en de Controle gebruiken het effect, niet de functie.
+- Het effect is een soort, geen score. Er komt geen sterkte of percentage.
+
+### Pakketten en het effect
+
+- Een **pakket** is een keuze uit maatregelen voor één variant. De koppeling
+  maatregel-bedreiging geldt los van pakketten.
+- Het effect van een pakket op een bedreiging volgt daaruit: de maatregelen uit het
+  pakket die de bedreiging dekken, elk met hun effect. Wat er dan nog kan gebeuren,
+  staat bij **Wat blijft over?** per pakket en bedreiging, met een besluit.
+- Het formulier van een bedreiging toont dit per pakket. Wat blijft over vul je
+  in de bowtie in.
+
 ### Lijst voor een spreadsheet
 
 De expertgroep werkt samen in één spreadsheet. De app maakt geen verbinding: de
@@ -323,6 +359,8 @@ dezelfde browser, en tussen gebruikers die een bestand delen.
 | L25 | T | Een expert wijzigt in de spreadsheet een nummer of tekst, en een andere bedreiging verandert mee. | Alles loopt via het scherm Actualiseren, waar de eigen tekst blijft staan tot de redacteur kiest. Twee verschillende nieuwe teksten bij één nummer meldt de app. |
 | L26 | D | Een grote of vreemde lijst laat de browser vastlopen of maakt het model onleesbaar. | Hooguit 5 MB en 5000 rijen. Het resultaat gaat door dezelfde controle als een bestand. |
 | L27 | T | Een expert vinkt een transactie aan en ziet niet dat de bedreiging daarmee bij elk patroon gaat spelen. | Het formulier zegt dat aanvinken alle patronen geldt, en toont "deels" als het niet overal speelt. De precieze plekken staan eronder. Niets is bewaard tot de expert op Bewaar drukt. |
+| L29 | T | Een expert koppelt in het scherm Transacties een bedreiging, en die gaat ongemerkt bij alle patronen spelen. | Het scherm zegt dat koppelen alle stromen en patronen geldt, toont "deels" en meldt elke wijziging met Ongedaan. |
+| L30 | I, T | Een bestand bevat een effect met een onbekende waarde of bij iets dat niet bestaat. | De controle bij openen laat zulke effecten weg en meldt dat. |
 | L28 | T | Een expert wijzigt via een bedreiging een maatregel, en die verandert ook bij andere bedreigingen. | Het maatregelformulier toont bij Dekt bedreigingen alle bedreigingen waar hij bij hoort. Bewaren meldt de wijziging en is ongedaan te maken. |
 
 ## Testen

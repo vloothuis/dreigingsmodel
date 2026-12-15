@@ -13,6 +13,7 @@ function naarTekst(db,inspring=2){
   m.rel=Object.fromEntries(RELS.map(r=>[r,db.rel[r]]));
   const rij=(o,ks)=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,Object.fromEntries(ks.filter(q=>!leegW(o[k][q])).map(q=>[q,o[k][q]]))]));
   m.bs=rij(db.bs,['s','t']);m.rest=rij(db.rest,['t','b','n','sig']);
+  const dk=new Set(db.rel.dekt.map(p=>p.join('/'))),ef_=Object.fromEntries(Object.entries(db.eff||{}).filter(([k,v])=>dk.has(k)&&v.f));if(Object.keys(ef_).length)m.eff=rij(ef_,['f']);
   return JSON.stringify({formaat:FORMAAT,versie:VERSIE,naam:db.naam||'',model:m},null,inspring)+(inspring?'\n':'');
 }
 
@@ -29,7 +30,7 @@ function lees(tekst){
   const verwijs=(id,t)=>[].concat(t).some(t=>t==='element'?idOk(id,'[EF]'):idOk(id,SCH[t].p));
   const lijst=(v,w)=>{if(leegW(v))return [];if(!Array.isArray(v)){mis(`${w}: geen lijst`);return []}return v};
   db.naam=tekstW(j.naam,GRENS.naam,'Naam van het model');
-  Object.keys(m).filter(k=>!TYPEN.includes(k)&&!['rel','bs','rest','focus'].includes(k)).forEach(k=>mis(`Onbekend onderdeel ${toon(k)}`));
+  Object.keys(m).filter(k=>!TYPEN.includes(k)&&!['rel','bs','rest','focus','eff'].includes(k)).forEach(k=>mis(`Onbekend onderdeel ${toon(k)}`));
   db.focus=[...new Set(lijst(m.focus,'Nu aan de beurt'))].filter(k=>typeof k==='string'&&!!k.trim()&&k.length<=GRENS.tekst||(mis(`Nu aan de beurt: ongeldige transactie ${toon(k)}`),false)).slice(0,GRENS.items);
   const soort=new Map();
   for(const t of TYPEN){
@@ -84,6 +85,7 @@ function lees(tekst){
   const sleutels=(o,w,a,b,fn)=>{if(o===undefined)return;if(!isObj(o)){mis(`${w}: geen geldig onderdeel`);return}Object.keys(o).forEach(k=>{const [x,y,z]=k.split('/');if(z!==undefined||!heeft(x,a)||!heeft(y,b)||!isObj(o[k])){mis(`${w} ${toon(k)}: hoort bij iets dat niet bestaat`);return}fn(k,o[k])})};
   const keus=(v,o,w)=>{if(leegW(v))return '';if(typeof v==='string'&&Object.hasOwn(o,v))return v;mis(`${w}: onbekende keuze ${toon(v)}`);return ''};
   sleutels(m.bs,'Beschikbaarheid','maatregel','context',(k,b)=>{const s=keus(b.s,STATUS,`Beschikbaarheid ${k}`);if(s)db.bs[k]={s,t:tekstW(b.t,GRENS.tekst,`Beschikbaarheid ${k}`)}});
+  sleutels(m.eff,'Effect','maatregel','bedreiging',(k,r)=>{const f=keus(r.f,FUNCTIES,`Effect ${k}`);if(f)db.eff[k]={f}});
   sleutels(m.rest,'Restrisico','pakket','bedreiging',(k,r)=>{db.rest[k]={t:tekstW(r.t,GRENS.tekst,`Restrisico ${k}`),b:keus(r.b,BESLUIT,`Restrisico ${k}`),n:tekstW(r.n,GRENS.tekst,`Restrisico ${k}`),sig:lijst(r.sig,`Restrisico ${k}`).filter(q=>verwijs(q,'maatregel'))}});
   return {db,weg};
 }

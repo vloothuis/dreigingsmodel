@@ -36,7 +36,7 @@ function begin(m,{handle=null,bestand='',tekst=null,bron='',vorm='',nieuw=false}
   if(kopieT)schrijfKopie();
   db=m;B={id:nieuwKey(),handle,bestand,tekst,basis:null,down:null,bron,vorm};neemSlot(B.id);kopieFout=false;
   act=null;terugL=[];vooruit=[];forms=[];dr=null;raakAan=false;dw='uit';wie='';stap='';plek=bt=null;pk='';pv='vgl';herkomst='kaart';verbind=null;neeL=null;heel=false;regT='bedreiging';zoek='';sc=va=undefined;$('#toast').hidden=true;
-  tt='';kiesT='';zoekT='';scherm=thuis();herstelKeuze();nu=naarTekst(db);if(nieuw)B.basis=nu;naWijziging();teken();
+  tt='';kiesT=kiesM=kiesX=zoekT=zoekM=zoekX='';scherm=thuis();herstelKeuze();nu=naarTekst(db);if(nieuw)B.basis=nu;naWijziging();teken();
 }
 
 /* --- Vragen in een dialoog --- */

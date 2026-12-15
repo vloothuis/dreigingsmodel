@@ -56,10 +56,10 @@ function verschillen(){
     return l};
   TYPEN.forEach(t=>a[t].forEach(x=>{const y=perId(b[t]).get(terug_.get(x.id));if(!y){uit.alleen.push({t,x});return}const v=veldV(t,x,y);if(v.length)uit.anders.push({t,x,y,s:y.id,v});else uit.gelijk++}));
   /* beschikbaarheid en restrisico staan apart, met twee nummers als sleutel */
-  for(const [o,lb,vs] of [['bs','Beschikbaarheid',[['s','Status'],['t','Toelichting']]],['rest','Restrisico',[['t','Wat kan B nog overkomen?'],['b','Besluit'],['n','Toelichting']]]])
-    Object.keys(b[o]).forEach(k=>{const r=k.split('/').map(q=>id.get(q)),s=r.join('/'),y=b[o][k],x=a[o][s];
+  for(const [o,lb,vs] of [['bs','Beschikbaarheid',[['s','Status'],['t','Toelichting']]],['rest','Restrisico',[['t','Wat kan B nog overkomen?'],['b','Besluit'],['n','Toelichting']]],['eff','Effect',[['f','Effect']]]])
+    Object.keys(b[o]||{}).forEach(k=>{const r=k.split('/').map(q=>id.get(q)),s=r.join('/'),y=b[o][k],x=(a[o]||{})[s];
       if(!x){uit.nieuw.push({t:o,y,id:s,delen:r,sl:k});return}
-      const v=vs.map(([n,l])=>({n,l,a:x[n]||'',b:y[n]||'',k:n==='b'?'besluit':n==='s'?'status':'area'})).filter(q=>q.a!==q.b);if(v.length)uit.anders.push({t:o,x:{id:s},y,s:k,v});else uit.gelijk++});
+      const v=vs.map(([n,l])=>({n,l,a:x[n]||'',b:y[n]||'',k:n==='b'?'besluit':n==='s'?'status':n==='f'?'functie':'area'})).filter(q=>q.a!==q.b);if(v.length)uit.anders.push({t:o,x:{id:s},y,s:k,v});else uit.gelijk++});
   if(act.verwant&&(a.naam||'')!==(b.naam||''))uit.anders.unshift({t:'model',x:{id:'naam'},y:b,s:'naam',v:[{n:'naam',l:'Naam van het model',a:a.naam||'',b:b.naam||'',k:'text'}]});
   const pa_=a.element.filter(stroomJa).filter(x=>bekendA.has(x.id)).map(x=>x.id),pb_=b.element.filter(stroomJa).filter(y=>paar.has(y.id)).map(y=>paar.get(y.id));uit.volgorde=!zelfde(pa_,pb_);
   return uit;
@@ -90,7 +90,7 @@ function voegSamen(D){
   /* velden van bestaande onderdelen */
   for(const i of D.anders)for(const v of i.v){const k=keuzeV(i,v);if(k==='a')continue;
     if(i.t==='model'){r.naam=v.b;continue}
-    if(i.t==='bs'||i.t==='rest'){r[i.t][i.x.id][v.n]=v.b;continue}
+    if(i.t==='bs'||i.t==='rest'||i.t==='eff'){r[i.t][i.x.id][v.n]=v.b;continue}
     const x=rp(i.x.id),meng=(al,va_,vb_)=>{const w=k==='s'?[...al,...vb_.filter(q=>!al.includes(q))]:[...al.filter(q=>!va_.includes(q)||vb_.includes(q)),...vb_.filter(q=>!al.includes(q))];return w.filter(q=>er.has(q)||al.includes(q))};
     if(v.k==='plek')PLEKVELD.forEach(p=>x[p]=meng(x[p]||[],v.a[p],v.b[p]));
     else if(v.k==='multi')x[v.n]=k==='s'?[...new Set([...v.a,...v.b])]:v.b;
@@ -147,14 +147,14 @@ function actNaam(D){const m=new Map();TYPEN.forEach(t=>act.ander[t].forEach(y=>m
   return id=>{const e=pak(id),q=m.get(id);return e?`${id} ${korter(naam(e),70)}`:q?`${id} ${korter(nm(...q),70)}${q[2]?'':' (nieuw)'}`:`${id} (bestaat niet)`}}
 function actWaarde(v,w,nm){
   if(v.k==='plek'){const alleenEl=!zelfde(v.a.el,v.b.el);return (alleenEl?w.el:PLEKVELD.slice(1).flatMap(p=>w[p])).map(nm)}
-  if(v.k==='janee')return w?'Ja':'Nee';if(v.k==='besluit')return BESLUIT[w]||'';if(v.k==='status')return STATUS[w]||'';
+  if(v.k==='janee')return w?'Ja':'Nee';if(v.k==='besluit')return BESLUIT[w]||'';if(v.k==='functie')return FUNCTIES[w]||'';if(v.k==='status')return STATUS[w]||'';
   if(v.k==='rel'||v.k==='codes')return w.map(nm);if(v.k==='ref')return w?nm(w):'';if(v.k==='multi')return w.map(q=>v.f.o[q]);if(v.k==='enum')return v.f.o[w]||'';return w}
 function actVeld(i,v,nm){
   const k=keuzeV(i,v),n=esc(kV(i,v)),A_=actWaarde(v,v.a,nm),B_=actWaarde(v,v.b,nm),L=Array.isArray(A_);let [ha,hb]=L?[0,0]:markeer(String(A_),String(B_));
   if(L){const li=(l,o)=>l.length?`<ul>${l.map(q=>`<li>${o.includes(q)?esc(q):`<mark>${esc(q)}</mark>`}</li>`).join('')}</ul>`:'';ha=li(A_,B_);hb=li(B_,A_)}
   const keus=(w,l,h)=>`<label class="kz ${k===w?'aan':''}"><input type="radio" name="${n}" data-act="${n}" value="${w}" ${k===w?'checked':''}><span><b>${l}</b>${h?`<span class="wrd">${h}</span>`:'<span class="wrd leegw">Leeg</span>'}</span></label>`;
   return `<fieldset class="av"><legend>${esc(v.l)}</legend><div>${keus('a','Laat staan',ha)}${keus('b','Neem over',hb)}</div>${v.lijst?`<label class="kz beide ${k==='s'?'aan':''}"><input type="radio" name="${n}" data-act="${n}" value="s" ${k==='s'?'checked':''}><span><b>Voeg samen</b>: houd die van jou en voeg de andere toe</span></label>`:''}</fieldset>`}
-const actSoort=t=>t==='bs'?'Beschikbaarheid':t==='rest'?'Restrisico’s':t==='model'?'Model':SCH[t].lp;
+const actSoort=t=>t==='bs'?'Beschikbaarheid':t==='rest'?'Restrisico’s':t==='eff'?'Effecten':t==='model'?'Model':SCH[t].lp;
 function actNieuwDetail(n,D,nm){
   if(n.delen)return Object.entries({t:'Tekst',s:'Status',b:'Besluit',n:'Toelichting'}).filter(([q])=>n.y[q]).map(([q,l])=>`<dt>${l}</dt><dd>${esc(q==='s'?STATUS[n.y.s]:q==='b'?BESLUIT[n.y.b]:n.y[q])}</dd>`).join('');
   const b=act.ander,y=n.y,naarR=l=>(l||[]).map(q=>D.id.get(q)||q);
@@ -164,11 +164,11 @@ function actScherm(){
   const D=verschillen(),nm=actNaam(D),{mist}=gaatMee(D),tot=hoeveel(D);
   if(!act.verwant&&act.tab==='alleen')act.tab='anders';
   const tabs=[['anders','Gewijzigd',D.anders.length],['nieuw','Nieuw',D.nieuw.length],...(act.verwant?[['alleen','Alleen in jouw model',D.alleen.length]]:[])];
-  const lijst_=D[act.tab],groepen=['model',...TYPEN,'bs','rest'].map(t=>[t,lijst_.filter(i=>i.t===t)]).filter(g=>g[1].length),MAX=60;
+  const lijst_=D[act.tab],groepen=['model',...TYPEN,'bs','rest','eff'].map(t=>[t,lijst_.filter(i=>i.t===t)]).filter(g=>g[1].length),MAX=60;
   const knopA=(a,t,w,l)=>`<button class="link" data-a="${a}" data-v="${t}" data-n="${w}">${l}</button>`;
   const vrijeA=t=>D.alleen.filter(w=>w.t===t).map(w=>w.x);
-  const itemAnders=i=>{const ander=i.s!==i.x.id&&!['bs','rest','model'].includes(i.t);
-    return `<article><h4>${i.t==='model'?'Naam':esc(['bs','rest'].includes(i.t)?i.x.id.split('/').map(nm).join(' bij '):nm(i.x.id))}</h4>${ander?`<p class="h">In het andere model: ${esc(i.s)}.</p>`:''}${i.v.map(v=>actVeld(i,v,nm)).join('')}${TYPEN.includes(i.t)&&i.t!=='gevolg'?`<button class="link" data-a="actlos" data-v="${esc(i.s)}">Dit zijn twee verschillende onderdelen</button>`:''}</article>`};
+  const itemAnders=i=>{const ander=i.s!==i.x.id&&!['bs','rest','eff','model'].includes(i.t);
+    return `<article><h4>${i.t==='model'?'Naam':esc(['bs','rest','eff'].includes(i.t)?i.x.id.split('/').map(nm).join(' bij '):nm(i.x.id))}</h4>${ander?`<p class="h">In het andere model: ${esc(i.s)}.</p>`:''}${i.v.map(v=>actVeld(i,v,nm)).join('')}${TYPEN.includes(i.t)&&i.t!=='gevolg'?`<button class="link" data-a="actlos" data-v="${esc(i.s)}">Dit zijn twee verschillende onderdelen</button>`:''}</article>`};
   const itemNieuw=n=>{const k=esc(kN(n)),aan=keuzeN(n),m=mist.get(n.id),vr=TYPEN.includes(n.t)?vrijeA(n.t).filter(x=>n.t!=='element'||stroomJa(x)===stroomJa(n.y)):[],t=n.delen?n.delen.map(nm).join(' bij '):nm(n.id).replace(/ \(nieuw\)$/,'');
     return `<article class="nw"><label class="vink"><input type="checkbox" data-act="${k}" ${aan?'checked':''}><span><b>${esc(t)}</b>${n.y.id&&n.y.id!==n.id?`<small>Heet ${esc(n.y.id)} in het andere model. Dat nummer is hier al bezet${pak(n.y.id)?` door: ${esc(korter(naam(pak(n.y.id)),70))}`:''}.</small>`:''}${m?`<small class="nodig">Gaat niet mee: ${esc(m.map(nm).join(', '))} ontbreekt.</small>`:''}</span></label>${act.verwant&&vr.some(x=>x.id===n.y.id)?`<button class="link" data-a="actzelfde" data-v="${esc(n.y.id)}">Dit is hetzelfde onderdeel als ${esc(n.y.id)} van mij</button>`:''}<details data-dk="${k}" ${act.open?.[kN(n)]?'open':''}><summary>Bekijk</summary><dl>${actNieuwDetail(n,D,nm)}</dl>${vr.length?`<label class="zelfde">Hetzelfde als een onderdeel van jou? <select data-actvast="${esc(n.y.id)}"><option value="">Nee, dit is nieuw</option>${vr.slice(0,300).map(x=>`<option value="${esc(x.id)}">${esc(x.id+' '+korter(naam(x),60))}</option>`).join('')}</select></label>`:''}${act.los[n.y.id]?`<button class="link" data-a="actkoppel" data-v="${esc(n.y.id)}">Koppel weer zoals eerst</button>`:''}</details></article>`};
   const itemAlleen=w=>`<article class="nw"><label class="vink"><input type="checkbox" data-act="${esc(kW(w))}" ${act.kies[kW(w)]?'checked':''}><span>Verwijder <b>${esc(nm(w.x.id))}</b></span></label></article>`;
